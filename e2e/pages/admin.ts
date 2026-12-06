@@ -72,7 +72,7 @@ export class AdminTournamentsPage {
       // The modal closes only once the server has accepted the tournament.
       await expect(form).toBeHidden();
     } catch (e) {
-      const refusal = form.locator('.bg-red-50');
+      const refusal = form.locator('.alert-danger');
       if (await refusal.isVisible()) {
         throw new Error(`«Создать» отклонено: ${await refusal.innerText()}`);
       }
@@ -116,9 +116,9 @@ export class AdminTournamentPage {
       page.once('dialog', (d) => void d.accept());
     await page.getByRole('button', { name: label }).click();
 
-    // The header's own error box; the participants tab paints seed warnings
-    // with bg-red-50 too, but in text-red-600.
-    const refusal = page.locator('.bg-red-50.text-red-700');
+    // The header's own error box (DS alert); the participants tab paints its
+    // seed warnings in the same tone, but not as an alert.
+    const refusal = page.locator('.alert-danger');
     const stillHere = page.getByRole('button', {
       name: new RegExp(`^(${label}|Обработка\\.\\.\\.)$`),
     });

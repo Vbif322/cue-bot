@@ -94,18 +94,16 @@ export default function OrganizerGrantCard({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
+    <div className="card p-5">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-900">
-          Право организатора
-        </h3>
+        <h3 className="text-sm font-semibold text-ink">Право организатора</h3>
         <span
           className={`px-2 py-0.5 rounded-full text-xs font-medium ${
             active
-              ? 'bg-green-100 text-green-700'
+              ? 'bg-tone-success-bg text-tone-success-fg'
               : current
-                ? 'bg-amber-100 text-amber-700'
-                : 'bg-gray-100 text-gray-600'
+                ? 'bg-tone-warning-bg text-tone-warning-fg'
+                : 'bg-surface-3 text-ink-muted'
           }`}
         >
           {active
@@ -115,17 +113,13 @@ export default function OrganizerGrantCard({
               : 'не выдано'}
         </span>
       </div>
-      <p className="text-xs text-gray-500 mb-3">
+      <p className="text-xs text-ink-muted mb-3">
         Платная опция: пока срок действует, пользователь создаёт свои
         организации и турниры в них. После окончания текущие турниры
         доигрываются, новые создать нельзя.
       </p>
 
-      {error && (
-        <div className="mb-3 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger mb-3">{error}</div>}
 
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -134,7 +128,7 @@ export default function OrganizerGrantCard({
           value={date}
           min={toDateInput(new Date())}
           onChange={(e) => setDate(e.target.value)}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="field w-auto"
         />
         {[
           { label: '+1 мес.', months: 1 },
@@ -144,7 +138,7 @@ export default function OrganizerGrantCard({
             key={o.months}
             type="button"
             onClick={() => setDate(toDateInput(addMonths(base, o.months)))}
-            className="px-2 py-2 text-xs text-gray-600 hover:text-blue-700"
+            className="px-2 py-2 text-xs text-ink-muted hover:text-primary-hover"
           >
             {o.label}
           </button>
@@ -152,7 +146,7 @@ export default function OrganizerGrantCard({
         <button
           onClick={submit}
           disabled={mutation.isPending || !date}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {active ? 'Продлить' : 'Выдать'}
         </button>
@@ -162,26 +156,24 @@ export default function OrganizerGrantCard({
               if (confirm('Снять право организатора?')) mutation.mutate(null);
             }}
             disabled={mutation.isPending}
-            className="px-3 py-2 text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
+            className="px-3 py-2 text-sm link link-danger disabled:opacity-50"
           >
             Снять
           </button>
         )}
       </div>
 
-      <div className="mt-5 pt-4 border-t border-gray-100">
-        <h4 className="text-sm font-semibold text-gray-900 mb-1">
-          Лимиты тарифа
-        </h4>
-        <p className="text-xs text-gray-500 mb-3">
+      <div className="mt-5 pt-4 border-t border-line-subtle">
+        <h4 className="text-sm font-semibold text-ink mb-1">Лимиты тарифа</h4>
+        <p className="text-xs text-ink-muted mb-3">
           Турниры считаются за календарный месяц суммарно по всем организациям,
           где пользователь владелец. Удалённые турниры место освобождают.
         </p>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs text-gray-600">
+          <label className="text-xs text-ink-muted">
             Организаций
             {usage && (
-              <span className="ml-1 text-gray-400">
+              <span className="ml-1 text-ink-faint">
                 (сейчас {usage.federations})
               </span>
             )}
@@ -191,13 +183,13 @@ export default function OrganizerGrantCard({
               step={1}
               value={fedLimit}
               onChange={(e) => setFedLimit(e.target.value)}
-              className="mt-1 block w-28 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="field mt-1 block w-28"
             />
           </label>
-          <label className="text-xs text-gray-600">
+          <label className="text-xs text-ink-muted">
             Турниров в месяц
             {usage && (
-              <span className="ml-1 text-gray-400">
+              <span className="ml-1 text-ink-faint">
                 (в этом {usage.tournamentsThisMonth})
               </span>
             )}
@@ -207,7 +199,7 @@ export default function OrganizerGrantCard({
               step={1}
               value={tourLimit}
               onChange={(e) => setTourLimit(e.target.value)}
-              className="mt-1 block w-28 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="field mt-1 block w-28"
             />
           </label>
           <button
@@ -220,7 +212,7 @@ export default function OrganizerGrantCard({
             disabled={
               limitsMutation.isPending || !limitsValid || !limitsChanged
             }
-            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="btn btn-primary"
           >
             Сохранить
           </button>

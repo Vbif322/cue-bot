@@ -1,5 +1,6 @@
 // Доступ к Telegram Mini App SDK (telegram-web-app.js подключён в index.html).
-// Нужны `initData` (подписанная строка для авто-входа) и тема пользователя.
+// Здесь — `initData` (подписанная строка для авто-входа). Тему Telegram читает
+// общий механизм @cue-bot/ui (theme.ts).
 
 type TelegramColorScheme = 'light' | 'dark';
 
@@ -28,19 +29,8 @@ declare global {
   }
 }
 
-/** WebApp-объект Telegram, если app/ открыт как Mini App; иначе `undefined`. */
-export function getTelegramWebApp(): TelegramWebApp | undefined {
+function getTelegramWebApp(): TelegramWebApp | undefined {
   return window.Telegram?.WebApp;
-}
-
-/** true, если приложение запущено внутри Telegram (SDK отдаёт colorScheme). */
-export function isTelegram(): boolean {
-  return Boolean(getTelegramWebApp()?.colorScheme);
-}
-
-/** Тема пользователя из Telegram ('light' | 'dark'), либо `null` вне Telegram. */
-export function getTelegramColorScheme(): TelegramColorScheme | null {
-  return getTelegramWebApp()?.colorScheme ?? null;
 }
 
 /**

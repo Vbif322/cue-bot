@@ -1,5 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { Loader, Tabs } from '@cue-bot/ui';
 import { tournamentsApi } from '../lib/api.ts';
 import type { ApiTable } from '../lib/api.ts';
 import TournamentHeader from '../components/tournament-detail/TournamentHeader.tsx';
@@ -11,12 +12,7 @@ import StandingsTab from '../components/tournament-detail/StandingsTab.tsx';
 import PrizesTab from '../components/tournament-detail/PrizesTab.tsx';
 
 type Tab =
-  | 'info'
-  | 'participants'
-  | 'standings'
-  | 'matches'
-  | 'queue'
-  | 'prizes';
+  'info' | 'participants' | 'standings' | 'matches' | 'queue' | 'prizes';
 
 const TAB_LABELS: Record<Tab, string> = {
   info: 'Информация',
@@ -56,7 +52,7 @@ export default function TournamentDetailPage() {
   });
 
   if (isLoading || !tournament || !id) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <Loader label="Загрузка..." />;
   }
 
   // Formats that rank players in a table rather than a bracket.
@@ -101,24 +97,12 @@ export default function TournamentDetailPage() {
         hasInvalidSeeds={hasInvalidSeeds}
       />
 
-      {/* Scrolls sideways on narrow screens. The baseline is an inset shadow,
-          not a border, so the active tab's underline covers it without the
-          -mb-px overflow that a scroll container would clip. */}
-      <div className="flex gap-1 mb-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shadow-[inset_0_-1px_0_var(--color-gray-200)]">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`shrink-0 whitespace-nowrap px-3 md:px-4 py-2 text-sm font-medium border-b-2 transition-colors cursor-pointer ${
-              activeTab === tab
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            {TAB_LABELS[tab]}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        className="mb-4"
+        tabs={tabs.map((tab) => ({ value: tab, label: TAB_LABELS[tab] }))}
+        value={activeTab}
+        onChange={setActiveTab}
+      />
 
       {activeTab === 'info' && (
         <TournamentInfoTab tournament={tournament} tables={tournamentTables} />

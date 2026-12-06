@@ -41,8 +41,8 @@ export function TelegramLoginButton({ link = false, size = 'large' }: Props) {
         gap: 8,
         padding: pad,
         borderRadius: 10,
-        background: '#54a9eb',
-        color: '#fff',
+        background: '#54a9eb', // ds-allow: фирменный цвет Telegram
+        color: 'var(--color-white)',
         fontWeight: 600,
         fontSize: size === 'large' ? 15 : 14,
         textDecoration: 'none',

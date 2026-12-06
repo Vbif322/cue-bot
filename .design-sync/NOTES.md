@@ -21,11 +21,11 @@ Repo-specific gotchas for future syncs. Read this before re-running.
 ## CSS pipeline (important — recompile step)
 
 - The components are styled with **Tailwind v4 utility classes** (`bg-primary`, `px-2.5`,
-  `bg-tone-success-bg`, `bg-black/40`, …). `theme.css` alone only DEFINES the `@theme` tokens;
-  it does not emit those utilities. So a compiled stylesheet must be produced before the
-  converter runs and pointed at via `cfg.cssEntry`.
+  `bg-tone-success-bg`, …) plus the Cue DS component classes (`btn`, `card`, `badge`, … in
+  `packages/ui/src/styles/`). A compiled stylesheet must be produced before the converter runs
+  and pointed at via `cfg.cssEntry`.
 - `cfg.buildCmd` runs the Tailwind v4 CLI over `.design-sync/tailwind-entry.css`
-  (`@import 'tailwindcss'` + theme.css + `@source '../packages/ui/src'`) → `packages/ui/.ds-compiled.css`
+  (`@import 'tailwindcss'` + `packages/ui/src/styles/index.css`, which declares its own `@source`) → `packages/ui/.ds-compiled.css`
   (gitignored). **Re-run `cfg.buildCmd` before the converter whenever component classes change.**
 - `cfg.cssEntry` is bounded to the package dir, hence the compiled file lives under `packages/ui/`.
 

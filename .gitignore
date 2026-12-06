@@ -6,6 +6,7 @@
 /landing/node_modules
 /landing/dist
 /landing/.astro
+/packages/ui/showcase/dist
 /build
 /temp
 /coverage

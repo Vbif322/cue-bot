@@ -7,18 +7,18 @@
 ---
 
 <figure
-  class="relative mx-auto w-full max-w-sm rounded-[2rem] border border-line-strong bg-surface-1 p-3 shadow-[0_30px_80px_-20px_rgb(16_185_129/0.35)]"
+  class="relative mx-auto w-full max-w-sm rounded-[2rem] border border-line-strong bg-surface-1 p-3 shadow-glow"
   aria-label="Пример уведомления бота о вызове к столу"
 >
   <div class="flex items-center gap-3 rounded-t-[1.5rem] border-b border-line px-4 py-3">
-    <span class="flex size-9 items-center justify-center rounded-full bg-brand-deep text-sm font-bold text-white" aria-hidden="true">8</span>
+    <span class="flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand" aria-hidden="true">8</span>
     <div>
       <p class="text-sm font-semibold text-ink">Cue Bot</p>
       <p class="text-xs text-ink-muted">бот</p>
     </div>
   </div>
 
-  <div class="space-y-3 bg-[radial-gradient(circle_at_30%_20%,rgb(16_185_129/0.08),transparent_60%)] px-3 py-4 text-sm">
+  <div class="space-y-3 bg-[radial-gradient(circle_at_30%_20%,var(--color-primary-subtle),transparent_60%)] px-3 py-4 text-sm">
     <div class="max-w-[85%] rounded-2xl rounded-bl-md bg-surface-3 px-4 py-3 text-ink-2">
       <p class="font-semibold text-ink">🎱 Вас вызывают к столу</p>
       <p class="mt-1.5">Турнир: Кубок клуба</p>
@@ -27,7 +27,7 @@
       <p class="mt-1.5 text-ink-muted">Подойдите к столу и нажмите «Я у стола» в течение 10 мин.</p>
     </div>
     <div class="grid max-w-[85%] gap-1.5">
-      <span class="rounded-xl bg-felt/15 py-2 text-center font-medium text-felt-strong">🙋 Я у стола</span>
+      <span class="rounded-xl bg-primary-subtle py-2 text-center font-medium text-primary-fg">🙋 Я у стола</span>
     </div>
 
     <div class="max-w-[85%] rounded-2xl rounded-bl-md bg-surface-3 px-4 py-3 text-ink-2">
@@ -36,7 +36,7 @@
       <p>Иван Петров <b class="text-ink">3 : 1</b> Алексей Смирнов</p>
     </div>
     <div class="grid max-w-[85%] grid-cols-2 gap-1.5">
-      <span class="rounded-xl bg-felt/15 py-2 text-center font-medium text-felt-strong">✅ Подтвердить</span>
+      <span class="rounded-xl bg-primary-subtle py-2 text-center font-medium text-primary-fg">✅ Подтвердить</span>
       <span class="rounded-xl bg-surface-3 py-2 text-center font-medium text-ink-2">❌ Оспорить</span>
     </div>
   </div>

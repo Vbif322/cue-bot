@@ -26,7 +26,7 @@ const semis = [
                 ]}
               >
                 <span>{p.name}</span>
-                <span class:list={['font-semibold tabular-nums', p.win && 'text-felt-strong']}>{p.score}</span>
+                <span class:list={['font-semibold tabular-nums', p.win && 'text-primary-fg']}>{p.score}</span>
               </div>
             ))}
           </div>
@@ -38,12 +38,12 @@ const semis = [
     </svg>
     <div class="flex-1">
       <p class="mb-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">Финал · до 4 побед</p>
-      <div class="overflow-hidden rounded-xl border border-felt/50 bg-surface-1 shadow-[0_0_0_4px_rgb(16_185_129/0.08)]">
+      <div class="overflow-hidden rounded-xl border border-primary-border bg-surface-1 shadow-[0_0_0_4px_var(--color-primary-wash)]">
         <div class="flex items-center justify-between border-b border-line px-3 py-2 text-ink">
           <span>И. Петров</span><span class="text-ink-muted">Стол 1</span>
         </div>
         <div class="flex items-center justify-between px-3 py-2 text-ink">
-          <span>М. Соколов</span><span class="text-felt-strong">идёт</span>
+          <span>М. Соколов</span><span class="text-primary-fg">идёт</span>
         </div>
       </div>
     </div>

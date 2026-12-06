@@ -5,8 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notificationsApi } from '../lib/api.ts';
 import { renderTelegramText } from '../lib/telegramText.tsx';
 import type { AppNotification, NotificationType } from '../lib/types.ts';
-import { EmptyState, ErrorBox, Loader } from '../components/ui.tsx';
 import { useRefereeOverview } from '../lib/useReferee.ts';
+import { Alert, EmptyState, Loader } from '@cue-bot/ui';
 
 type Tone = 'success' | 'warning' | 'info' | 'danger' | 'accent';
 
@@ -149,8 +149,8 @@ export default function NotificationsPage() {
               padding: '0 6px',
               boxSizing: 'border-box',
               borderRadius: 999,
-              background: 'var(--accent-subtle-bg)',
-              color: 'var(--accent-fg)',
+              background: 'var(--color-primary-subtle)',
+              color: 'var(--color-primary-fg)',
               fontSize: 11,
               fontWeight: 700,
               display: 'inline-flex',
@@ -170,7 +170,7 @@ export default function NotificationsPage() {
               marginLeft: 'auto',
               border: 'none',
               background: 'transparent',
-              color: 'var(--accent-fg)',
+              color: 'var(--color-primary-fg)',
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
 
       {error && (
         <div style={{ padding: '0 16px' }}>
-          <ErrorBox message={error.message} />
+          <Alert>{error.message}</Alert>
         </div>
       )}
       {isLoading && <Loader />}
@@ -202,19 +202,19 @@ export default function NotificationsPage() {
               gap: 13,
               padding: '15px 16px',
               cursor: 'pointer',
-              borderBottom: '1px solid var(--border-subtle)',
-              background: n.isRead ? 'transparent' : 'var(--accent-wash)',
+              borderBottom: '1px solid var(--color-line-subtle)',
+              background: n.isRead ? 'transparent' : 'var(--color-primary-wash)',
             }}
           >
             <Tile tone={TONE_BY_TYPE[n.type] ?? 'info'} check={CHECK_TYPES.has(n.type)} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>{n.title}</span>
-                <span style={{ flex: 'none', fontSize: 11, color: 'var(--text-disabled)', paddingTop: 1 }}>
+                <span style={{ flex: 1, fontSize: 15, fontWeight: 600, color: 'var(--color-ink)' }}>{n.title}</span>
+                <span style={{ flex: 'none', fontSize: 11, color: 'var(--color-ink-disabled)', paddingTop: 1 }}>
                   {relativeTime(n.createdAt)}
                 </span>
               </div>
-              <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.45, whiteSpace: 'pre-line' }}>
+              <div style={{ fontSize: 13, color: 'var(--color-ink-muted)', lineHeight: 1.45, whiteSpace: 'pre-line' }}>
                 {renderTelegramText(n.message)}
               </div>
             </div>

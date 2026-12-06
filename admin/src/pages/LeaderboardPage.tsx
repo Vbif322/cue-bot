@@ -23,7 +23,7 @@ function TournamentLink({
     <Link
       to={`/tournaments/${tournament.id}`}
       onClick={(e) => e.stopPropagation()}
-      className="text-blue-600 hover:underline"
+      className="text-primary-fg hover:underline"
     >
       {tournament.name}
     </Link>
@@ -41,16 +41,16 @@ export default function LeaderboardPage() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Лучшие брейки</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <h2 className="page-title">Лучшие брейки</h2>
+        <p className="text-sm text-ink-muted mt-1">
           Максимальный брейк каждого игрока — от 20 очков
         </p>
       </div>
 
       {isLoading ? (
-        <div className="text-gray-500 text-sm">Загрузка...</div>
+        <div className="text-ink-muted text-sm">Загрузка...</div>
       ) : !rows || rows.length === 0 ? (
-        <div className="text-gray-500 text-sm">Брейков от 20 пока нет</div>
+        <div className="text-ink-muted text-sm">Брейков от 20 пока нет</div>
       ) : (
         <>
           {/* Mobile card list */}
@@ -59,21 +59,21 @@ export default function LeaderboardPage() {
               <div
                 key={r.userId}
                 onClick={() => navigate(`/users/${r.userId}`)}
-                className="bg-white rounded-xl border border-gray-200 p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                className="card card-interactive p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-medium text-gray-900 text-sm">
-                      <span className="text-gray-400 mr-2">{r.rank}.</span>
+                    <p className="font-medium text-ink text-sm">
+                      <span className="text-ink-faint mr-2">{r.rank}.</span>
                       {displayName(r)}
                     </p>
-                    <p className="text-xs text-gray-500">@{r.username}</p>
+                    <p className="text-xs text-ink-muted">@{r.username}</p>
                   </div>
-                  <span className="text-lg font-semibold text-gray-900">
+                  <span className="text-lg font-semibold text-ink">
                     {r.maxBreak}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-ink-muted mt-2">
                   <TournamentLink tournament={r.tournament} /> ·{' '}
                   {formatDate(r.achievedAt)}
                 </p>
@@ -82,50 +82,48 @@ export default function LeaderboardPage() {
           </div>
 
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="card hidden md:block overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="text-left px-4 py-3 font-medium text-gray-600 w-12">
+                <tr className="border-b border-line bg-inset">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted w-12">
                     #
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted">
                     Игрок
                   </th>
-                  <th className="text-center px-4 py-3 font-medium text-gray-600">
+                  <th className="text-center px-4 py-3 font-medium text-ink-muted">
                     Брейк
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted">
                     Турнир
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted">
                     Дата
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line-subtle">
                 {rows.map((r) => (
                   <tr
                     key={r.userId}
                     onClick={() => navigate(`/users/${r.userId}`)}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="hover:bg-surface-3 transition-colors cursor-pointer"
                   >
-                    <td className="px-4 py-3 text-gray-500 font-medium">
+                    <td className="px-4 py-3 text-ink-muted font-medium">
                       {r.rank}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-900">
-                        {displayName(r)}
-                      </p>
-                      <p className="text-xs text-gray-500">@{r.username}</p>
+                      <p className="font-medium text-ink">{displayName(r)}</p>
+                      <p className="text-xs text-ink-muted">@{r.username}</p>
                     </td>
-                    <td className="px-4 py-3 text-center font-semibold text-gray-900">
+                    <td className="px-4 py-3 text-center font-semibold text-ink">
                       {r.maxBreak}
                     </td>
-                    <td className="px-4 py-3 text-gray-700">
+                    <td className="px-4 py-3 text-ink-2">
                       <TournamentLink tournament={r.tournament} />
                     </td>
-                    <td className="px-4 py-3 text-gray-500">
+                    <td className="px-4 py-3 text-ink-muted">
                       {formatDate(r.achievedAt)}
                     </td>
                   </tr>

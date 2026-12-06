@@ -3,24 +3,33 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge, type BadgeTone } from '@cue-bot/ui';
+import {
+  Alert,
+  Avatar,
+  Badge,
+  type BadgeTone,
+  Button,
+  FormField,
+  Input,
+  Loader,
+  Segmented,
+  StatTile,
+} from '@cue-bot/ui';
 import { meApi, appAuth } from '../lib/api.ts';
 import { getTelegramInitData } from '../lib/telegram.ts';
 import { useMe, useLogout } from '../lib/useAuth.ts';
-import {
-  displayName,
-  initials,
-  gradientFor,
-  formatDate,
-} from '../lib/format.ts';
-import { Btn, Field, Labeled } from '../components/controls.tsx';
-import { ErrorBox, Loader, StatTile } from '../components/ui.tsx';
+import { displayName, formatDate } from '../lib/format.ts';
 import {
   TelegramLoginButton,
   useTelegramLoginEnabled,
 } from '../components/TelegramLoginButton.tsx';
 
 type Tab = 'overview' | 'settings';
+
+const TAB_OPTIONS: { value: Tab; label: string }[] = [
+  { value: 'overview', label: 'Обзор' },
+  { value: 'settings', label: 'Настройки' },
+];
 
 // Сообщения по коду из ?telegram= (редирект бэкенда после OIDC-привязки).
 const TELEGRAM_LINK_ERRORS: Record<string, string> = {
@@ -147,23 +156,7 @@ export default function ProfilePage() {
     >
       {/* Шапка профиля */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <span
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: '50%',
-            flex: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 24,
-            fontWeight: 700,
-            color: '#fff',
-            background: gradientFor(profile.id),
-          }}
-        >
-          {initials(profile)}
-        </span>
+        <Avatar person={profile} gradientKey={profile.id} size={72} />
         <div
           style={{
             display: 'flex',
@@ -175,45 +168,19 @@ export default function ProfilePage() {
           <div style={{ fontSize: 24, fontWeight: 700 }}>
             {displayName(profile)}
           </div>
-          <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
             {profile.email ?? 'Игрок'}
           </div>
         </div>
       </div>
 
       {/* Табы */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 6,
-          padding: 4,
-          background: 'var(--surface-inset)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 12,
-          width: 'fit-content',
-        }}
-      >
-        {(['overview', 'settings'] as Tab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            style={{
-              padding: '8px 18px',
-              border: 'none',
-              borderRadius: 9,
-              background: tab === key ? 'var(--color-primary)' : 'transparent',
-              color: tab === key ? '#fff' : 'var(--text-muted)',
-              fontSize: 14,
-              fontWeight: tab === key ? 600 : 500,
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-            }}
-          >
-            {key === 'overview' ? 'Обзор' : 'Настройки'}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        options={TAB_OPTIONS}
+        value={tab}
+        onChange={setTab}
+        className="self-start"
+      />
 
       {tab === 'overview' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -238,14 +205,11 @@ export default function ProfilePage() {
           </div>
 
           <div
+            className="card"
             style={{
-              boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 14,
               padding: '16px 18px',
             }}
           >
@@ -256,7 +220,7 @@ export default function ProfilePage() {
                 justifyContent: 'space-between',
               }}
             >
-              <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 13, color: 'var(--color-ink-muted)' }}>
                 Процент побед
               </span>
               <span style={{ fontSize: 15, fontWeight: 700 }}>{winrate}%</span>
@@ -267,13 +231,13 @@ export default function ProfilePage() {
                 height: 8,
                 borderRadius: 999,
                 overflow: 'hidden',
-                background: 'var(--border-default)',
+                background: 'var(--color-line)',
               }}
             >
               <div
                 style={{
                   width: `${winrate}%`,
-                  background: 'linear-gradient(90deg,#10b981,#34d399)',
+                  background: 'var(--color-primary)',
                 }}
               />
               <div
@@ -315,13 +279,13 @@ export default function ProfilePage() {
                 fontWeight: 600,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                color: 'var(--text-faint)',
+                color: 'var(--color-ink-faint)',
               }}
             >
               История турниров
             </div>
             {(stats?.tournamentHistory.length ?? 0) === 0 ? (
-              <div style={{ fontSize: 14, color: 'var(--text-faint)' }}>
+              <div style={{ fontSize: 14, color: 'var(--color-ink-faint)' }}>
                 Завершённых турниров пока нет.
               </div>
             ) : (
@@ -329,14 +293,11 @@ export default function ProfilePage() {
                 {stats!.tournamentHistory.map((h) => (
                   <div
                     key={h.id}
+                    className="card"
                     style={{
-                      boxSizing: 'border-box',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 12,
-                      background: 'var(--surface-2)',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: 12,
                       padding: '13px 15px',
                     }}
                   >
@@ -361,7 +322,10 @@ export default function ProfilePage() {
                         {h.name}
                       </span>
                       <span
-                        style={{ fontSize: 12, color: 'var(--text-faint)' }}
+                        style={{
+                          fontSize: 12,
+                          color: 'var(--color-ink-faint)',
+                        }}
                       >
                         {formatDate(h.completedAt)}
                       </span>
@@ -381,14 +345,11 @@ export default function ProfilePage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           {/* Email (read-only) */}
           <div
+            className="card"
             style={{
-              boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
               gap: 14,
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 16,
               padding: 18,
             }}
           >
@@ -396,37 +357,37 @@ export default function ProfilePage() {
               <span style={{ fontSize: 15, fontWeight: 700 }}>
                 Электронная почта
               </span>
-              <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+              <span style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
                 {profile.emailVerified
                   ? 'Используется для входа. Подтверждена.'
                   : 'Привяжите почту, чтобы входить и по ней.'}
               </span>
             </div>
             {profile.emailVerified ? (
-              <Labeled label="Email">
-                <Field
+              <FormField label="Email">
+                <Input
                   type="email"
                   value={profile.email ?? ''}
                   disabled
                   readOnly
                 />
-              </Labeled>
+              </FormField>
             ) : (
               <div
                 style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
               >
-                <Labeled label="Email">
-                  <Field
+                <FormField label="Email">
+                  <Input
                     type="email"
                     value={linkEmail}
                     disabled={emailCodeSent}
                     placeholder="you@example.com"
                     onChange={(e) => setLinkEmail(e.target.value)}
                   />
-                </Labeled>
+                </FormField>
                 {emailCodeSent && (
-                  <Labeled label="Код из письма">
-                    <Field
+                  <FormField label="Код из письма">
+                    <Input
                       inputMode="numeric"
                       maxLength={6}
                       value={linkCode}
@@ -435,29 +396,27 @@ export default function ProfilePage() {
                         setLinkCode(e.target.value.replace(/\D/g, ''))
                       }
                     />
-                  </Labeled>
+                  </FormField>
                 )}
                 {requestEmailMut.error && (
-                  <ErrorBox message={requestEmailMut.error.message} />
+                  <Alert>{requestEmailMut.error.message}</Alert>
                 )}
                 {verifyEmailMut.error && (
-                  <ErrorBox message={verifyEmailMut.error.message} />
+                  <Alert>{verifyEmailMut.error.message}</Alert>
                 )}
                 <div style={{ display: 'flex', gap: 10 }}>
                   {emailCodeSent ? (
                     <>
-                      <Btn
-                        size="sm"
+                      <Button
                         disabled={
                           verifyEmailMut.isPending || linkCode.length !== 6
                         }
                         onClick={() => verifyEmailMut.mutate()}
                       >
                         {verifyEmailMut.isPending ? 'Привязка…' : 'Подтвердить'}
-                      </Btn>
-                      <Btn
-                        variant="ghost"
-                        size="sm"
+                      </Button>
+                      <Button
+                        variant="secondary"
                         disabled={verifyEmailMut.isPending}
                         onClick={() => {
                           setEmailCodeSent(false);
@@ -465,11 +424,10 @@ export default function ProfilePage() {
                         }}
                       >
                         Изменить адрес
-                      </Btn>
+                      </Button>
                     </>
                   ) : (
-                    <Btn
-                      size="sm"
+                    <Button
                       disabled={
                         requestEmailMut.isPending ||
                         linkEmail.trim().length === 0
@@ -479,7 +437,7 @@ export default function ProfilePage() {
                       {requestEmailMut.isPending
                         ? 'Отправка…'
                         : 'Отправить код'}
-                    </Btn>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -488,51 +446,48 @@ export default function ProfilePage() {
 
           {/* Имя/фамилия */}
           <div
+            className="card"
             style={{
-              boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
               gap: 14,
-              background: 'var(--surface-2)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: 16,
               padding: 18,
             }}
           >
             <div style={{ fontSize: 15, fontWeight: 700 }}>Профиль</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <div style={{ flex: '1 1 200px' }}>
-                <Labeled label="Имя">
-                  <Field
+                <FormField label="Имя">
+                  <Input
                     value={name}
                     maxLength={50}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Имя"
                   />
-                </Labeled>
+                </FormField>
               </div>
               <div style={{ flex: '1 1 200px' }}>
-                <Labeled label="Фамилия">
-                  <Field
+                <FormField label="Фамилия">
+                  <Input
                     value={surname}
                     maxLength={100}
                     onChange={(e) => setSurname(e.target.value)}
                     placeholder="Фамилия"
                   />
-                </Labeled>
+                </FormField>
               </div>
               <div style={{ flex: '1 1 200px' }}>
-                <Labeled label="Город">
-                  <Field
+                <FormField label="Город">
+                  <Input
                     value={city}
                     maxLength={100}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Город — лента покажет турниры рядом"
                   />
-                </Labeled>
+                </FormField>
               </div>
             </div>
-            {updateMut.error && <ErrorBox message={updateMut.error.message} />}
+            {updateMut.error && <Alert>{updateMut.error.message}</Alert>}
             {updateMut.isSuccess && !updateMut.isPending && (
               <div
                 style={{ fontSize: 13, color: 'var(--color-tone-success-fg)' }}
@@ -540,34 +495,30 @@ export default function ProfilePage() {
                 Сохранено.
               </div>
             )}
-            <Btn
-              size="sm"
+            <Button
               style={{ alignSelf: 'flex-start' }}
               disabled={updateMut.isPending}
               onClick={() => updateMut.mutate()}
             >
               {updateMut.isPending ? 'Сохранение…' : 'Сохранить'}
-            </Btn>
+            </Button>
           </div>
 
           {/* Telegram — скрываем блок целиком, если вход через Telegram не
               настроен (нет OIDC-клиента) и аккаунт ещё не привязан. */}
           {(telegramEnabled || profile.telegramLinked) && (
             <div
+              className="card"
               style={{
-                boxSizing: 'border-box',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 14,
-                background: 'var(--surface-2)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 16,
                 padding: 18,
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                 <span style={{ fontSize: 15, fontWeight: 700 }}>Telegram</span>
-                <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+                <span style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
                   Привяжите Telegram, чтобы входить через него и получать
                   уведомления в боте.
                 </span>
@@ -585,7 +536,9 @@ export default function ProfilePage() {
                 <div
                   style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
                 >
-                  <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+                  <div
+                    style={{ fontSize: 14, color: 'var(--color-ink-muted)' }}
+                  >
                     Этот Telegram уже связан с другим аккаунтом
                     {' ('}
                     {profile.pendingMerge.survivorTournaments} турниров,{' '}
@@ -593,33 +546,27 @@ export default function ProfilePage() {
                     ваш текущий аккаунт с ним? Вы продолжите как тот аккаунт, а
                     история сохранится. Действие необратимо.
                   </div>
-                  {mergeMut.error && (
-                    <ErrorBox message={mergeMut.error.message} />
-                  )}
+                  {mergeMut.error && <Alert>{mergeMut.error.message}</Alert>}
                   <div style={{ display: 'flex', gap: 10 }}>
-                    <Btn
-                      size="sm"
+                    <Button
                       disabled={mergeMut.isPending}
                       onClick={() => mergeMut.mutate()}
                     >
                       {mergeMut.isPending ? 'Объединение…' : 'Объединить'}
-                    </Btn>
-                    <Btn
-                      variant="ghost"
-                      size="sm"
+                    </Button>
+                    <Button
+                      variant="secondary"
                       disabled={mergeMut.isPending}
                       onClick={() => setMergeDismissed(true)}
                     >
                       Отмена
-                    </Btn>
+                    </Button>
                   </div>
                 </div>
               ) : (
                 <>
                   <TelegramLoginButton link size="medium" />
-                  {telegramLinkError && (
-                    <ErrorBox message={telegramLinkError} />
-                  )}
+                  {telegramLinkError && <Alert>{telegramLinkError}</Alert>}
                 </>
               )}
             </div>
@@ -628,15 +575,14 @@ export default function ProfilePage() {
           {/* В Mini App выхода нет: сессия привязана к Telegram-аккаунту, и авто-вход
               по initData тут же вернул бы её (useMe) — кнопка была бы самообманом. */}
           {getTelegramInitData() === null && (
-            <Btn
+            <Button
               variant="danger"
-              size="sm"
               style={{ alignSelf: 'flex-start' }}
               disabled={logoutMut.isPending}
               onClick={doLogout}
             >
               Выйти из аккаунта
-            </Btn>
+            </Button>
           )}
         </div>
       )}

@@ -18,12 +18,12 @@ function ActiveUntil({ value }: { value: string | null }) {
   const until = value ? new Date(value) : null;
   if (until && until > new Date()) {
     return (
-      <span className="text-gray-600">
+      <span className="text-ink-muted">
         до {until.toLocaleDateString('ru-RU')}
       </span>
     );
   }
-  return <span className="text-amber-700">закрыты</span>;
+  return <span className="text-tone-warning-fg">закрыты</span>;
 }
 
 /**
@@ -73,16 +73,12 @@ export default function FederationsPage() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Организации</h1>
+      <h1 className="page-title mb-6">Организации</h1>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger mb-4">{error}</div>}
 
       {!canCreateFederations && (
-        <div className="mb-6 p-3 bg-gray-50 text-gray-600 text-sm rounded-lg border border-gray-200">
+        <div className="mb-6 p-3 bg-inset text-ink-muted text-sm rounded-lg border border-line">
           Создание организаций — платная опция. Чтобы завести свою организацию,
           обратитесь к администратору платформы.
         </div>
@@ -94,9 +90,9 @@ export default function FederationsPage() {
             e.preventDefault();
             if (canSubmit) create.mutate();
           }}
-          className="bg-white border border-gray-200 rounded-lg p-4 mb-6 space-y-3"
+          className="card p-4 mb-6 space-y-3"
         >
-          <h2 className="text-sm font-semibold text-gray-700">
+          <h2 className="text-sm font-semibold text-ink-2">
             Новая организация
           </h2>
           <Input
@@ -132,40 +128,40 @@ export default function FederationsPage() {
       )}
 
       {isLoading ? (
-        <div className="text-gray-500 text-sm">Загрузка...</div>
+        <div className="text-ink-muted text-sm">Загрузка...</div>
       ) : rows.length === 0 ? (
-        <div className="text-gray-500 text-sm">Организаций пока нет</div>
+        <div className="text-ink-muted text-sm">Организаций пока нет</div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="card overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <tr className="border-b border-line bg-inset">
+                <th className="text-left px-4 py-3 font-medium text-ink-muted">
                   Название
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">
+                <th className="text-left px-4 py-3 font-medium text-ink-muted">
                   Город
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">
+                <th className="text-left px-4 py-3 font-medium text-ink-muted">
                   {isPlatformAdmin ? 'Команда / турниры' : 'Моя роль'}
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">
+                <th className="text-left px-4 py-3 font-medium text-ink-muted">
                   Новые турниры
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-line-subtle">
               {rows.map((f) => (
                 <tr
                   key={f.id}
                   onClick={() => navigate(`/federations/${f.id}`)}
-                  className="hover:bg-gray-50 transition-colors cursor-pointer"
+                  className="hover:bg-surface-3 transition-colors cursor-pointer"
                 >
-                  <td className="px-4 py-3 font-medium text-blue-600">
+                  <td className="px-4 py-3 font-medium text-primary-fg">
                     {f.name}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{f.city}</td>
-                  <td className="px-4 py-3 text-gray-600">
+                  <td className="px-4 py-3 text-ink-muted">{f.city}</td>
+                  <td className="px-4 py-3 text-ink-muted">
                     {isSummary(f)
                       ? `${String(f.membersCount)} / ${String(f.tournamentsCount)}`
                       : ROLE_LABELS[f.role]}

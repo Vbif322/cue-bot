@@ -37,7 +37,7 @@ const tracks = [
           <ol class="mt-6 flex-1 space-y-6">
             {track.steps.map((step, i) => (
               <li class="flex gap-4">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-full border border-felt/50 font-semibold text-felt-strong">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-border font-semibold text-primary-fg">
                   {i + 1}
                 </span>
                 <div>
@@ -47,7 +47,7 @@ const tracks = [
               </li>
             ))}
           </ol>
-          <a href={track.href} class="mt-8 inline-flex items-center gap-1.5 font-semibold text-felt-strong hover:underline">
+          <a href={track.href} class="mt-8 inline-flex items-center gap-1.5 font-semibold text-primary-fg hover:underline">
             {track.cta} <span aria-hidden="true">→</span>
           </a>
         </div>

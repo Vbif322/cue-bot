@@ -1,4 +1,5 @@
 ---
+import Button from './ui/Button.astro';
 import { CONTACT_URL } from '../config';
 
 const included = [
@@ -13,7 +14,7 @@ const included = [
 
 <section id="organizatoram" class="container-page scroll-mt-20 py-20" aria-labelledby="offer-title">
   <div
-    class="relative overflow-hidden rounded-3xl border border-felt/30 bg-[linear-gradient(135deg,var(--color-felt-deep),var(--color-surface-2)_70%)] p-8 sm:p-12"
+    class="relative overflow-hidden rounded-3xl border border-primary-border bg-[linear-gradient(135deg,var(--color-primary-deep),var(--color-surface-2)_70%)] p-8 sm:p-12"
   >
     <div class="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
       <div>
@@ -24,15 +25,15 @@ const included = [
           заявку — расскажем об условиях и подключим.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href={CONTACT_URL} class="btn-primary" rel="noopener">Оставить заявку</a>
-          <a href="/organizatoram/" class="btn-secondary">Как это устроено</a>
+          <Button href={CONTACT_URL} rel="noopener">Оставить заявку</Button>
+          <Button href="/organizatoram/" variant="secondary">Как это устроено</Button>
         </div>
       </div>
       <ul class="space-y-3">
         {
           included.map((item) => (
             <li class="flex gap-3 text-ink">
-              <svg class="mt-0.5 size-5 shrink-0 text-felt-strong" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <svg class="mt-0.5 size-5 shrink-0 text-primary-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M5 12l5 5 9-10" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               {item}

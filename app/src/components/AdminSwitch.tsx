@@ -4,7 +4,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMe } from '../lib/useAuth.ts';
 import { appAuth } from '../lib/api.ts';
-import { Btn } from './controls.tsx';
+import { Button } from '@cue-bot/ui';
 
 export default function AdminSwitch({ block = false }: { block?: boolean }) {
   const { data: me } = useMe();
@@ -19,17 +19,16 @@ export default function AdminSwitch({ block = false }: { block?: boolean }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <Btn
-        variant="ghost"
-        size="sm"
+      <Button
+        variant="secondary"
         block={block}
         disabled={mut.isPending || mut.isSuccess}
         onClick={() => mut.mutate()}
       >
         Панель управления
-      </Btn>
+      </Button>
       {mut.error && (
-        <span style={{ fontSize: 11, color: 'var(--color-red-500, #ef4444)' }}>
+        <span style={{ fontSize: 11, color: 'var(--color-danger)' }}>
           {mut.error.message}
         </span>
       )}

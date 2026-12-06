@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Loader, useThemeSync } from '@cue-bot/ui';
 import { useMe } from './lib/useAuth.ts';
 import Layout from './components/Layout.tsx';
 import LoginPage from './pages/LoginPage.tsx';
@@ -14,13 +15,14 @@ import FederationDetailPage from './pages/FederationDetailPage.tsx';
 import { FederationProvider } from './lib/federation.tsx';
 
 export default function App() {
+  useThemeSync();
   const { data, isLoading } = useMe();
   const isAuthenticated = !!data?.user;
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-gray-500">Загрузка...</div>
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
+        <Loader label="Загрузка..." />
       </div>
     );
   }

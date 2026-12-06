@@ -40,7 +40,7 @@ const toc = headings.filter((h) => h.depth === 2);
           {
             toc.map((h) => (
               <li>
-                <a href={`#${h.slug}`} class="block rounded-md py-0.5 text-ink-2 hover:text-felt-strong">
+                <a href={`#${h.slug}`} class="block rounded-md py-0.5 text-ink-2 hover:text-primary-fg">
                   {h.text}
                 </a>
               </li>
@@ -60,9 +60,9 @@ const toc = headings.filter((h) => h.depth === 2);
       <section class="container-page" aria-label="Другие инструкции">
         <div class="grid gap-5 sm:grid-cols-2">
           {related.map((r) => (
-            <a href={r.href} class="card group block transition-colors hover:border-felt/50">
+            <a href={r.href} class="card group block p-6 transition-colors hover:border-primary-border">
               <p class="text-sm text-ink-muted">Читайте также</p>
-              <p class="mt-1 text-lg font-semibold text-ink group-hover:text-felt-strong">{r.label} →</p>
+              <p class="mt-1 text-lg font-semibold text-ink group-hover:text-primary-fg">{r.label} →</p>
               <p class="mt-1 text-[0.95rem]">{r.text}</p>
             </a>
           ))}

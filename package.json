@@ -22,8 +22,9 @@
   ],
   "scripts": {
     "format": "prettier --write .",
-    "lint": "oxlint",
+    "lint": "oxlint && npm run lint:design",
     "lint:fix": "oxlint --fix",
+    "lint:design": "node scripts/check-design-tokens.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run --project unit",
@@ -36,6 +37,7 @@
     "dev:admin": "npm run dev --workspace admin",
     "dev:app": "npm run dev --workspace app",
     "dev:landing": "npm run dev --workspace landing",
+    "dev:ui": "npm run dev --workspace @cue-bot/ui",
     "dev:all": "npm run db:up && concurrently --kill-others-on-fail -n api,web,app,land,db,login -c blue,magenta,cyan,yellow,green,blue \"nodemon\" \"node node_modules/vite/bin/vite.js --config admin/vite.config.ts admin --host\" \"node node_modules/vite/bin/vite.js --config app/vite.config.ts app --host\" \"npm run dev --workspace landing\" \"tsx --env-file=.env node_modules/drizzle-kit/bin.cjs studio\" \"sleep 3 && (npm run dev:login || true)\"",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node --env-file=.env build/index.js",

@@ -1,42 +1,20 @@
 @import 'tailwindcss';
-
 /*
- * Токены лендинга. База — тёмная палитра сайта игрока (app/src/theme.css), чтобы
- * переход «лендинг → сайт» не менял вид; акценты — сукно (зелёный) и фирменный
- * фиолетовый шар из фавиконки.
+ * Cue DS: токены, база и классы компонентов (btn, card, eyebrow, kbd…) — общие
+ * с сайтом игрока и панелью организатора, поэтому переход «лендинг → сайт» не
+ * меняет вид. Лендинг всегда в тёмной теме: <html data-theme="dark">.
+ * Ниже — только раскладка и типографика, специфичные для лендинга.
  */
-@theme {
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-
-  --color-canvas: #0d0e12;
-  --color-surface-1: #101116;
-  --color-surface-2: #17181e;
-  --color-surface-3: #1f2129;
-
-  --color-ink: #f3f4f6;
-  --color-ink-2: #d1d5db;
-  --color-ink-muted: #a1a7b1;
-
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-line-strong: rgb(255 255 255 / 0.16);
-
-  --color-felt: #10b981;
-  --color-felt-strong: #34d399;
-  --color-felt-deep: #0b3d2e;
-  --color-brand: #a78bfa;
-  --color-brand-deep: #7e22ce;
-}
+@import '@cue-bot/ui/styles.css';
 
 @layer base {
   html {
-    color-scheme: dark;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
+  /* Длинное чтение: основной текст приглушён, заголовки — в полный цвет. */
   body {
-    @apply bg-canvas text-ink-2 font-sans antialiased;
+    @apply text-ink-2;
   }
   h1,
   h2,
@@ -44,9 +22,6 @@
   h4 {
     @apply text-ink;
     text-wrap: balance;
-  }
-  :focus-visible {
-    @apply outline-2 outline-offset-2 outline-felt-strong;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -57,25 +32,6 @@
 
 @utility container-page {
   @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
-}
-@utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition-colors;
-}
-@utility btn-primary {
-  @apply btn bg-felt text-canvas hover:bg-felt-strong;
-}
-@utility btn-secondary {
-  @apply btn border border-line-strong text-ink hover:bg-surface-3;
-}
-@utility eyebrow {
-  @apply text-sm font-semibold tracking-wide text-felt-strong uppercase;
-}
-@utility card {
-  @apply rounded-2xl border border-line bg-surface-2 p-6;
-}
-/* Подпись кнопки бота в тексте: «🎱 Мои матчи». */
-@utility kbd-btn {
-  @apply inline-block rounded-md border border-line-strong bg-surface-3 px-1.5 py-0.5 text-[0.92em] whitespace-nowrap text-ink;
 }
 
 @layer components {
@@ -105,10 +61,10 @@
       @apply my-1.5;
     }
     & li::marker {
-      @apply text-felt;
+      @apply text-primary;
     }
     & a {
-      @apply text-felt-strong underline decoration-felt/40 underline-offset-2 hover:decoration-felt-strong;
+      @apply text-primary-fg underline decoration-primary/40 underline-offset-2 hover:decoration-primary-fg;
     }
     & strong {
       @apply text-ink;
@@ -117,7 +73,7 @@
       @apply rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[0.9em] text-ink;
     }
     & blockquote {
-      @apply my-6 rounded-xl border-l-4 border-felt bg-surface-2 px-5 py-4;
+      @apply my-6 rounded-xl border-l-4 border-primary bg-surface-2 px-5 py-4;
     }
     & table {
       @apply w-full border-collapse text-left text-sm;

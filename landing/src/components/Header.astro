@@ -1,4 +1,5 @@
 ---
+import Button from './ui/Button.astro';
 import Logo from './Logo.astro';
 import { NAV_LINKS } from '../data/nav';
 import { botUrl } from '../config';
@@ -29,9 +30,9 @@ const path = Astro.url.pathname;
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={botUrl()} class="btn-primary hidden px-4 py-2 text-sm sm:inline-flex" rel="noopener">
+      <Button href={botUrl()} size="md" class="hidden sm:inline-flex" rel="noopener">
         Открыть бота
-      </a>
+      </Button>
 
       <!-- Мобильное меню без JS: <details> раскрывается нативно. -->
       <details class="group relative md:hidden">
@@ -61,7 +62,7 @@ const path = Astro.url.pathname;
               ))
             }
           </ul>
-          <a href={botUrl()} class="btn-primary mt-2 w-full" rel="noopener">Открыть бота</a>
+          <Button href={botUrl()} block class="mt-2" rel="noopener">Открыть бота</Button>
         </nav>
       </details>
     </div>

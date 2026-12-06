@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { leaderboardApi } from '../lib/api.ts';
 import { useMe } from '../lib/useAuth.ts';
 import { displayName, formatDateWithYear } from '../lib/format.ts';
-import { EmptyState, ErrorBox, Loader } from '../components/ui.tsx';
+import { Alert, EmptyState, Loader } from '@cue-bot/ui';
 
 const th = { padding: '8px 10px', fontWeight: 600 } as const;
 const td = { padding: '10px' } as const;
@@ -31,13 +31,13 @@ export default function LeaderboardPage() {
       <div
         style={{
           fontSize: 13,
-          color: 'var(--text-faint)',
+          color: 'var(--color-ink-faint)',
           margin: '4px 0 16px',
         }}
       >
         Максимальный брейк каждого игрока — от 20 очков
       </div>
-      {error && <ErrorBox message={error.message} />}
+      {error && <Alert>{error.message}</Alert>}
       {isLoading && <Loader />}
       {!isLoading && !error && (data?.length ?? 0) === 0 && (
         <EmptyState
@@ -46,7 +46,7 @@ export default function LeaderboardPage() {
         />
       )}
       {!isLoading && data && data.length > 0 && (
-        <div style={{ overflowX: 'auto' }} className="cb-scroll">
+        <div style={{ overflowX: 'auto' }} className="scroll-thin">
           <table
             style={{
               width: '100%',
@@ -56,7 +56,9 @@ export default function LeaderboardPage() {
             }}
           >
             <thead>
-              <tr style={{ color: 'var(--text-faint)', textAlign: 'left' }}>
+              <tr
+                style={{ color: 'var(--color-ink-faint)', textAlign: 'left' }}
+              >
                 <th style={th}>#</th>
                 <th style={th}>Игрок</th>
                 <th style={{ ...th, textAlign: 'center' }}>Брейк</th>
@@ -71,16 +73,16 @@ export default function LeaderboardPage() {
                   <tr
                     key={row.userId}
                     style={{
-                      borderTop: '1px solid var(--border-subtle)',
+                      borderTop: '1px solid var(--color-line-subtle)',
                       background: isMe
-                        ? 'var(--accent-subtle-bg)'
+                        ? 'var(--color-primary-subtle)'
                         : 'transparent',
                     }}
                   >
                     <td
                       style={{
                         ...td,
-                        color: 'var(--text-muted)',
+                        color: 'var(--color-ink-muted)',
                         fontWeight: 700,
                       }}
                     >
@@ -89,14 +91,17 @@ export default function LeaderboardPage() {
                     <td
                       style={{
                         ...td,
-                        color: 'var(--text-primary)',
+                        color: 'var(--color-ink)',
                         fontWeight: isMe ? 600 : 400,
                       }}
                     >
                       {displayName(row)}
                       {isMe && (
                         <span
-                          style={{ marginLeft: 6, color: 'var(--text-faint)' }}
+                          style={{
+                            marginLeft: 6,
+                            color: 'var(--color-ink-faint)',
+                          }}
                         >
                           (вы)
                         </span>
@@ -106,13 +111,13 @@ export default function LeaderboardPage() {
                       style={{
                         ...td,
                         textAlign: 'center',
-                        color: 'var(--text-primary)',
+                        color: 'var(--color-ink)',
                         fontWeight: 700,
                       }}
                     >
                       {row.maxBreak}
                     </td>
-                    <td style={{ ...td, color: 'var(--text-secondary)' }}>
+                    <td style={{ ...td, color: 'var(--color-ink-2)' }}>
                       {row.tournament ? (
                         <Link
                           to={`/tournaments/${row.tournament.id}`}
@@ -130,7 +135,7 @@ export default function LeaderboardPage() {
                     <td
                       style={{
                         ...td,
-                        color: 'var(--text-muted)',
+                        color: 'var(--color-ink-muted)',
                         whiteSpace: 'nowrap',
                       }}
                     >

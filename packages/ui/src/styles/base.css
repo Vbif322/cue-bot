@@ -1,0 +1,42 @@
+/**
+ * Cue DS — базовые стили элементов. Одинаковы на всех сайтах: фон и цвет
+ * страницы, кольцо фокуса, выделение, скроллбары.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tailwind v4 сбрасывает курсор кнопок в default — возвращаем pointer. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary-subtle);
+  }
+
+  /* Нативные чекбоксы/радио/ползунки — в цвет бренда. */
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  progress {
+    accent-color: var(--color-primary);
+  }
+}

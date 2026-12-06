@@ -1,23 +1,6 @@
-// Презентационные хелперы: аватары-инициалы, имена, даты, подписи форматов.
+// Презентационные хелперы: имена, даты, подписи форматов. Аватары (инициалы,
+// градиенты) — в @cue-bot/ui.
 import type { TournamentFormat, Discipline } from './types.ts';
-
-/** Градиенты аватаров (из макетов Claude Design). */
-const AVATAR_GRADIENTS = [
-  'linear-gradient(135deg,#3b82f6,#8b5cf6)',
-  'linear-gradient(135deg,#f59e0b,#ef4444)',
-  'linear-gradient(135deg,#10b981,#3b82f6)',
-  'linear-gradient(135deg,#8b5cf6,#ec4899)',
-  'linear-gradient(135deg,#06b6d4,#6366f1)',
-  'linear-gradient(135deg,#f43f5e,#f59e0b)',
-];
-
-/** Детерминированный градиент по id/строке (стабильная раскраска аватаров). */
-export function gradientFor(key: string | null | undefined): string {
-  const s = key ?? '';
-  let hash = 0;
-  for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) | 0;
-  return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length]!;
-}
 
 interface NameParts {
   name?: string | null;
@@ -32,19 +15,6 @@ export function displayName(p: NameParts | null | undefined): string {
   if (full) return full;
   if (p.username) return `@${p.username}`;
   return 'Игрок';
-}
-
-/** Инициалы (1–2 буквы) для аватара. */
-export function initials(p: NameParts | null | undefined): string {
-  if (!p) return '?';
-  if (p.name) {
-    const first = p.name.trim()[0] ?? '';
-    const second =
-      p.surname?.trim()[0] ?? p.name.trim().split(/\s+/)[1]?.[0] ?? '';
-    return (first + second).toUpperCase() || '?';
-  }
-  if (p.username) return p.username.slice(0, 2).toUpperCase();
-  return '?';
 }
 
 const DATE_FMT = new Intl.DateTimeFormat('ru-RU', {

@@ -93,9 +93,7 @@ export default function ParticipantsTab({
   return (
     <div>
       {actionError && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {actionError}
-        </div>
+        <div className="alert alert-danger mb-4">{actionError}</div>
       )}
 
       <div className="flex justify-end gap-2 mb-3">
@@ -123,12 +121,12 @@ export default function ParticipantsTab({
       {seedsEditable && confirmedCount > 0 && (
         <div className="mb-3 space-y-1">
           {freeSeeds.length > 0 && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-ink-muted">
               Свободные сиды: {freeSeeds.join(', ')}
             </div>
           )}
           {hasInvalidSeeds && (
-            <div className="text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1.5">
+            <div className="text-xs text-tone-danger-fg bg-tone-danger-bg border border-tone-danger-fg/30 rounded px-2 py-1.5">
               Есть некорректные сиды (дубликаты или вне диапазона 1..
               {confirmedCount}). Запуск турнира заблокирован.
             </div>
@@ -136,26 +134,26 @@ export default function ParticipantsTab({
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
+      <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+            <tr className="border-b border-line bg-inset">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 №
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Сид
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Игрок
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Статус
               </th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-line-subtle">
             {participants?.map((p, i) => (
               <tr key={p.userId}>
                 <td className="px-4 py-3 font-medium">{i + 1}</td>
@@ -180,12 +178,12 @@ export default function ParticipantsTab({
                 <td className="px-4 py-3 font-medium">
                   <Link
                     to={`/users/${p.userId}`}
-                    className="text-blue-600 hover:text-blue-800 hover:underline"
+                    className="link hover:underline"
                   >
                     {p.name ?? p.username ?? p.userId}
                   </Link>
                   {p.username && (
-                    <span className="text-gray-400 font-normal ml-1">
+                    <span className="text-ink-faint font-normal ml-1">
                       @{p.username}
                     </span>
                   )}
@@ -210,7 +208,7 @@ export default function ParticipantsTab({
                                 rejectParticipantMutation.variables ===
                                   p.userId)
                             }
-                            className="px-2 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
+                            className="btn btn-primary btn-xs"
                           >
                             Подтвердить
                           </button>
@@ -226,7 +224,7 @@ export default function ParticipantsTab({
                                 rejectParticipantMutation.variables ===
                                   p.userId)
                             }
-                            className="px-2 py-1 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 disabled:opacity-50"
+                            className="btn btn-danger btn-xs"
                           >
                             Отклонить
                           </button>
@@ -241,7 +239,7 @@ export default function ParticipantsTab({
                             removeParticipantMutation.isPending &&
                             removeParticipantMutation.variables === p.userId
                           }
-                          className="px-2 py-1 text-xs border border-red-300 text-red-600 rounded hover:bg-red-50 disabled:opacity-50"
+                          className="btn btn-danger btn-xs"
                         >
                           Снять
                         </button>
@@ -253,7 +251,10 @@ export default function ParticipantsTab({
             ))}
             {!participants?.length && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-400">
+                <td
+                  colSpan={5}
+                  className="px-4 py-6 text-center text-ink-faint"
+                >
                   Нет участников
                 </td>
               </tr>
@@ -295,7 +296,9 @@ function SeedCell({
   if (!editable) {
     return (
       <span
-        className={invalid ? 'text-red-600 font-semibold' : 'text-gray-500'}
+        className={
+          invalid ? 'text-tone-danger-fg font-semibold' : 'text-ink-muted'
+        }
       >
         {seed ?? '—'}
       </span>
@@ -332,9 +335,8 @@ function SeedCell({
           }
         }}
         disabled={saving}
-        className={`w-16 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-          invalid ? 'border-red-400' : 'border-gray-300'
-        }`}
+        aria-invalid={invalid}
+        className="field field-sm w-16"
       />
     );
   }
@@ -346,10 +348,10 @@ function SeedCell({
         setEditing(true);
       }}
       disabled={saving}
-      className={`min-w-[2rem] px-2 py-0.5 text-left rounded hover:bg-gray-100 disabled:opacity-50 ${
+      className={`min-w-[2rem] px-2 py-0.5 text-left rounded hover:bg-surface-3 disabled:opacity-50 ${
         invalid
-          ? 'text-red-600 font-semibold bg-red-50 border border-red-200'
-          : 'text-gray-700'
+          ? 'text-tone-danger-fg font-semibold bg-tone-danger-bg border border-tone-danger-fg/30'
+          : 'text-ink-2'
       }`}
     >
       {saving ? '…' : (seed ?? '—')}

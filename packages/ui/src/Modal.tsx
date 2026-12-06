@@ -1,33 +1,78 @@
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { cx } from './classes.ts';
 
 /**
- * Каркас модалки: затемнённый оверлей + белая панель с шапкой и кнопкой закрытия.
- * Тело передаётся через children; ширину панели можно переопределить `maxWidthClassName`.
+ * Модалка: затемнение + панель со стандартной шапкой (заголовок, подзаголовок,
+ * слот справа, кнопка закрытия). По умолчанию закрывается по Esc и по клику в
+ * затемнение; для форм с вводом это отключается (`dismissible={false}`) — тогда
+ * закрывает только кнопка. Тело передаётся через children — отступы задаёт
+ * вызывающий.
+ *
+ * Без `title` шапка не рисуется: её рендерит вызывающий внутри children.
  */
 export function Modal({
   title,
+  subtitle,
+  rightSlot,
   onClose,
   children,
-  maxWidthClassName = 'max-w-md',
+  maxWidth = 448,
+  dismissible = true,
+  className,
 }: {
-  title: ReactNode;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  /** Слот слева от кнопки закрытия (например, статус-бейдж). */
+  rightSlot?: ReactNode;
   onClose: () => void;
   children: ReactNode;
-  maxWidthClassName?: string;
+  /** Максимальная ширина панели, px. */
+  maxWidth?: number;
+  /** false — для форм: Esc и клик мимо не должны терять введённое. */
+  dismissible?: boolean;
+  className?: string;
 }) {
+  useEffect(() => {
+    if (!dismissible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose, dismissible]);
+
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className={`bg-white rounded-xl shadow-xl w-full ${maxWidthClassName}`}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-          <h3 className="font-semibold text-gray-900">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-lg leading-none"
-          >
-            ×
-          </button>
-        </div>
+    <div
+      className="modal-scrim"
+      onClick={dismissible ? onClose : undefined}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={cx('modal-panel', className)}
+        style={{ maxWidth }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {title !== undefined && (
+          <div className="modal-header">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h3 className="modal-title">{title}</h3>
+              {subtitle && <div className="modal-subtitle">{subtitle}</div>}
+            </div>
+            <div className="ml-auto flex items-center gap-2.5">
+              {rightSlot}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Закрыть"
+                className="icon-btn"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
         {children}
       </div>
     </div>

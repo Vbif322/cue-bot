@@ -3,10 +3,7 @@
 // касания (кнопки ≥ 44px), без window.confirm (ненадёжен в WebView Telegram).
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { MatchStatusBadge } from '@cue-bot/ui';
-import AppModal from '../../components/AppModal.tsx';
-import { Btn } from '../../components/controls.tsx';
-import { ErrorBox } from '../../components/ui.tsx';
+import { MatchStatusBadge, Button, Alert, Modal } from '@cue-bot/ui';
 import type { AppMatch } from '../../lib/types.ts';
 import { slotName } from '../../lib/refereeLogic.ts';
 
@@ -35,7 +32,7 @@ export function BackLink({ to, label }: { to: string; label: string }) {
       style={{
         alignSelf: 'flex-start',
         fontSize: 14,
-        color: 'var(--text-muted)',
+        color: 'var(--color-ink-muted)',
         textDecoration: 'none',
         padding: '6px 0',
       }}
@@ -60,14 +57,18 @@ export function SectionTitle({
           fontWeight: 600,
           letterSpacing: '0.08em',
           textTransform: 'uppercase',
-          color: 'var(--text-faint)',
+          color: 'var(--color-ink-faint)',
         }}
       >
         {children}
       </div>
       {hint && (
         <div
-          style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}
+          style={{
+            fontSize: 12,
+            color: 'var(--color-ink-faint)',
+            lineHeight: 1.45,
+          }}
         >
           {hint}
         </div>
@@ -92,8 +93,10 @@ export function Card({
         display: 'flex',
         flexDirection: 'column',
         gap: 10,
-        background: tone ? `var(--color-tone-${tone}-bg)` : 'var(--surface-2)',
-        border: `1px solid ${tone ? `var(--color-tone-${tone}-fg)` : 'var(--border-subtle)'}`,
+        background: tone
+          ? `var(--color-tone-${tone}-bg)`
+          : 'var(--color-surface-2)',
+        border: `1px solid ${tone ? `var(--color-tone-${tone}-fg)` : 'var(--color-line-subtle)'}`,
         borderRadius: 14,
         padding: 14,
         ...style,
@@ -131,7 +134,7 @@ export function Banner({
         <span
           style={{
             fontSize: 13,
-            color: 'var(--text-secondary)',
+            color: 'var(--color-ink-2)',
             lineHeight: 1.5,
           }}
         >
@@ -157,9 +160,9 @@ export function Pill({ tone, children }: { tone?: Tone; children: ReactNode }) {
         whiteSpace: 'nowrap',
         background: tone
           ? `var(--color-tone-${tone}-bg)`
-          : 'var(--surface-inset)',
-        color: tone ? `var(--color-tone-${tone}-fg)` : 'var(--text-muted)',
-        border: `1px solid ${tone ? `var(--color-tone-${tone}-fg)` : 'var(--border-subtle)'}`,
+          : 'var(--color-inset)',
+        color: tone ? `var(--color-tone-${tone}-fg)` : 'var(--color-ink-muted)',
+        border: `1px solid ${tone ? `var(--color-tone-${tone}-fg)` : 'var(--color-line-subtle)'}`,
       }}
     >
       {children}
@@ -190,16 +193,12 @@ export function MatchLink({
   return (
     <Link
       to={`/referee/m/${match.id}`}
-      className="cb-card-link"
+      className="card card-interactive"
       style={{
-        boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',
         gap: 12,
         minHeight: 56,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
         padding: '11px 14px',
         textDecoration: 'none',
         color: 'inherit',
@@ -222,7 +221,7 @@ export function MatchLink({
             alignItems: 'center',
             gap: 6,
             fontSize: 12,
-            color: 'var(--text-faint)',
+            color: 'var(--color-ink-faint)',
           }}
         >
           {notes}
@@ -257,7 +256,7 @@ export function MatchPlayers({ match }: { match: AppMatch }) {
                 flex: 1,
                 fontSize: 15,
                 fontWeight: won ? 700 : 600,
-                color: id ? 'var(--text-primary)' : 'var(--text-faint)',
+                color: id ? 'var(--color-ink)' : 'var(--color-ink-faint)',
               }}
             >
               {slotName(match, slot)}
@@ -268,7 +267,7 @@ export function MatchPlayers({ match }: { match: AppMatch }) {
                   fontSize: 15,
                   fontWeight: 700,
                   fontVariantNumeric: 'tabular-nums',
-                  color: won ? 'var(--text-primary)' : 'var(--text-faint)',
+                  color: won ? 'var(--color-ink)' : 'var(--color-ink-faint)',
                 }}
               >
                 {slot === 1 ? match.player1Score : match.player2Score}
@@ -311,7 +310,7 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   return (
-    <AppModal onClose={onClose} maxWidth={420}>
+    <Modal onClose={onClose} maxWidth={420}>
       <div
         style={{
           padding: 22,
@@ -325,28 +324,35 @@ export function ConfirmDialog({
           <div
             style={{
               fontSize: 14,
-              color: 'var(--text-muted)',
+              color: 'var(--color-ink-muted)',
               lineHeight: 1.55,
             }}
           >
             {children}
           </div>
         )}
-        {error && <ErrorBox message={error} />}
+        {error && <Alert>{error}</Alert>}
         <div style={{ display: 'flex', gap: 10 }}>
-          <Btn variant="ghost" block disabled={pending} onClick={onClose}>
+          <Button
+            size="lg"
+            variant="secondary"
+            block
+            disabled={pending}
+            onClick={onClose}
+          >
             Отмена
-          </Btn>
-          <Btn
-            variant={danger ? 'solid-danger' : 'primary'}
+          </Button>
+          <Button
+            size="lg"
+            variant={danger ? 'danger-solid' : 'primary'}
             block
             disabled={pending || confirmDisabled}
             onClick={onConfirm}
           >
             {pending ? 'Отправка…' : confirmLabel}
-          </Btn>
+          </Button>
         </div>
       </div>
-    </AppModal>
+    </Modal>
   );
 }

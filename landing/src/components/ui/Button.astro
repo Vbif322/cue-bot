@@ -1,0 +1,32 @@
+---
+/**
+ * Кнопка Cue DS для Astro: те же классы и варианты, что у React-компонента
+ * `Button` из @cue-bot/ui (рецепт общий — `buttonClass`). С `href` рендерит
+ * ссылку, без него — `<button>`.
+ */
+import { buttonClass, type ButtonSize, type ButtonVariant } from '@cue-bot/ui/classes';
+
+interface Props {
+  href?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  block?: boolean;
+  class?: string;
+  rel?: string;
+}
+
+const { href, variant = 'primary', size = 'lg', block = false, class: className, rel } = Astro.props;
+const cls = buttonClass({ variant, size, block }, className);
+---
+
+{
+  href ? (
+    <a href={href} class={cls} rel={rel}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class={cls}>
+      <slot />
+    </button>
+  )
+}

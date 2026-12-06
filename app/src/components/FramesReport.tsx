@@ -3,14 +3,19 @@
 // закрытое окно ничего не теряет. Игрок отправляет итог через двухфазное
 // подтверждение (→ pending_confirmation); судейский пульт подменяет API
 // черновика (`draftApi`) и сам решает, что делать с итогом (`onSubmit`).
-// Тёмная тема, контролы cb-*.
+// Контролы — из @cue-bot/ui.
 import { useCallback, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFrameDraft, type DraftFrame, type FramePayload } from '@cue-bot/ui';
+import {
+  useFrameDraft,
+  type DraftFrame,
+  type FramePayload,
+  Button,
+  Input,
+  Alert,
+} from '@cue-bot/ui';
 import { matchesApi } from '../lib/api.ts';
 import type { AppMatch, AppMatchFrame } from '../lib/types.ts';
-import { Btn, Field } from './controls.tsx';
-import { ErrorBox } from './ui.tsx';
 
 // Узкие поля: текстовые (без стрелок спиннера) и с малым паддингом, иначе на
 // десктопе двузначное число и «бр.1» не помещаются.
@@ -114,7 +119,7 @@ export default function FramesReport({
       style={{
         fontSize: 13,
         fontWeight: 600,
-        color: 'var(--text-secondary)',
+        color: 'var(--color-ink-2)',
       }}
     >
       {title}
@@ -128,9 +133,9 @@ export default function FramesReport({
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {heading}
         {loadError ? (
-          <ErrorBox message={loadError.message} />
+          <Alert>{loadError.message}</Alert>
         ) : (
-          <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
             Загрузка фреймов…
           </div>
         )}
@@ -151,13 +156,13 @@ export default function FramesReport({
               fontSize: 12,
               color: row.saved
                 ? 'var(--color-tone-success-fg)'
-                : 'var(--text-faint)',
+                : 'var(--color-ink-faint)',
             }}
           >
             {i + 1}
             {row.saved && '✓'}
           </span>
-          <Field
+          <Input
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -166,10 +171,10 @@ export default function FramesReport({
             onChange={(e) => draft.setCell(i, { p1: digits(e.target.value) })}
             style={scoreInput}
           />
-          <span style={{ color: 'var(--text-disabled)', fontWeight: 700 }}>
+          <span style={{ color: 'var(--color-ink-disabled)', fontWeight: 700 }}>
             :
           </span>
-          <Field
+          <Input
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -178,7 +183,7 @@ export default function FramesReport({
             onChange={(e) => draft.setCell(i, { p2: digits(e.target.value) })}
             style={scoreInput}
           />
-          <Field
+          <Input
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -188,7 +193,7 @@ export default function FramesReport({
             onChange={(e) => draft.setCell(i, { b1: digits(e.target.value) })}
             style={scoreInput}
           />
-          <Field
+          <Input
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -220,7 +225,7 @@ export default function FramesReport({
               aria-label="Удалить фрейм"
               style={{
                 ...linkButton,
-                color: 'var(--text-faint)',
+                color: 'var(--color-ink-faint)',
                 opacity: draft.busy ? 0.3 : 1,
                 fontSize: 16,
               }}
@@ -238,30 +243,30 @@ export default function FramesReport({
           justifyContent: 'space-between',
         }}
       >
-        <Btn
-          variant="ghost"
-          size="sm"
+        <Button
+          variant="secondary"
           disabled={!draft.canAdd}
           onClick={draft.addFrame}
           title="Сохранить фрейм и добавить следующий"
         >
           {draft.busy ? 'Сохранение…' : '＋ Фрейм'}
-        </Btn>
-        <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+        </Button>
+        <span style={{ fontSize: 13, color: 'var(--color-ink-2)' }}>
           Счёт по фреймам: {draft.tally.a} : {draft.tally.b}
         </span>
       </div>
 
-      {draft.error && <ErrorBox message={draft.error} />}
-      {mutation.error && <ErrorBox message={mutation.error.message} />}
+      {draft.error && <Alert>{draft.error}</Alert>}
+      {mutation.error && <Alert>{mutation.error.message}</Alert>}
 
-      <Btn
+      <Button
+        size="lg"
         block
         disabled={pending || draft.busy || 'error' in validation}
         onClick={submit}
       >
         {pending ? 'Отправка…' : submitLabel}
-      </Btn>
+      </Button>
     </div>
   );
 }

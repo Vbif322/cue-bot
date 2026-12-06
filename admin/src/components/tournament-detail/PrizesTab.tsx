@@ -21,8 +21,7 @@ import type {
   IPrizeMode,
 } from '../../lib/api.ts';
 
-const inputClass =
-  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50';
+const inputClass = 'field';
 
 const DEFAULT_PERCENTS = PRIZE_PRESETS[2]?.percents ?? [100];
 
@@ -161,7 +160,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
 
   return (
     <form
-      className="bg-white rounded-xl border border-gray-200 p-5 space-y-4"
+      className="card p-5 space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();
@@ -169,9 +168,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Взнос, ₽
-          </label>
+          <label className="field-label">Взнос, ₽</label>
           <input
             type="number"
             min={1}
@@ -186,7 +183,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
         </div>
         {draft.entryFee.trim() !== '' && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="field-label">
               Доля организатора, {isPercent ? '%' : '₽'}
             </label>
             <input
@@ -214,19 +211,16 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
 
       {draft.entryFee.trim() !== '' && (
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-gray-700">Доля и призы</span>
-          <div className="inline-flex rounded-lg border border-gray-300 p-0.5">
+          <span className="text-sm text-ink-2">Доля и призы</span>
+          <div role="group" className="segmented">
             {prizeModes.map((mode) => (
               <button
                 key={mode}
                 type="button"
                 disabled={readOnly}
+                aria-pressed={draft.prizeMode === mode}
                 onClick={() => setDraft({ ...draft, prizeMode: mode })}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                  draft.prizeMode === mode
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className="segmented-item"
               >
                 {PRIZE_MODE_LABELS[mode]}
               </button>
@@ -238,11 +232,11 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
       {draft.entryFee.trim() !== '' && (
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-ink-2">
               Призы по местам
             </span>
             <span
-              className={`text-xs ${totalOk ? 'text-green-600' : 'text-red-600'}`}
+              className={`text-xs ${totalOk ? 'text-tone-success-fg' : 'text-tone-danger-fg'}`}
             >
               {isPercent
                 ? `Сумма: ${total}%`
@@ -259,7 +253,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
                   key={preset.label}
                   type="button"
                   onClick={() => setValues(preset.percents.map(String))}
-                  className="px-3 py-1 rounded-full text-xs font-medium border bg-white text-gray-600 border-gray-300 hover:border-blue-400"
+                  className="chip"
                 >
                   {preset.label}
                 </button>
@@ -270,7 +264,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
           <div className="space-y-2">
             {values.map((value, i) => (
               <div key={i} className="flex items-center gap-2">
-                <span className="w-20 shrink-0 text-sm text-gray-600">
+                <span className="w-20 shrink-0 text-sm text-ink-muted">
                   {i + 1} место
                 </span>
                 <input
@@ -288,14 +282,14 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
                   }
                   className={`${inputClass} ${isPercent ? 'max-w-24' : 'max-w-36'}`}
                 />
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-ink-muted">
                   {isPercent ? '%' : '₽'}
                 </span>
                 {!readOnly && i === values.length - 1 && values.length > 1 && (
                   <button
                     type="button"
                     onClick={() => setValues(values.slice(0, -1))}
-                    className="text-xs text-gray-500 hover:text-red-600"
+                    className="text-xs text-ink-muted hover:text-tone-danger-fg"
                   >
                     Убрать
                   </button>
@@ -307,12 +301,12 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
             <button
               type="button"
               onClick={() => setValues([...values, ''])}
-              className="mt-2 text-sm text-blue-600 hover:text-blue-700"
+              className="mt-2 text-sm link"
             >
               + место
             </button>
           )}
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-ink-muted">
             {isPercent
               ? 'Если места делятся (например, 3–4 без матча за третье), их доли складываются и делятся поровну.'
               : 'Призы вместе с долей организатора не могут превышать собранные взносы. Если места делятся (например, 3–4), их призы складываются и делятся поровну.'}
@@ -321,7 +315,7 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
       )}
 
       {preview && (
-        <div className="text-sm text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
+        <div className="text-sm text-ink-muted bg-inset rounded-lg px-3 py-2">
           При {participantsCount} участниках: собрано{' '}
           {formatRubles(preview.collected)}, организатору{' '}
           {formatRubles(preview.organizerShare)}, призовой фонд{' '}
@@ -332,16 +326,18 @@ function FinanceForm({ tournament }: { tournament: ApiTournament }) {
         </div>
       )}
 
-      {error && dirty && <div className="text-sm text-red-600">{error}</div>}
+      {error && dirty && (
+        <div className="text-sm text-tone-danger-fg">{error}</div>
+      )}
       {save.error && (
-        <div className="text-sm text-red-600">{save.error.message}</div>
+        <div className="text-sm text-tone-danger-fg">{save.error.message}</div>
       )}
 
       {!readOnly && (
         <button
           type="submit"
           disabled={!dirty || error !== null || save.isPending}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {save.isPending ? 'Сохранение...' : 'Сохранить'}
         </button>
@@ -361,14 +357,14 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
   });
 
   if (isLoading) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
   if (error) {
-    return <div className="text-sm text-red-600">{error.message}</div>;
+    return <div className="text-sm text-tone-danger-fg">{error.message}</div>;
   }
   if (!report) {
     return (
-      <div className="text-gray-500 text-sm">
+      <div className="text-ink-muted text-sm">
         Взнос не задан — турнир бесплатный.
       </div>
     );
@@ -379,20 +375,20 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
   return (
     <div className="space-y-4">
       {summary.remainder < 0 && (
-        <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <div className="alert alert-danger">
           Призы и доля организатора превышают собранные взносы на{' '}
           {formatRubles(-summary.remainder)}: участников меньше, чем было при
           настройке. Уменьшите суммы.
         </div>
       )}
       {!isFinal && (
-        <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <div className="alert alert-warning">
           Прогноз: турнир ещё не завершён. После финала здесь появятся игроки и
           их выплаты.
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
+      <div className="card p-5 space-y-3">
         <InfoRow label="Участники" value={String(summary.participantsCount)} />
         <InfoRow label="Взнос" value={formatRubles(summary.entryFee)} />
         <InfoRow label="Собрано" value={formatRubles(summary.collected)} />
@@ -414,7 +410,7 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
             value={
               <>
                 {formatRubles(summary.remainder)}{' '}
-                <span className="text-gray-500">
+                <span className="text-ink-muted">
                   (округление и незанятые места — организатору)
                 </span>
               </>
@@ -423,10 +419,10 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-200 overflow-hidden bg-white">
+      <div className="card overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 text-gray-500 text-xs">
+            <tr className="bg-inset text-ink-muted text-xs">
               <th className="px-3 py-2 text-left font-medium">Место</th>
               {isFinal && (
                 <th className="px-3 py-2 text-left font-medium">Игрок</th>
@@ -438,17 +434,15 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
             {rows.map((row, i) => (
               <tr
                 key={row.userId ?? `place-${row.placeFrom}`}
-                className={i > 0 ? 'border-t border-gray-100' : undefined}
+                className={i > 0 ? 'border-t border-line-subtle' : undefined}
               >
-                <td className="px-3 py-1.5 text-gray-500">
+                <td className="px-3 py-1.5 text-ink-muted">
                   {formatPlaceRange(row.placeFrom, row.placeTo)}
                 </td>
                 {isFinal && <td className="px-3 py-1.5">{playerName(row)}</td>}
                 <td
                   className={`px-3 py-1.5 text-right tabular-nums ${
-                    row.amount > 0
-                      ? 'text-gray-900 font-medium'
-                      : 'text-gray-400'
+                    row.amount > 0 ? 'text-ink font-medium' : 'text-ink-faint'
                   }`}
                 >
                   {row.amount > 0 ? formatRubles(row.amount) : '—'}
@@ -457,10 +451,10 @@ function PrizeReport({ tournament }: { tournament: ApiTournament }) {
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-gray-200 bg-gray-50">
+            <tr className="border-t border-line bg-inset">
               <td
                 colSpan={isFinal ? 2 : 1}
-                className="px-3 py-2 text-gray-600 font-medium"
+                className="px-3 py-2 text-ink-muted font-medium"
               >
                 Итого выплат
               </td>

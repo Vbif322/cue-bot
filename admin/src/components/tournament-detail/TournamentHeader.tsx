@@ -97,19 +97,17 @@ export default function TournamentHeader({
     <>
       <div className="flex flex-col gap-3 mb-6 md:flex-row md:items-start md:justify-between">
         <div>
-          <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-            <Link to="/tournaments" className="hover:text-gray-700">
+          <div className="flex items-center gap-2 text-sm text-ink-muted mb-1">
+            <Link to="/tournaments" className="hover:text-ink">
               Турниры
             </Link>
             <span>/</span>
             <span>{tournament.name}</span>
           </div>
-          <h2 className="text-xl font-semibold text-gray-900">
-            {tournament.name}
-          </h2>
+          <h2 className="page-title">{tournament.name}</h2>
           <div className="flex items-center gap-3 mt-2">
             <TournamentStatusBadge status={tournament.status} />
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-ink-muted">
               {formatLabelWithMode(
                 tournament.format,
                 tournament.randomAdvancement,
@@ -122,7 +120,7 @@ export default function TournamentHeader({
           {EDITABLE_STATUSES.includes(tournament.status) && (
             <button
               onClick={() => setShowEdit(true)}
-              className="px-4 py-2 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50"
+              className="btn btn-secondary"
             >
               Редактировать
             </button>
@@ -140,7 +138,7 @@ export default function TournamentHeader({
                   ? 'Разрешите конфликты сидов перед запуском'
                   : undefined
               }
-              className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="btn btn-primary"
             >
               {statusMutation.isPending || startMutation.isPending
                 ? 'Обработка...'
@@ -154,7 +152,7 @@ export default function TournamentHeader({
                   statusMutation.mutate('cancelled');
               }}
               disabled={statusMutation.isPending}
-              className="px-4 py-2 border border-red-300 text-red-600 text-sm rounded-lg hover:bg-red-50 disabled:opacity-50"
+              className="btn btn-danger"
             >
               Отменить
             </button>
@@ -163,9 +161,7 @@ export default function TournamentHeader({
       </div>
 
       {actionError && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {actionError}
-        </div>
+        <div className="alert alert-danger mb-4">{actionError}</div>
       )}
 
       {showEdit && (

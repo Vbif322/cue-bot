@@ -26,6 +26,7 @@
 - **База данных**: PostgreSQL (все таблицы живут в схеме `prod`)
 - **ORM**: Drizzle ORM
 - **Admin SPA**: React + Vite + TanStack Query
+- **Дизайн-система**: `@cue-bot/ui` (`packages/ui`) — токены Tailwind v4, общие классы и React-компоненты для лендинга, сайта игрока и админки
 - **Аутентификация админки**: JWT в HttpOnly-cookie + одноразовые URL-токены входа
 - **Работа с датой и временем**: Luxon
 - **Dev tooling**: TypeScript 7, Nodemon, TSX, Prettier, oxlint (type-aware, `oxlint-tsgolint`), Vitest
@@ -116,8 +117,17 @@ cue-bot/
 │   │   └── pages/
 │   ├── package.json
 │   └── vite.config.ts
+├── app/                                 # сайт игрока: отдельный Vite/React проект
+├── landing/                             # лендинг: статический Astro-сайт
+├── packages/
+│   └── ui/                              # дизайн-система @cue-bot/ui (Cue DS)
+│       ├── src/styles/                  # tokens.css (цвета/радиусы/тени, обе темы), base.css, components.css
+│       ├── src/classes.ts               # рецепты классов без React (buttonClass, badgeClass, …)
+│       ├── src/theme.ts                 # resolveTheme / useThemeSync (data-theme на <html>)
+│       ├── src/*.tsx                    # React-компоненты (Button, Modal, Tabs, Avatar, Logo, …)
+│       └── showcase/                    # витрина (npm run dev:ui)
 ├── audit/                               # исторический отчёт аудита (snapshot)
-├── scripts/                             # сиды и вспомогательные скрипты
+├── scripts/                             # сиды и вспомогательные скрипты (check-design-tokens.mjs — проверка токенов)
 ├── TECHNICAL_DOCUMENTATION.md
 ├── CHANGELOG.md
 ├── README.md
@@ -165,12 +175,14 @@ cue-bot/
 | `npm run build:admin`       | сборка admin SPA → `admin/dist/`                          |
 | `npm run dev:landing`       | Astro dev server лендинга (:5175)                         |
 | `npm run build:landing`     | сборка лендинга → `landing/dist/` (нужны `LANDING_BASE_URL`, `BOT_USERNAME`) |
+| `npm run dev:ui`            | витрина дизайн-системы (:5176)                            |
 | `npm start`                 | запуск собранного бота (`node build/index.js`)            |
 | `npm run db:up` / `db:down` | запуск / остановка Docker-контейнера PostgreSQL           |
 | `npm run db:generate`       | генерация миграции из изменений схемы                     |
 | `npm run db:migrate`        | применение миграций                                       |
 | `npm run db:studio`         | запуск Drizzle Studio                                     |
-| `npm run lint` / `lint:fix` | oxlint с type-aware правилами (+ автопочинка)             |
+| `npm run lint` / `lint:fix` | oxlint с type-aware правилами (+ автопочинка); `lint` также запускает `lint:design` |
+| `npm run lint:design`       | проверка дизайн-токенов в `admin/`, `app/`, `landing/`, `packages/ui` |
 | `npm run format`            | форматирование через Prettier                             |
 | `npm test`                  | unit + integration (Vitest)                               |
 | `npm run test:unit`         | только unit-тесты (без БД)                                |
@@ -1053,6 +1065,28 @@ host-only cookie на разных хостах, — поэтому кнопка
 редима `${ADMIN_BASE_URL}/api/auth/token?t=…` (в dev — `http://localhost:5173`); фронт
 переходит по нему. Обратно — обычная
 ссылка «Сайт игрока» на `PUBLIC_BASE_URL` (в dev — `http://localhost:5174`).
+
+### Дизайн-система (Cue DS)
+
+Интерфейс админки, сайта игрока и лендинга собран из одного пакета `@cue-bot/ui`
+(`packages/ui`, подключается как исходники TypeScript — отдельной сборки нет). Руководство —
+`packages/ui/README.md`, витрина — `npm run dev:ui`.
+
+- **Токены** (`src/styles/tokens.css`): Tailwind v4 `@theme`. Стандартная палитра отключена
+  (`--color-*: initial`), поэтому цвет можно взять только из токена; имя одно для класса и
+  переменной (`bg-surface-2` ↔ `var(--color-surface-2)`). Светлые значения лежат в `@theme`,
+  тёмные переопределяются в `:root[data-theme='dark']`.
+- **Классы компонентов** (`src/styles/components.css`): `btn`, `field`, `card`, `badge`, `alert`,
+  `chip`, `tabs`, `segmented`, `nav-item`, `data-table`, `modal-*`. Это общий контракт:
+  React-компонент `Button` и Astro-компонент лендинга выставляют одни и те же классы
+  (рецепты — `src/classes.ts`).
+- **Тема** (`src/theme.ts`): `useThemeSync()` в корне SPA ставит `data-theme` на `<html>` —
+  схема Telegram внутри Mini App (только при непустом `initData`), иначе `prefers-color-scheme`.
+  В `index.html` каждого SPA есть pre-paint скрипт с той же логикой. Лендинг фиксирует
+  `data-theme="dark"` в разметке.
+- **Проверка** (`scripts/check-design-tokens.mjs`, `npm run lint:design`): падает на классах
+  палитры Tailwind, литеральных цветах и устаревших переменных в коде сайтов. Исключение —
+  комментарий `ds-allow` в той же строке.
 
 ### Основные страницы SPA
 

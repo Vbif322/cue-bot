@@ -7,8 +7,7 @@ import { federationsApi, tournamentsApi } from '../lib/api.ts';
 import type { TournamentStatus } from '../lib/types.ts';
 import { useMe } from '../lib/useAuth.ts';
 import TournamentCard from '../components/TournamentCard.tsx';
-import { Chip } from '../components/controls.tsx';
-import { EmptyState, ErrorBox } from '../components/ui.tsx';
+import { Alert, Chip, ChipRow, EmptyState, Skeleton } from '@cue-bot/ui';
 
 type StatusFilter = TournamentStatus | 'all';
 
@@ -26,51 +25,17 @@ const GRID: CSSProperties = {
 };
 
 function SkeletonCard() {
-  const shimmer: CSSProperties = {
-    background:
-      'linear-gradient(90deg, rgb(255 255 255 / 0.04) 25%, rgb(255 255 255 / 0.1) 37%, rgb(255 255 255 / 0.04) 63%)',
-    backgroundSize: '400% 100%',
-    animation: 'cb-shimmer 1.4s ease infinite',
-  };
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 14,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 16,
-        padding: 18,
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span
-          className="cb-shimmer"
-          style={{ width: 74, height: 12, borderRadius: 6, ...shimmer }}
-        />
-        <span
-          className="cb-shimmer"
-          style={{ width: 88, height: 22, borderRadius: 999, ...shimmer }}
-        />
+    <div className="card flex flex-col gap-3.5 p-4.5">
+      <div className="flex justify-between">
+        <Skeleton style={{ width: 74, height: 12 }} />
+        <Skeleton className="rounded-full" style={{ width: 88, height: 22 }} />
       </div>
-      <span
-        className="cb-shimmer"
-        style={{ width: '78%', height: 18, borderRadius: 7, ...shimmer }}
-      />
-      <span
-        className="cb-shimmer"
-        style={{ width: '52%', height: 13, borderRadius: 6, ...shimmer }}
-      />
-      <span
-        className="cb-shimmer"
-        style={{
-          width: '100%',
-          height: 6,
-          borderRadius: 999,
-          marginTop: 4,
-          ...shimmer,
-        }}
+      <Skeleton style={{ width: '78%', height: 18 }} />
+      <Skeleton style={{ width: '52%', height: 13 }} />
+      <Skeleton
+        className="rounded-full"
+        style={{ width: '100%', height: 6, marginTop: 4 }}
       />
     </div>
   );
@@ -126,9 +91,9 @@ export default function FeedPage() {
           top: 0,
           zIndex: 5,
           boxSizing: 'border-box',
-          background: 'var(--surface-overlay)',
+          background: 'var(--color-overlay)',
           backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--color-line-subtle)',
           padding: '18px 20px 14px',
           display: 'flex',
           flexDirection: 'column',
@@ -141,19 +106,11 @@ export default function FeedPage() {
           >
             Турниры
           </div>
-          <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
             {countLabel}
           </div>
         </div>
-        <div
-          className="cb-chips"
-          style={{
-            display: 'flex',
-            gap: 8,
-            overflowX: 'auto',
-            paddingBottom: 2,
-          }}
-        >
+        <ChipRow>
           {STATUS_CHIPS.map(([label, value]) => (
             <Chip
               key={value}
@@ -163,18 +120,9 @@ export default function FeedPage() {
               {label}
             </Chip>
           ))}
-        </div>
+        </ChipRow>
         {(myCity || federations.length > 0) && (
-          <div
-            className="cb-chips"
-            style={{
-              display: 'flex',
-              gap: 8,
-              overflowX: 'auto',
-              paddingBottom: 2,
-              alignItems: 'center',
-            }}
-          >
+          <ChipRow className="items-center">
             {myCity && (
               <>
                 <Chip
@@ -196,15 +144,8 @@ export default function FeedPage() {
                 aria-label="Организатор"
                 value={federationId}
                 onChange={(e) => setFederationId(e.target.value)}
-                style={{
-                  marginLeft: myCity ? 6 : 0,
-                  padding: '6px 10px',
-                  borderRadius: 999,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--surface-2)',
-                  color: 'inherit',
-                  fontSize: 13,
-                }}
+                className="chip"
+                style={{ marginLeft: myCity ? 6 : 0 }}
               >
                 <option value="">Все организаторы</option>
                 {federations.map((f) => (
@@ -214,12 +155,12 @@ export default function FeedPage() {
                 ))}
               </select>
             )}
-          </div>
+          </ChipRow>
         )}
       </header>
 
       <main style={{ padding: '20px', boxSizing: 'border-box' }}>
-        {error && <ErrorBox message={error.message} />}
+        {error && <Alert>{error.message}</Alert>}
 
         {isLoading && (
           <div style={GRID}>

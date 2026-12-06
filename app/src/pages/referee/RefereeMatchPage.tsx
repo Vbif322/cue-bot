@@ -5,7 +5,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MatchStatusBadge, type FramePayload } from '@cue-bot/ui';
+import {
+  MatchStatusBadge,
+  type FramePayload,
+  Button,
+  Input,
+  Alert,
+  Chip,
+  Loader,
+} from '@cue-bot/ui';
 import { ApiError, refereeApi } from '../../lib/api.ts';
 import type { AppMatch, RefereeMatchDetail } from '../../lib/types.ts';
 import {
@@ -24,8 +32,6 @@ import {
 } from '../../lib/refereeLogic.ts';
 import { useNow, useRefereeTitle } from '../../lib/useReferee.ts';
 import { formatDateTime } from '../../lib/format.ts';
-import { Btn, Chip, Field } from '../../components/controls.tsx';
-import { ErrorBox, Loader } from '../../components/ui.tsx';
 import FramesReport from '../../components/FramesReport.tsx';
 import {
   Actions,
@@ -94,7 +100,7 @@ function ScoreRow({ match, slot }: { match: AppMatch; slot: Slot }) {
           minWidth: 0,
           fontSize: 17,
           fontWeight: winner ? 700 : 600,
-          color: winner ? 'var(--text-primary)' : 'var(--text-secondary)',
+          color: winner ? 'var(--color-ink)' : 'var(--color-ink-2)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -114,7 +120,7 @@ function ScoreRow({ match, slot }: { match: AppMatch; slot: Slot }) {
           fontSize: 24,
           fontWeight: 700,
           fontVariantNumeric: 'tabular-nums',
-          color: winner ? 'var(--text-primary)' : 'var(--text-faint)',
+          color: winner ? 'var(--color-ink)' : 'var(--color-ink-faint)',
         }}
       >
         {score ?? '—'}
@@ -174,7 +180,7 @@ function CallSection({
         {capitalize(callCountdown(m, now) ?? '')}. Матч начнётся, когда оба
         подтвердят явку, — или начните его сами.
       </Banner>
-      {act.error && <ErrorBox message={act.error.message} />}
+      {act.error && <Alert>{act.error.message}</Alert>}
 
       {([1, 2] as const).map((slot) => {
         const readyAt = slot === 1 ? m.player1ReadyAt : m.player2ReadyAt;
@@ -192,22 +198,20 @@ function CallSection({
               <Pill tone="success">✓ у стола</Pill>
             ) : (
               <>
-                <Btn
-                  size="sm"
-                  variant="ghost"
+                <Button
+                  variant="secondary"
                   disabled={act.isPending}
                   onClick={() => act.mutate({ kind: 'ready', slot })}
                 >
                   Явка
-                </Btn>
-                <Btn
-                  size="sm"
+                </Button>
+                <Button
                   variant="danger"
                   disabled={act.isPending}
                   onClick={() => setNoShow(slot)}
                 >
                   Неявка
-                </Btn>
+                </Button>
               </>
             )}
           </Card>
@@ -215,29 +219,36 @@ function CallSection({
       })}
 
       <Actions>
-        <Btn
+        <Button
+          size="lg"
           disabled={act.isPending}
           onClick={() => act.mutate({ kind: 'start' })}
         >
           Начать матч
-        </Btn>
-        <Btn
-          variant="ghost"
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
           disabled={act.isPending}
           onClick={() => act.mutate({ kind: 'extend' })}
         >
           +5 мин
-        </Btn>
-        <Btn
-          variant="ghost"
+        </Button>
+        <Button
+          size="lg"
+          variant="secondary"
           disabled={act.isPending}
           onClick={() => act.mutate({ kind: 'postpone' })}
         >
           Отложить
-        </Btn>
+        </Button>
       </Actions>
       <div
-        style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.45 }}
+        style={{
+          fontSize: 12,
+          color: 'var(--color-ink-faint)',
+          lineHeight: 1.45,
+        }}
       >
         «Отложить» отдаёт стол следующему матчу, а неявившихся отмечает
         отсутствующими — очередь пропустит их матчи, пока они не вернутся.
@@ -285,11 +296,11 @@ function WaitingSection({ detail }: { detail: RefereeMatchDetail }) {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <SectionTitle>Начало матча</SectionTitle>
-      {act.error && <ErrorBox message={act.error.message} />}
+      {act.error && <Alert>{act.error.message}</Alert>}
       {detail.tables.length > 0 && (
         <div style={{ display: 'flex', gap: 8 }}>
           <select
-            className="cb-field"
+            className="field"
             aria-label="Стол для вызова"
             value={callTo}
             onChange={(e) => setCallTo(e.target.value)}
@@ -302,22 +313,24 @@ function WaitingSection({ detail }: { detail: RefereeMatchDetail }) {
               </option>
             ))}
           </select>
-          <Btn
+          <Button
+            size="lg"
             disabled={act.isPending || callTo === ''}
             onClick={() => act.mutate({ kind: 'call', tableId: callTo })}
           >
             Вызвать
-          </Btn>
+          </Button>
         </div>
       )}
-      <Btn
-        variant="ghost"
+      <Button
+        size="lg"
+        variant="secondary"
         block
         disabled={act.isPending}
         onClick={() => act.mutate({ kind: 'start' })}
       >
         Начать сразу, без вызова
-      </Btn>
+      </Button>
     </section>
   );
 }
@@ -349,10 +362,10 @@ function TableSection({ detail }: { detail: RefereeMatchDetail }) {
       <SectionTitle hint="Закрепить стол без вызова. Снять стол — вернуть матч в очередь.">
         Стол
       </SectionTitle>
-      {save.error && !conflict && <ErrorBox message={save.error.message} />}
+      {save.error && !conflict && <Alert>{save.error.message}</Alert>}
       <div style={{ display: 'flex', gap: 8 }}>
         <select
-          className="cb-field"
+          className="field"
           aria-label="Стол"
           value={tableId}
           onChange={(e) => setTableId(e.target.value)}
@@ -365,13 +378,14 @@ function TableSection({ detail }: { detail: RefereeMatchDetail }) {
             </option>
           ))}
         </select>
-        <Btn
-          variant="ghost"
+        <Button
+          size="lg"
+          variant="secondary"
           disabled={!changed || save.isPending}
           onClick={() => submit(false)}
         >
           Сохранить
-        </Btn>
+        </Button>
       </div>
       {conflict && (
         <ConfirmDialog
@@ -408,33 +422,35 @@ function ScheduleSection({ detail }: { detail: RefereeMatchDetail }) {
       <SectionTitle hint="Игроки получат уведомление о назначенном времени.">
         Время матча
       </SectionTitle>
-      {save.error && <ErrorBox message={save.error.message} />}
-      <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
+      {save.error && <Alert>{save.error.message}</Alert>}
+      <div style={{ fontSize: 14, color: 'var(--color-ink-2)' }}>
         {m.scheduledAt ? formatDateTime(m.scheduledAt) : 'Не назначено'}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Field
+        <Input
           type="datetime-local"
           aria-label="Дата и время матча"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           style={{ flex: 1, minWidth: 200 }}
         />
-        <Btn
-          variant="ghost"
+        <Button
+          size="lg"
+          variant="secondary"
           disabled={save.isPending || utcInputToIso(value) === null}
           onClick={() => save.mutate(utcInputToIso(value))}
         >
           Назначить
-        </Btn>
+        </Button>
         {m.scheduledAt && (
-          <Btn
-            variant="ghost"
+          <Button
+            size="lg"
+            variant="secondary"
             disabled={save.isPending}
             onClick={() => save.mutate(null)}
           >
             Сбросить
-          </Btn>
+          </Button>
         )}
       </div>
     </section>
@@ -468,8 +484,7 @@ function Stepper({
           background: 'none',
           border: 'none',
           padding: 0,
-          color:
-            value === max ? 'var(--text-primary)' : 'var(--text-secondary)',
+          color: value === max ? 'var(--color-ink)' : 'var(--color-ink-2)',
           fontFamily: 'inherit',
           fontSize: 15,
           fontWeight: value === max ? 700 : 600,
@@ -481,15 +496,16 @@ function Stepper({
       >
         {label}
       </button>
-      <Btn
-        variant="ghost"
+      <Button
+        size="lg"
+        variant="secondary"
         aria-label={`${label}: минус`}
         disabled={value <= 0}
         onClick={() => onChange(value - 1)}
         style={btn}
       >
         −
-      </Btn>
+      </Button>
       <span
         style={{
           width: 34,
@@ -501,15 +517,16 @@ function Stepper({
       >
         {value}
       </span>
-      <Btn
-        variant="ghost"
+      <Button
+        size="lg"
+        variant="secondary"
         aria-label={`${label}: плюс`}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
         style={btn}
       >
         ＋
-      </Btn>
+      </Button>
     </div>
   );
 }
@@ -583,15 +600,16 @@ function ResultSection({ detail }: { detail: RefereeMatchDetail }) {
             max={winScore}
             onChange={(p2) => setScore((s) => ({ ...s, p2 }))}
           />
-          <Btn
+          <Button
+            size="lg"
             block
             disabled={!decided || save.isPending}
             onClick={() => setPending({ kind: 'score', ...score })}
           >
             Зафиксировать {score.p1}:{score.p2}
-          </Btn>
+          </Button>
           {!decided && (
-            <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
               Ровно один игрок должен набрать {winScore}. Нажмите на имя, чтобы
               отдать ему победу.
             </div>
@@ -611,7 +629,7 @@ function ResultSection({ detail }: { detail: RefereeMatchDetail }) {
           }}
           onConfirm={() => save.mutate(pending)}
         >
-          <b style={{ color: 'var(--text-primary)' }}>
+          <b style={{ color: 'var(--color-ink)' }}>
             {slotName(m, 1)} {shown.p1} : {shown.p2} {slotName(m, 2)}
           </b>
           <br />
@@ -650,9 +668,9 @@ function TechnicalSection({ detail }: { detail: RefereeMatchDetail }) {
 
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <Btn variant="danger" block onClick={() => setOpen(true)}>
+      <Button size="lg" variant="danger" block onClick={() => setOpen(true)}>
         Технический результат
-      </Btn>
+      </Button>
       {open && (
         <ConfirmDialog
           title="Технический результат"
@@ -703,7 +721,7 @@ function TechnicalSection({ detail }: { detail: RefereeMatchDetail }) {
                 </Chip>
               </div>
               {reason === 'other' && (
-                <Field
+                <Input
                   autoFocus
                   maxLength={200}
                   placeholder="Причина"
@@ -736,7 +754,7 @@ export default function RefereeMatchPage() {
     return (
       <Page>
         <BackLink to="/referee" label="Пульт" />
-        <ErrorBox message={error?.message ?? 'Матч не найден'} />
+        <Alert>{error?.message ?? 'Матч не найден'}</Alert>
       </Page>
     );
   }
@@ -758,7 +776,9 @@ export default function RefereeMatchPage() {
 
       <Card>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ flex: 1, fontSize: 13, color: 'var(--text-faint)' }}>
+          <span
+            style={{ flex: 1, fontSize: 13, color: 'var(--color-ink-faint)' }}
+          >
             {stage}
             {m.tableName ? ` · ${m.tableName}` : ''}
             {` · до ${detail.winScore}`}
@@ -768,7 +788,7 @@ export default function RefereeMatchPage() {
         <ScoreRow match={m} slot={1} />
         <ScoreRow match={m} slot={2} />
         {detail.frames.length > 0 && (
-          <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
             Фреймы:{' '}
             {detail.frames
               .map((f) => `${f.player1Points}:${f.player2Points}`)
@@ -821,7 +841,7 @@ export default function RefereeMatchPage() {
       {canAct && both && <TechnicalSection detail={detail} />}
       {canAct && !called && <TableSection detail={detail} />}
       {m.scheduledAt && tournament.scheduleMode !== 'per_match' && (
-        <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+        <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
           Время: {formatDateTime(m.scheduledAt)}
         </div>
       )}

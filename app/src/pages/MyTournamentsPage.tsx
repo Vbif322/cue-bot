@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { meApi } from '../lib/api.ts';
 import TournamentCard from '../components/TournamentCard.tsx';
-import { EmptyState, ErrorBox, Loader } from '../components/ui.tsx';
+import { Alert, EmptyState, Loader } from '@cue-bot/ui';
 
 export default function MyTournamentsPage() {
   const { data, isLoading, error } = useQuery({
@@ -13,7 +13,7 @@ export default function MyTournamentsPage() {
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', padding: 20, boxSizing: 'border-box' }}>
       <div style={{ fontSize: 22, fontWeight: 700, marginBottom: 16 }}>Мои турниры</div>
-      {error && <ErrorBox message={error.message} />}
+      {error && <Alert>{error.message}</Alert>}
       {isLoading && <Loader />}
       {!isLoading && (data?.length ?? 0) === 0 && (
         <EmptyState

@@ -1,4 +1,5 @@
 ---
+import Button from './ui/Button.astro';
 import { APP_URL, botUrl } from '../config';
 
 interface Props {
@@ -18,8 +19,8 @@ const {
       <p class="mt-2 text-ink-2">{text}</p>
     </div>
     <div class="flex shrink-0 flex-wrap gap-3">
-      <a href={botUrl()} class="btn-primary" rel="noopener">Открыть бота</a>
-      <a href={APP_URL} class="btn-secondary">Турниры на сайте</a>
+      <Button href={botUrl()} rel="noopener">Открыть бота</Button>
+      <Button href={APP_URL} variant="secondary">Турниры на сайте</Button>
     </div>
   </div>
 </section>

@@ -1,36 +1,33 @@
 import type { ButtonHTMLAttributes } from 'react';
+import { buttonClass, type ButtonSize, type ButtonVariant } from './classes.ts';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'destructive';
-export type ButtonSize = 'sm' | 'md';
+export type { ButtonSize, ButtonVariant };
 
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover disabled:opacity-50',
-  secondary:
-    'border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50',
-  destructive:
-    'border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-50',
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-sm',
-};
-
-/** Кнопка с вариантами primary/secondary/destructive. Пробрасывает нативные props. */
+/**
+ * Кнопка. Варианты: primary (главное действие), secondary (нейтральная),
+ * ghost (тихая, без рамки), danger (мягкая опасная), danger-solid, warning,
+ * brand. Пробрасывает нативные props.
+ *
+ * Для ссылки с видом кнопки используйте `buttonClass()`:
+ *   <Link to="/x" className={buttonClass({ variant: 'secondary' })}>…</Link>
+ */
 export function Button({
   variant = 'primary',
   size = 'md',
-  className = '',
+  block = false,
+  className,
   type = 'button',
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Растянуть на всю ширину. */
+  block?: boolean;
 }) {
   return (
     <button
       type={type}
-      className={`font-medium rounded-lg ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={buttonClass({ variant, size, block }, className)}
       {...rest}
     />
   );

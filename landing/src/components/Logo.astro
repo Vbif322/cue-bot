@@ -1,32 +1,16 @@
 ---
-/** Фирменный знак — шар «8» из фавиконки + название. */
+/** Фирменный знак — шар «8» + название. Разметка знака общая с React (@cue-bot/ui). */
+import { BRAND_NAME, logoMarkSvg } from '@cue-bot/ui/brand';
+
 interface Props {
   class?: string;
+  /** Уникальный суффикс id градиента: логотипов на странице два (шапка и подвал). */
+  uid?: string;
 }
-const { class: className = '' } = Astro.props;
+const { class: className = '', uid = 'a' } = Astro.props;
 ---
 
 <span class:list={['inline-flex items-center gap-2.5 font-bold text-ink', className]}>
-  <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
-    <defs>
-      <radialGradient id="logo-ball" cx="38%" cy="34%" r="72%">
-        <stop offset="0%" stop-color="#c084fc"></stop>
-        <stop offset="45%" stop-color="#9333ea"></stop>
-        <stop offset="100%" stop-color="#7e22ce"></stop>
-      </radialGradient>
-    </defs>
-    <circle cx="32" cy="32" r="30" fill="url(#logo-ball)"></circle>
-    <circle cx="32" cy="32" r="13.5" fill="#fff"></circle>
-    <text
-      x="32"
-      y="33"
-      font-family="Arial, Helvetica, sans-serif"
-      font-size="20"
-      font-weight="700"
-      fill="#7e22ce"
-      text-anchor="middle"
-      dominant-baseline="central">8</text
-    >
-  </svg>
-  <span class="text-lg tracking-tight">Cue Bot</span>
+  <Fragment set:html={logoMarkSvg(30, uid)} />
+  <span class="text-lg tracking-tight">{BRAND_NAME}</span>
 </span>

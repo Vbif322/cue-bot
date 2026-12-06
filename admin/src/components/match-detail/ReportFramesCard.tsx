@@ -62,21 +62,20 @@ export default function ReportFramesCard({
     onError: (e: Error) => setError(e.message),
   });
 
-  const num =
-    'w-16 px-2 py-1 border border-gray-300 rounded text-center text-sm';
+  const num = 'field field-sm w-16 text-center';
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+    <div className="card p-5">
+      <h3 className="text-sm font-semibold text-ink-2 mb-3">
         Внести результат по фреймам
       </h3>
       <div className="space-y-3">
         <div>
-          <p className="text-xs text-gray-500 mb-1">От лица</p>
+          <p className="text-xs text-ink-muted mb-1">От лица</p>
           <select
             value={reporterId}
             onChange={(e) => setReporterId(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+            className="field"
           >
             {match.player1Id && (
               <option value={match.player1Id}>{player1}</option>
@@ -87,7 +86,7 @@ export default function ReportFramesCard({
           </select>
         </div>
 
-        <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-2 items-center text-xs text-gray-500">
+        <div className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-2 items-center text-xs text-ink-muted">
           <span />
           <span className="text-center">
             Счёт ({player1} : {player2})
@@ -103,7 +102,7 @@ export default function ReportFramesCard({
             className="grid grid-cols-[auto_1fr_auto_auto_auto] gap-2 items-center"
           >
             <span
-              className={`text-xs w-6 ${row.saved ? 'text-green-600' : 'text-gray-400'}`}
+              className={`text-xs w-6 ${row.saved ? 'text-tone-success-fg' : 'text-ink-faint'}`}
               title={row.saved ? 'Сохранён' : 'Не сохранён'}
             >
               {i + 1}
@@ -117,7 +116,7 @@ export default function ReportFramesCard({
                 onChange={(e) => draft.setCell(i, { p1: e.target.value })}
                 className={num}
               />
-              <span className="text-gray-400">:</span>
+              <span className="text-ink-faint">:</span>
               <input
                 type="number"
                 min={0}
@@ -147,7 +146,7 @@ export default function ReportFramesCard({
                 <button
                   type="button"
                   onClick={() => draft.saveRow(i)}
-                  className="text-xs text-blue-600 hover:text-blue-700"
+                  className="text-xs link"
                 >
                   Сохранить
                 </button>
@@ -157,7 +156,7 @@ export default function ReportFramesCard({
                   type="button"
                   onClick={() => draft.deleteRow(i)}
                   disabled={draft.busy}
-                  className="text-gray-400 hover:text-red-600 disabled:opacity-30 px-1"
+                  className="text-ink-faint hover:text-tone-danger-fg disabled:opacity-30 px-1"
                   title="Удалить фрейм"
                 >
                   ✕
@@ -172,26 +171,22 @@ export default function ReportFramesCard({
             type="button"
             onClick={draft.addFrame}
             disabled={!draft.canAdd}
-            className="text-sm text-blue-600 hover:text-blue-700 disabled:opacity-40"
+            className="text-sm link disabled:opacity-40"
             title="Сохранить фрейм и добавить следующий"
           >
             {draft.busy ? 'Сохранение…' : '＋ Фрейм'}
           </button>
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-ink-muted">
             Счёт по фреймам: {draft.tally.a} : {draft.tally.b}
           </span>
         </div>
 
-        {draft.error && (
-          <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-            {draft.error}
-          </div>
-        )}
+        {draft.error && <div className="alert alert-danger">{draft.error}</div>}
 
         <button
           onClick={() => mutation.mutate()}
           disabled={mutation.isPending || !canSubmit}
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {mutation.isPending ? 'Отправка…' : 'Подать'}
         </button>

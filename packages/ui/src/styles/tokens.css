@@ -1,0 +1,181 @@
+/**
+ * Cue DS — дизайн-токены (Tailwind v4 @theme).
+ *
+ * Единственное место, где заданы цвета, радиусы, тени и шрифт для ВСЕХ сайтов:
+ * лендинга (landing/), сайта игрока (app/) и панели организатора (admin/).
+ *
+ * Как это устроено:
+ *   - каждый `--color-*` из @theme даёт утилиты Tailwind (`bg-surface-2`,
+ *     `text-ink-muted`, `border-line`) И доступен как `var(--color-surface-2)`
+ *     в обычном CSS / inline-стилях. Имя одно — в классе и в переменной;
+ *   - стандартная палитра Tailwind отключена (`--color-*: initial`): классов
+ *     вроде `bg-gray-100` или `text-blue-600` не существует. Цвет можно взять
+ *     только из токена — так стиль не расползается при росте проекта;
+ *   - значения в @theme — светлая тема; тёмная переопределяет те же переменные
+ *     в `:root[data-theme='dark']`. Тему выставляет `theme.ts` (атрибут
+ *     data-theme на <html>), лендинг фиксирует её в разметке.
+ *
+ * Новый цвет = новый семантический токен здесь (в обеих темах), а не hex в
+ * компоненте. Проверка: `npm run lint:design`.
+ */
+
+@theme static {
+  /* ── Сброс палитры Tailwind: остаются только токены ниже ─────────────────── */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* ── Шрифт ──────────────────────────────────────────────────────────────── */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+  /* ── Радиусы (форма — часть бренда: мягкие, «шаровые») ──────────────────── */
+  --radius-field: 0.625rem; /* поля ввода, мелкие контролы, пункты меню */
+  --radius-btn: 0.75rem; /* кнопки */
+  --radius-card: 1rem; /* карточки, таблицы, плашки */
+  --radius-panel: 1.25rem; /* модалки и крупные панели */
+
+  /* ── Поверхности ────────────────────────────────────────────────────────── */
+  --color-canvas: #f4f5f7; /* фон страницы */
+  --color-surface-1: #ffffff; /* сайдбар, шапка, подвал */
+  --color-surface-2: #ffffff; /* карточки, модалки */
+  --color-surface-3: #eef0f3; /* ховер, выделенные области */
+  --color-inset: rgb(17 24 39 / 0.04); /* вложенные подложки (полупрозрачная) */
+  --color-field: #ffffff; /* фон полей ввода */
+  --color-overlay: rgb(255 255 255 / 0.92); /* полупрозрачные липкие бары */
+  --color-scrim: rgb(3 4 8 / 0.5); /* затемнение под модалкой */
+
+  /* ── Текст ──────────────────────────────────────────────────────────────── */
+  --color-ink: #111827; /* заголовки, основной текст */
+  --color-ink-2: #374151; /* вторичный текст */
+  --color-ink-muted: #6b7280; /* подписи, пояснения */
+  --color-ink-faint: #9ca3af; /* третьестепенное, метки */
+  --color-ink-disabled: #c0c4cc;
+
+  /* ── Линии ──────────────────────────────────────────────────────────────── */
+  --color-line-subtle: rgb(17 24 39 / 0.06);
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+
+  /* ── Primary: сукно (зелёный) — главное действие, ссылки, активное ───────── */
+  --color-primary: #047857;
+  --color-primary-hover: #065f46;
+  --color-on-primary: #ffffff; /* текст/иконка на primary */
+  --color-primary-fg: #047857; /* зелёный текст/иконка на поверхности */
+  --color-primary-subtle: rgb(16 185 129 / 0.12); /* подложка активного пункта */
+  --color-primary-border: rgb(5 150 105 / 0.45); /* акцентная рамка */
+  --color-primary-wash: rgb(16 185 129 / 0.06); /* едва заметная заливка строки */
+  --color-primary-deep: #d1fae5; /* глубокая заливка промо-блоков (градиенты) */
+  --color-ring: rgb(5 150 105 / 0.35); /* кольцо фокуса */
+
+  /* ── Brand: фиолетовый шар «8» из логотипа — второй акцент ───────────────── */
+  --color-brand: #7e22ce;
+  --color-brand-hover: #6b21a8;
+  --color-on-brand: #ffffff;
+  --color-brand-fg: #7e22ce;
+  --color-brand-subtle: rgb(147 51 234 / 0.1);
+
+  /* ── Сплошные состояния (кнопки) ────────────────────────────────────────── */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-on-danger: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-hover: #92400e;
+  --color-on-warning: #ffffff;
+
+  /* ── Тоны (бейджи, алерты): -bg подложка + -fg текст ─────────────────────── */
+  --color-tone-neutral-bg: #f1f2f4;
+  --color-tone-neutral-fg: #374151;
+  --color-tone-muted-bg: #f1f2f4;
+  --color-tone-muted-fg: #6b7280;
+  --color-tone-success-bg: #dcfce7;
+  --color-tone-success-fg: #15803d;
+  --color-tone-warning-bg: #fef3c7;
+  --color-tone-warning-fg: #b45309;
+  --color-tone-info-bg: #dbeafe;
+  --color-tone-info-fg: #1d4ed8;
+  --color-tone-accent-bg: #f3e8ff;
+  --color-tone-accent-fg: #7e22ce;
+  --color-tone-danger-bg: #fee2e2;
+  --color-tone-danger-fg: #b91c1c;
+
+  /* ── Тени ───────────────────────────────────────────────────────────────── */
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.05);
+  --shadow-pop: 0 12px 32px rgb(17 24 39 / 0.14);
+  --shadow-modal: 0 24px 70px rgb(17 24 39 / 0.18);
+  --shadow-glow: 0 30px 80px -20px rgb(16 185 129 / 0.3); /* фирменное свечение */
+}
+
+/* ── Светлая тема: значения из @theme + нативный хром ──────────────────────── */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* ── Тёмная тема ───────────────────────────────────────────────────────────── */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-canvas: #0d0e12;
+  --color-surface-1: #101116;
+  --color-surface-2: #17181e;
+  --color-surface-3: #1f2129;
+  --color-inset: rgb(255 255 255 / 0.04);
+  --color-field: rgb(255 255 255 / 0.04);
+  --color-overlay: rgb(16 17 22 / 0.92);
+  --color-scrim: rgb(3 4 8 / 0.6);
+
+  --color-ink: #f3f4f6;
+  --color-ink-2: #d1d5db;
+  --color-ink-muted: #a1a7b1;
+  --color-ink-faint: #7b828e;
+  --color-ink-disabled: #565c66;
+
+  --color-line-subtle: rgb(255 255 255 / 0.06);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
+  --color-primary: #10b981;
+  --color-primary-hover: #34d399;
+  --color-on-primary: #04130d;
+  --color-primary-fg: #34d399;
+  --color-primary-subtle: rgb(16 185 129 / 0.14);
+  --color-primary-border: rgb(16 185 129 / 0.5);
+  --color-primary-wash: rgb(16 185 129 / 0.06);
+  --color-primary-deep: #0b3d2e;
+  --color-ring: rgb(52 211 153 / 0.4);
+
+  --color-brand: #9333ea;
+  --color-brand-hover: #a855f7;
+  --color-on-brand: #ffffff;
+  --color-brand-fg: #c4b5fd;
+  --color-brand-subtle: rgb(139 92 246 / 0.16);
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #ef4444;
+  --color-on-danger: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-hover: #f59e0b;
+  --color-on-warning: #1a1002;
+
+  --color-tone-neutral-bg: rgb(255 255 255 / 0.08);
+  --color-tone-neutral-fg: #d1d5db;
+  --color-tone-muted-bg: rgb(255 255 255 / 0.05);
+  --color-tone-muted-fg: #9aa0aa;
+  --color-tone-success-bg: rgb(16 185 129 / 0.15);
+  --color-tone-success-fg: #6ee7b7;
+  --color-tone-warning-bg: rgb(245 158 11 / 0.15);
+  --color-tone-warning-fg: #fcd34d;
+  --color-tone-info-bg: rgb(59 130 246 / 0.15);
+  --color-tone-info-fg: #93c5fd;
+  --color-tone-accent-bg: rgb(139 92 246 / 0.15);
+  --color-tone-accent-fg: #c4b5fd;
+  --color-tone-danger-bg: rgb(220 38 38 / 0.15);
+  --color-tone-danger-fg: #fca5a5;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-modal: 0 24px 70px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 30px 80px -20px rgb(16 185 129 / 0.35);
+}

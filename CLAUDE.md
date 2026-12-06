@@ -17,6 +17,7 @@ npm run dev:all        # Postgres (docker) + bot/API + admin Vite + Drizzle Stud
 npm run dev            # bot + Hono API only (nodemon, :3000)
 npm run dev:admin      # admin Vite SPA only (:5173, proxies /api -> :3000)
 npm run dev:landing    # landing (Astro) only (:5175); build:landing -> landing/dist
+npm run dev:ui         # design-system showcase (:5176) — tokens + components, light and dark
 
 # DB (Drizzle + Postgres via `docker-compose.yml`, container `cue-bot-postgres`)
 npm run db:up          # docker compose up --wait; db:down = docker compose stop  (use *:wsl variants under WSL)
@@ -25,7 +26,8 @@ npm run db:migrate     # apply migrations
 npm run db:studio      # Drizzle Studio
 
 # Quality
-npm run lint           # oxlint, type-aware (lint:fix to autofix); npm run format = prettier --write .
+npm run lint           # oxlint, type-aware (lint:fix to autofix) + lint:design; npm run format = prettier --write .
+npm run lint:design    # design-token guard for admin/, app/, landing/, packages/ui (see Design system)
 
 # Tests (Vitest)
 npm test               # unit + integration
@@ -150,6 +152,30 @@ Build-time env from the root `.env`: `LANDING_BASE_URL` + `BOT_USERNAME` require
 It imports bot commands / formats / disciplines straight from `src/` (`landing/src/data/catalog.ts`),
 so those modules must stay side-effect free. Not linted by oxlint; don't use `astro check`
 (needs the TS JS API, absent in TS 7).
+
+### Design system (Cue DS, `packages/ui` = `@cue-bot/ui`)
+One visual language for all three sites (`landing/`, `app/`, `admin/`); guide in
+`packages/ui/README.md`, living showcase via `npm run dev:ui`. Layers: `src/styles/tokens.css`
+(Tailwind v4 `@theme`; light values + `:root[data-theme='dark']` overrides), `components.css`
+(framework-agnostic class contract: `btn btn-primary`, `field`, `card`, `badge`, `alert`, `chip`,
+`tabs`, `nav-item`, …), `classes.ts` (`buttonClass()` etc. — no React, used by Astro and `<a>`),
+React components (`Button`, `Modal`, `Tabs`, `Avatar`, `Logo`, `AuthCard`, …), `theme.ts`
+(`useThemeSync()` sets `data-theme` on `<html>`: Telegram scheme inside a Mini App, system scheme
+in a browser; each `index.html` carries a matching pre-paint script; the landing is fixed dark).
+Rules:
+- **Colours come only from tokens.** The default Tailwind palette is disabled (`bg-gray-100`,
+  `text-blue-600` do not exist); no hex/`rgb()` in site code. A token has one name as a class and
+  as a variable: `bg-surface-2` ↔ `var(--color-surface-2)`. New colour → new semantic token in
+  `tokens.css` for **both** themes. `npm run lint:design` fails otherwise (`ds-allow` on the line
+  = deliberate exception).
+- **Component first**: `<Button>` / `buttonClass()`, `<Modal>`, `<Alert>`, `<Tabs>`… rather than
+  ad-hoc utility stacks; Tailwind utilities are for layout. Text on a filled colour uses the paired
+  `on-*` token (`bg-primary text-on-primary`). Something needed by a second site moves into the
+  package and onto the showcase.
+- `primary` = felt green (main action, links, active state), `brand` = the violet 8-ball (rare
+  second accent). Check new screens in both themes.
+- The package is display-only (no API calls, router or business logic) and is consumed as TS
+  source — there is no build step for it.
 
 ### Database
 Drizzle ORM over Postgres. Per-entity table definitions in `src/db/schema/*.ts`, re-exported by

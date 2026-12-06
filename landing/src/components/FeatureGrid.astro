@@ -18,8 +18,8 @@ import { FEATURES } from '../data/features';
   <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {
       FEATURES.map((f) => (
-        <li class="card transition-colors hover:border-line-strong">
-          <span class="flex size-11 items-center justify-center rounded-xl bg-felt/12 text-felt-strong">
+        <li class="card p-6 transition-colors hover:border-line-strong">
+          <span class="flex size-11 items-center justify-center rounded-xl bg-primary-subtle text-primary-fg">
             <Icon name={f.icon} />
           </span>
           <h3 class="mt-5 text-lg font-semibold">{f.title}</h3>

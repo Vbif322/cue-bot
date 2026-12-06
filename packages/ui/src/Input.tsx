@@ -1,20 +1,61 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes } from 'react';
+import type {
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
+import { cx, fieldClass } from './classes.ts';
 
-const FIELD_BASE =
-  'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
-
-/** Текстовый инпут с общим focus-ring. Пробрасывает нативные props. */
+/** Текстовый инпут. Пробрасывает нативные props. */
 export function Input({
-  className = '',
+  className,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${FIELD_BASE} ${className}`} {...rest} />;
+  return <input className={fieldClass(className)} {...rest} />;
 }
 
-/** Select с той же рамкой/focus-ring, что и Input. */
+/** Select с той же рамкой/фокусом, что и Input. */
 export function Select({
-  className = '',
+  className,
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={`${FIELD_BASE} ${className}`} {...rest} />;
+  return <select className={fieldClass(className)} {...rest} />;
+}
+
+/** Многострочное поле. */
+export function Textarea({
+  className,
+  ...rest
+}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={fieldClass(className)} {...rest} />;
+}
+
+/**
+ * Поле формы: подпись + контрол (+ подсказка/ошибка). Контрол лежит внутри
+ * `<label>`, поэтому подпись связана с ним без id/htmlFor.
+ */
+export function FormField({
+  label,
+  hint,
+  error,
+  className,
+  children,
+}: {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className={cx('block', className)}>
+      <span className="field-label">{label}</span>
+      {children}
+      {error ? (
+        <span className="field-hint block text-tone-danger-fg">{error}</span>
+      ) : (
+        hint && <span className="field-hint block">{hint}</span>
+      )}
+    </label>
+  );
 }

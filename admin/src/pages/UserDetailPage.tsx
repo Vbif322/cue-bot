@@ -5,27 +5,28 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi, tournamentsApi } from '../lib/api.ts';
 import { useMe } from '../lib/useAuth.ts';
 import { useFederation } from '../lib/federation.tsx';
+import { Modal } from '@cue-bot/ui';
 import OrganizerGrantCard from '../components/OrganizerGrantCard.tsx';
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex gap-4">
-      <span className="text-sm text-gray-500 w-32 shrink-0">{label}</span>
-      <span className="text-sm text-gray-900 break-all">{value}</span>
+      <span className="text-sm text-ink-muted w-32 shrink-0">{label}</span>
+      <span className="text-sm text-ink break-all">{value}</span>
     </div>
   );
 }
 
 function StatBox({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="bg-gray-50 rounded-lg p-3 text-center">
-      <p className="text-2xl font-semibold text-gray-900">{value}</p>
-      <p className="text-xs text-gray-500 mt-1">{label}</p>
+    <div className="bg-inset rounded-lg p-3 text-center">
+      <p className="text-2xl font-semibold text-ink">{value}</p>
+      <p className="text-xs text-ink-muted mt-1">{label}</p>
     </div>
   );
 }
 
-const card = 'bg-white rounded-xl border border-gray-200 p-5';
+const card = 'card p-5';
 
 /** Won–lost pair with a signed difference: `20–11 (+9)`. */
 function wonLost(won: number, lost: number): string {
@@ -123,7 +124,7 @@ export default function UserDetailPage() {
   });
 
   if (isLoading || !user || !id) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
 
   const isMe = user.id === me?.user?.id;
@@ -153,24 +154,24 @@ export default function UserDetailPage() {
   return (
     <div className="space-y-4">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-sm text-gray-500">
-        <Link to="/users" className="hover:text-gray-700">
+      <div className="flex items-center gap-2 text-sm text-ink-muted">
+        <Link to="/users" className="hover:text-ink">
           Пользователи
         </Link>
         <span>/</span>
-        <span className="text-gray-900">{fullName}</span>
-        {isMe && <span className="text-xs text-gray-400">(вы)</span>}
+        <span className="text-ink">{fullName}</span>
+        {isMe && <span className="text-xs text-ink-faint">(вы)</span>}
       </div>
 
       {/* Profile + role */}
       <div className={card}>
         <div className="flex items-start justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">{fullName}</h2>
+          <h2 className="text-lg font-semibold text-ink">{fullName}</h2>
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
               user.role === 'admin'
-                ? 'bg-purple-100 text-purple-700'
-                : 'bg-gray-100 text-gray-700'
+                ? 'bg-tone-accent-bg text-tone-accent-fg'
+                : 'bg-surface-3 text-ink-2'
             }`}
           >
             {user.role === 'admin' ? 'Администратор' : 'Пользователь'}
@@ -207,9 +208,7 @@ export default function UserDetailPage() {
             }}
             disabled={roleMutation.isPending}
             className={`mt-4 text-sm disabled:opacity-50 ${
-              user.role === 'admin'
-                ? 'text-red-500 hover:text-red-700'
-                : 'text-blue-500 hover:text-blue-700'
+              user.role === 'admin' ? 'link link-danger' : 'link'
             }`}
           >
             {user.role === 'admin'
@@ -219,11 +218,11 @@ export default function UserDetailPage() {
         )}
 
         {!isMe && isPlatformAdmin && (
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          <div className="mt-4 pt-4 border-t border-line-subtle">
             <button
               onClick={() => setShowDeleteModal(true)}
               disabled={deleteMutation.isPending}
-              className="text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
+              className="text-sm link link-danger disabled:opacity-50"
             >
               Удалить пользователя
             </button>
@@ -242,9 +241,7 @@ export default function UserDetailPage() {
 
       {/* Edit name / surname — view mode with pencil, edit mode with inputs */}
       <div className={`${card} relative`}>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">
-          Имя и фамилия
-        </h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">Имя и фамилия</h3>
 
         {!isEditing && canEditProfile && (
           <button
@@ -255,7 +252,7 @@ export default function UserDetailPage() {
               setIsEditing(true);
             }}
             aria-label="Редактировать"
-            className="absolute top-4 right-4 text-gray-400 hover:text-gray-700"
+            className="absolute top-4 right-4 link link-muted"
           >
             <svg
               className="w-5 h-5"
@@ -274,38 +271,34 @@ export default function UserDetailPage() {
         )}
 
         {formError && (
-          <div className="mb-3 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-            {formError}
-          </div>
+          <div className="alert alert-danger mb-3">{formError}</div>
         )}
 
         {isEditing ? (
           <div className="space-y-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Имя</label>
+              <label className="field-label">Имя</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={50}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field"
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">
-                Фамилия
-              </label>
+              <label className="field-label">Фамилия</label>
               <input
                 value={surname}
                 onChange={(e) => setSurname(e.target.value)}
                 maxLength={100}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field"
               />
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => updateMutation.mutate()}
                 disabled={updateMutation.isPending}
-                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 Сохранить
               </button>
@@ -317,7 +310,7 @@ export default function UserDetailPage() {
                   setSurname(user.surname ?? '');
                 }}
                 disabled={updateMutation.isPending}
-                className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-50"
+                className="px-4 py-2 text-sm font-medium link link-muted disabled:opacity-50"
               >
                 Отмена
               </button>
@@ -333,7 +326,7 @@ export default function UserDetailPage() {
 
       {/* Match statistics */}
       <div className={card}>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">
+        <h3 className="text-sm font-semibold text-ink mb-3">
           Статистика матчей
         </h3>
         {stats && stats.matches.played > 0 ? (
@@ -365,7 +358,7 @@ export default function UserDetailPage() {
             )}
           </div>
         ) : (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-muted">
             Ещё не сыграно ни одного матча.
           </p>
         )}
@@ -373,7 +366,7 @@ export default function UserDetailPage() {
 
       {/* Tournament history */}
       <div className={card}>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">
+        <h3 className="text-sm font-semibold text-ink mb-3">
           История турниров
         </h3>
         {stats && stats.tournamentHistory.length > 0 ? (
@@ -381,26 +374,23 @@ export default function UserDetailPage() {
             {stats.tournamentHistory.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm">
                 <span>{t.isWinner ? '🏆' : '▫️'}</span>
-                <Link
-                  to={`/tournaments/${t.id}`}
-                  className="text-blue-600 hover:text-blue-800"
-                >
+                <Link to={`/tournaments/${t.id}`} className="link">
                   {t.name}
                 </Link>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-ink-faint">
                   {new Date(t.completedAt).toLocaleDateString('ru-RU')}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-500">Нет завершённых турниров.</p>
+          <p className="text-sm text-ink-muted">Нет завершённых турниров.</p>
         )}
       </div>
 
       {/* Referee management */}
       <div className={card}>
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Судейство</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">Судейство</h3>
         {stats && stats.refereeTournaments.length > 0 ? (
           <ul className="space-y-2 mb-4">
             {stats.refereeTournaments.map((t) => (
@@ -408,16 +398,13 @@ export default function UserDetailPage() {
                 key={t.id}
                 className="flex items-center justify-between gap-2 text-sm"
               >
-                <Link
-                  to={`/tournaments/${t.id}`}
-                  className="text-blue-600 hover:text-blue-800"
-                >
+                <Link to={`/tournaments/${t.id}`} className="link">
                   {t.name}
                 </Link>
                 <button
                   onClick={() => removeMutation.mutate(t.id)}
                   disabled={removeMutation.isPending}
-                  className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50"
+                  className="text-xs link link-danger disabled:opacity-50"
                 >
                   Снять
                 </button>
@@ -425,7 +412,7 @@ export default function UserDetailPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-ink-muted mb-4">
             Не назначен судьёй ни на один турнир.
           </p>
         )}
@@ -434,7 +421,7 @@ export default function UserDetailPage() {
           <select
             value={selectedTournament}
             onChange={(e) => setSelectedTournament(e.target.value)}
-            className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field flex-1"
           >
             <option value="">Выберите турнир…</option>
             {availableTournaments.map((t) => (
@@ -446,7 +433,7 @@ export default function UserDetailPage() {
           <button
             onClick={() => assignMutation.mutate(selectedTournament)}
             disabled={!selectedTournament || assignMutation.isPending}
-            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="btn btn-primary"
           >
             Назначить судьёй
           </button>
@@ -455,57 +442,45 @@ export default function UserDetailPage() {
 
       {/* Delete confirmation */}
       {showDeleteModal && !isMe && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
-              <h3 className="font-semibold text-gray-900">
-                Удалить пользователя
-              </h3>
+        <Modal
+          title="Удалить пользователя"
+          onClose={() => {
+            if (!deleteMutation.isPending) setShowDeleteModal(false);
+          }}
+        >
+          <div className="p-5 space-y-4">
+            <p className="text-sm text-ink-muted">
+              Удалить пользователя{' '}
+              <span className="font-medium text-ink">{user.username}</span>?
+              Аккаунт будет анонимизирован: личные данные удалятся, а в прошлых
+              матчах и турнирах он будет отображаться как «Удалённый аккаунт».
+              История сохранится.
+            </p>
+
+            {deleteMutation.error && (
+              <p className="text-xs text-tone-danger-fg">
+                {deleteMutation.error.message}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowDeleteModal(false)}
                 disabled={deleteMutation.isPending}
-                className="text-gray-400 hover:text-gray-600 text-lg leading-none disabled:opacity-50"
+                className="btn btn-ghost"
               >
-                ×
+                Отмена
+              </button>
+              <button
+                onClick={() => deleteMutation.mutate()}
+                disabled={deleteMutation.isPending}
+                className="btn btn-danger-solid"
+              >
+                {deleteMutation.isPending ? 'Удаление...' : 'Удалить'}
               </button>
             </div>
-
-            <div className="p-5 space-y-4">
-              <p className="text-sm text-gray-600">
-                Удалить пользователя{' '}
-                <span className="font-medium text-gray-900">
-                  {user.username}
-                </span>
-                ? Аккаунт будет анонимизирован: личные данные удалятся, а в
-                прошлых матчах и турнирах он будет отображаться как «Удалённый
-                аккаунт». История сохранится.
-              </p>
-
-              {deleteMutation.error && (
-                <p className="text-xs text-red-600">
-                  {deleteMutation.error.message}
-                </p>
-              )}
-
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => setShowDeleteModal(false)}
-                  disabled={deleteMutation.isPending}
-                  className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-50"
-                >
-                  Отмена
-                </button>
-                <button
-                  onClick={() => deleteMutation.mutate()}
-                  disabled={deleteMutation.isPending}
-                  className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50"
-                >
-                  {deleteMutation.isPending ? 'Удаление...' : 'Удалить'}
-                </button>
-              </div>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
