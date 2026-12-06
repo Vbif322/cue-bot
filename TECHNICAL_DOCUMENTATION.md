@@ -58,8 +58,11 @@ production** (Telegram шлёт `POST` на `/api/telegram/webhook/<TELEGRAM_WEB
 Hono-сервера; секрет проверяется и по заголовку `X-Telegram-Bot-Api-Secret-Token` через
 `webhookCallback(bot, 'hono', { secretToken })`, grammY отвечает `401` при несовпадении) и через
 **long polling в dev**. Режим выбирается по `NODE_ENV === 'production'` в `startBot()`; в dev перед
-polling вызывается `deleteWebhook()`. В production Hono дополнительно отдаёт собранную admin SPA из
-`admin/dist`. HTTP-сервер поднимается **первым**, чтобы admin API был доступен независимо от
+polling вызывается `deleteWebhook()`. В production Hono дополнительно отдаёт собранные фронтенды,
+выбирая их по заголовку `Host` (`pickSiteByHost`, `src/utils/siteByHost.ts`): admin SPA (`admin/dist`)
+на хосте `ADMIN_BASE_URL`, статический лендинг (`landing/dist`, Astro) на хосте `LANDING_BASE_URL`
+(если задан; неизвестный путь — `404.html` со статусом 404, адрес без `/` — 301 на канонический),
+SPA игрока (`app/dist`) — на остальных. HTTP-сервер поднимается **первым**, чтобы admin API был доступен независимо от
 состояния бота.
 
 ### Структура директорий
@@ -160,6 +163,8 @@ cue-bot/
 | `npm run dev:all`           | Postgres + бот/API + admin Vite + Drizzle Studio          |
 | `npm run build`             | сборка серверной части (`tsc` + `tsc-alias` → `build/`)   |
 | `npm run build:admin`       | сборка admin SPA → `admin/dist/`                          |
+| `npm run dev:landing`       | Astro dev server лендинга (:5175)                         |
+| `npm run build:landing`     | сборка лендинга → `landing/dist/` (нужны `LANDING_BASE_URL`, `BOT_USERNAME`) |
 | `npm start`                 | запуск собранного бота (`node build/index.js`)            |
 | `npm run db:up` / `db:down` | запуск / остановка Docker-контейнера PostgreSQL           |
 | `npm run db:generate`       | генерация миграции из изменений схемы                     |

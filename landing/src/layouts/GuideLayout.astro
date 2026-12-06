@@ -1,0 +1,75 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import CtaBand from '../components/CtaBand.astro';
+import type { Props as SeoProps } from '../components/Seo.astro';
+
+interface Props extends SeoProps {
+  h1: string;
+  lead: string;
+  navLabel: string;
+  headings: MarkdownHeading[];
+  related: { href: string; label: string; text: string }[];
+  cta?: { title: string; text: string } | undefined;
+}
+
+const { h1, lead, navLabel, headings, related, cta, ...seo } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout {...seo} ogType="article">
+  <div class="border-b border-line bg-surface-1">
+    <div class="container-page py-12 sm:py-16">
+      <nav aria-label="Хлебные крошки" class="text-sm text-ink-muted">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-ink">Главная</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-ink-2">{navLabel}</li>
+        </ol>
+      </nav>
+      <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">{h1}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-ink-2">{lead}</p>
+    </div>
+  </div>
+
+  <div class="container-page grid gap-12 py-12 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <nav aria-labelledby="toc-title" class="rounded-2xl border border-line bg-surface-2 p-5">
+        <p id="toc-title" class="mb-3 text-sm font-semibold text-ink">Содержание</p>
+        <ol class="space-y-1.5 text-[0.95rem]">
+          {
+            toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} class="block rounded-md py-0.5 text-ink-2 hover:text-felt-strong">
+                  {h.text}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <article class="prose-guide max-w-3xl [&>h2:first-child]:mt-0">
+      <slot />
+    </article>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="container-page" aria-label="Другие инструкции">
+        <div class="grid gap-5 sm:grid-cols-2">
+          {related.map((r) => (
+            <a href={r.href} class="card group block transition-colors hover:border-felt/50">
+              <p class="text-sm text-ink-muted">Читайте также</p>
+              <p class="mt-1 text-lg font-semibold text-ink group-hover:text-felt-strong">{r.label} →</p>
+              <p class="mt-1 text-[0.95rem]">{r.text}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand {...cta} />
+</BaseLayout>

@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+/*
+ * Токены лендинга. База — тёмная палитра сайта игрока (app/src/theme.css), чтобы
+ * переход «лендинг → сайт» не менял вид; акценты — сукно (зелёный) и фирменный
+ * фиолетовый шар из фавиконки.
+ */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+  --color-canvas: #0d0e12;
+  --color-surface-1: #101116;
+  --color-surface-2: #17181e;
+  --color-surface-3: #1f2129;
+
+  --color-ink: #f3f4f6;
+  --color-ink-2: #d1d5db;
+  --color-ink-muted: #a1a7b1;
+
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
+  --color-felt: #10b981;
+  --color-felt-strong: #34d399;
+  --color-felt-deep: #0b3d2e;
+  --color-brand: #a78bfa;
+  --color-brand-deep: #7e22ce;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-canvas text-ink-2 font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-felt-strong;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-felt text-canvas hover:bg-felt-strong;
+}
+@utility btn-secondary {
+  @apply btn border border-line-strong text-ink hover:bg-surface-3;
+}
+@utility eyebrow {
+  @apply text-sm font-semibold tracking-wide text-felt-strong uppercase;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-surface-2 p-6;
+}
+/* Подпись кнопки бота в тексте: «🎱 Мои матчи». */
+@utility kbd-btn {
+  @apply inline-block rounded-md border border-line-strong bg-surface-3 px-1.5 py-0.5 text-[0.92em] whitespace-nowrap text-ink;
+}
+
+@layer components {
+  /* Типографика длинных инструкций (MDX). */
+  .prose-guide {
+    @apply text-[1.05rem] leading-relaxed text-ink-2;
+
+    & h2 {
+      @apply mt-14 mb-4 scroll-mt-24 text-2xl font-bold sm:text-3xl;
+    }
+    & h3 {
+      @apply mt-8 mb-3 scroll-mt-24 text-xl font-semibold;
+    }
+    & p,
+    & ul,
+    & ol,
+    & table {
+      @apply my-4;
+    }
+    & ul {
+      @apply list-disc pl-6;
+    }
+    & ol {
+      @apply list-decimal pl-6;
+    }
+    & li {
+      @apply my-1.5;
+    }
+    & li::marker {
+      @apply text-felt;
+    }
+    & a {
+      @apply text-felt-strong underline decoration-felt/40 underline-offset-2 hover:decoration-felt-strong;
+    }
+    & strong {
+      @apply text-ink;
+    }
+    & code {
+      @apply rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[0.9em] text-ink;
+    }
+    & blockquote {
+      @apply my-6 rounded-xl border-l-4 border-felt bg-surface-2 px-5 py-4;
+    }
+    & table {
+      @apply w-full border-collapse text-left text-sm;
+    }
+    & th {
+      @apply border-b border-line-strong py-2 pr-4 font-semibold text-ink;
+    }
+    & td {
+      @apply border-b border-line py-2 pr-4 align-top;
+    }
+  }
+}

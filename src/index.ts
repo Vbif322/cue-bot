@@ -48,6 +48,12 @@ import { InlineKeyboard } from 'grammy';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import {
+  landingSlashRedirect,
+  pickSiteByHost,
+  type SiteKind,
+} from './utils/siteByHost.js';
 import { db } from './db/db.js';
 import { sweepExpiredDialogSessions } from './services/dialogSessionStore.js';
 import {
@@ -148,6 +154,53 @@ const publicBaseUrl = process.env.PUBLIC_BASE_URL;
 // in production (validated at startup below); unused in dev, where Node serves no
 // static and the shim is prod-gated.
 const adminBaseUrl = process.env.ADMIN_BASE_URL;
+
+// Base URL of the static landing (landing/, Astro). Optional: when unset, nothing
+// is served from landing/dist and every non-admin host gets the player SPA.
+const landingBaseUrlRaw = process.env.LANDING_BASE_URL?.trim();
+const landingBaseUrl = landingBaseUrlRaw === '' ? undefined : landingBaseUrlRaw;
+
+/**
+ * Middleware for the landing host: 301 to the canonical slash-terminated URL,
+ * static files (hashed `/_astro/*` assets cached for a year), and a 404 page with
+ * a real 404 status. Reads 404.html once; a missing build is logged, not fatal,
+ * so the bot and the other sites still start.
+ */
+function landingHandlers(landingDist: string): {
+  static: MiddlewareHandler;
+  notFound: MiddlewareHandler;
+} {
+  if (landingBaseUrl && !existsSync(join(landingDist, 'index.html'))) {
+    console.error(
+      `LANDING_BASE_URL задан, но лендинг не собран (${landingDist}) — выполните npm run build:landing`,
+    );
+  }
+  const files = serveStatic({
+    root: landingDist,
+    onFound: (path, c) => {
+      if (path.includes('/_astro/')) {
+        c.header('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  });
+  let notFoundHtml: string | undefined;
+  return {
+    static: async (c, next) => {
+      const target = landingSlashRedirect(c.req.path);
+      if (target && (c.req.method === 'GET' || c.req.method === 'HEAD')) {
+        const query = new URL(c.req.url).search;
+        return c.redirect(`${target}${query}`, 301);
+      }
+      return files(c, next);
+    },
+    notFound: (c) => {
+      notFoundHtml ??= existsSync(join(landingDist, '404.html'))
+        ? readFileSync(join(landingDist, '404.html'), 'utf8')
+        : 'Not Found';
+      return Promise.resolve(c.html(notFoundHtml, 404));
+    },
+  };
+}
 
 bot.command('dashboard', async (ctx) => {
   if (!(await canOrganize(ctx))) {
@@ -284,11 +337,12 @@ async function start() {
   // Поднимаем HTTP-сервер первым, чтобы admin API был доступен независимо от бота.
   const app = createAdminServer();
 
-  // Serve both SPAs' static files in production, dispatching by Host header: the
-  // admin SPA (admin/dist) on the admin subdomain, the player SPA (app/dist) on
-  // everything else (the public host). nginx just proxy_pass'es both vhosts here and
-  // MUST forward the original Host (proxy_set_header Host $host), otherwise every
-  // request falls through to the player SPA.
+  // Serve the built frontends in production, dispatching by Host header (see
+  // pickSiteByHost): the admin SPA (admin/dist) on the admin subdomain, the static
+  // landing (landing/dist) on the LANDING_BASE_URL host when it is set, the player
+  // SPA (app/dist) on everything else (the public host). nginx just proxy_pass'es
+  // every vhost here and MUST forward the original Host (proxy_set_header Host
+  // $host), otherwise every request falls through to the player SPA.
   //
   // Resolve dist paths from this module's location instead of process.cwd() so
   // static serving works regardless of the launch directory (S1-7). '../admin/dist'
@@ -305,26 +359,39 @@ async function start() {
     const here = dirname(fileURLToPath(import.meta.url));
     const adminDist = resolve(here, '../admin/dist');
     const appDist = resolve(here, '../app/dist');
-    const adminHost = new URL(adminBaseUrl).host;
+    const landingDist = resolve(here, '../landing/dist');
+    const hosts = {
+      adminHost: new URL(adminBaseUrl).host,
+      landingHost: landingBaseUrl ? new URL(landingBaseUrl).host : undefined,
+    };
 
-    // Pick the admin or player middleware per request by Host header. Typed as
-    // MiddlewareHandler so `c`/`next` line up with what serveStatic returns.
+    // Pick the per-site middleware by Host header. Typed as MiddlewareHandler so
+    // `c`/`next` line up with what serveStatic returns.
     const byHost =
-      (
-        admin: MiddlewareHandler,
-        player: MiddlewareHandler,
-      ): MiddlewareHandler =>
+      (handlers: Record<SiteKind, MiddlewareHandler>): MiddlewareHandler =>
       (c, next) =>
-        (c.req.header('host') === adminHost ? admin : player)(c, next);
+        handlers[pickSiteByHost(c.req.header('host'), hosts)](c, next);
 
-    const adminStatic = serveStatic({ root: adminDist });
-    const appStatic = serveStatic({ root: appDist });
-    app.use('/*', byHost(adminStatic, appStatic));
+    const landing = landingHandlers(landingDist);
+    app.use(
+      '/*',
+      byHost({
+        admin: serveStatic({ root: adminDist }),
+        app: serveStatic({ root: appDist }),
+        landing: landing.static,
+      }),
+    );
 
     // SPA fallback: serve the matching dist's index.html for client-side routes.
-    const adminIndex = serveStatic({ path: join(adminDist, 'index.html') });
-    const appIndex = serveStatic({ path: join(appDist, 'index.html') });
-    app.get('/*', byHost(adminIndex, appIndex));
+    // The landing is a static multi-page site — unknown paths are a real 404.
+    app.get(
+      '/*',
+      byHost({
+        admin: serveStatic({ path: join(adminDist, 'index.html') }),
+        app: serveStatic({ path: join(appDist, 'index.html') }),
+        landing: landing.notFound,
+      }),
+    );
   }
 
   const port = Number(process.env.ADMIN_PORT ?? 3000);

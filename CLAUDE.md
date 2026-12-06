@@ -16,6 +16,7 @@ Russian; there is no i18n framework — hardcode Russian to match.**
 npm run dev:all        # Postgres (docker) + bot/API + admin Vite + Drizzle Studio, concurrently
 npm run dev            # bot + Hono API only (nodemon, :3000)
 npm run dev:admin      # admin Vite SPA only (:5173, proxies /api -> :3000)
+npm run dev:landing    # landing (Astro) only (:5175); build:landing -> landing/dist
 
 # DB (Drizzle + Postgres via `docker-compose.yml`, container `cue-bot-postgres`)
 npm run db:up          # docker compose up --wait; db:down = docker compose stop  (use *:wsl variants under WSL)
@@ -140,6 +141,15 @@ The admin SPA (`admin/`) is a **separate Vite/React project with its own package
 `/api/*` with `credentials: include` (client in `admin/src/lib/api.ts`). API read-model types live
 in `src/bot/@types/*.d.ts`, re-exported by `src/admin/server/apiTypes.ts` and shared with the SPA
 via the `@server/*` alias.
+
+### Landing
+`landing/` is a static **Astro** site (Tailwind v4, MDX guides in `src/content/guides/`, SEO
+tags + JSON-LD in `components/Seo.astro`) served by Node on the `LANDING_BASE_URL` host
+(`pickSiteByHost` in `src/utils/siteByHost.ts`; real 404s, slash redirects — no SPA fallback).
+Build-time env from the root `.env`: `LANDING_BASE_URL` + `BOT_USERNAME` required.
+It imports bot commands / formats / disciplines straight from `src/` (`landing/src/data/catalog.ts`),
+so those modules must stay side-effect free. Not linted by oxlint; don't use `astro check`
+(needs the TS JS API, absent in TS 7).
 
 ### Database
 Drizzle ORM over Postgres. Per-entity table definitions in `src/db/schema/*.ts`, re-exported by

@@ -1,0 +1,53 @@
+---
+import BotChatMock from './BotChatMock.astro';
+import { APP_URL, botUrl } from '../config';
+import { DISCIPLINE_COUNT, FORMATS, SPORTS } from '../data/catalog';
+import { plural } from '../lib/plural';
+
+const stats = [
+  { value: FORMATS.length, label: plural(FORMATS.length, ['формат сетки', 'формата сетки', 'форматов сетки']) },
+  { value: SPORTS.length, label: plural(SPORTS.length, ['вид бильярда', 'вида бильярда', 'видов бильярда']) },
+  { value: DISCIPLINE_COUNT, label: plural(DISCIPLINE_COUNT, ['дисциплина', 'дисциплины', 'дисциплин']) },
+];
+---
+
+<section class="relative overflow-hidden">
+  <div
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_30%,rgb(16_185_129/0.14),transparent),radial-gradient(ellipse_40%_40%_at_10%_10%,rgb(167_139_250/0.10),transparent)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="container-page relative grid items-center gap-14 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr]">
+    <div>
+      <p class="eyebrow">Бот для бильярдных турниров</p>
+      <h1 class="mt-4 text-4xl leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+        Турниры по бильярду <span class="text-felt-strong">в&nbsp;Telegram</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-lg text-ink-2 sm:text-xl">
+        Регистрация, сетка, вызов к столу и подтверждение результатов — без таблиц, бумажных сеток и
+        переписки в чатах. Игроки получают уведомления, организатор — порядок за каждым столом.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a href={botUrl()} class="btn-primary" rel="noopener">
+          <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+            ><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.6 14l8.6-5.4c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.1L9.6 14Z"
+            ></path></svg
+          >
+          Открыть бота
+        </a>
+        <a href={APP_URL} class="btn-secondary">Смотреть турниры</a>
+      </div>
+      <dl class="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
+        {
+          stats.map((stat) => (
+            <div class="flex flex-col">
+              <dt class="text-sm text-ink-muted">{stat.label}</dt>
+              <dd class="order-first text-3xl font-bold text-ink">{stat.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <BotChatMock />
+  </div>
+</section>

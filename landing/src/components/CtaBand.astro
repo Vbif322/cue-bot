@@ -1,0 +1,25 @@
+---
+import { APP_URL, botUrl } from '../config';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Сыграйте свой первый турнир',
+  text = 'Откройте бота, выберите турнир в своём городе и нажмите «Участвовать».',
+} = Astro.props;
+---
+
+<section class="container-page py-16">
+  <div class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-line bg-surface-2 p-8 sm:p-10 md:flex-row md:items-center">
+    <div>
+      <h2 class="text-2xl font-bold sm:text-3xl">{title}</h2>
+      <p class="mt-2 text-ink-2">{text}</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-3">
+      <a href={botUrl()} class="btn-primary" rel="noopener">Открыть бота</a>
+      <a href={APP_URL} class="btn-secondary">Турниры на сайте</a>
+    </div>
+  </div>
+</section>

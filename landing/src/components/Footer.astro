@@ -1,0 +1,44 @@
+---
+import Logo from './Logo.astro';
+import { APP_URL, BOT_HANDLE, CONTACT_URL, botUrl } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line bg-surface-1">
+  <div class="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="space-y-3">
+      <Logo />
+      <p class="text-sm text-ink-muted">
+        Турниры по бильярду в Telegram: регистрация, сетки, вызов к столам и результаты в одном боте.
+      </p>
+    </div>
+
+    <nav aria-label="Инструкции">
+      <h2 class="mb-3 text-sm font-semibold text-ink">Инструкции</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a class="hover:text-ink" href="/igrokam/">Как участвовать в турнире</a></li>
+        <li><a class="hover:text-ink" href="/organizatoram/">Как провести турнир</a></li>
+        <li><a class="hover:text-ink" href="/#faq">Частые вопросы</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Сервис">
+      <h2 class="mb-3 text-sm font-semibold text-ink">Сервис</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a class="hover:text-ink" href={botUrl()} rel="noopener">Бот {BOT_HANDLE}</a></li>
+        <li><a class="hover:text-ink" href={APP_URL}>Турниры и сетки на сайте</a></li>
+        <li><a class="hover:text-ink" href={`${APP_URL}/leaderboard`}>Лучшие брейки</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="mb-3 text-sm font-semibold text-ink">Организаторам</h2>
+      <p class="mb-4 text-sm text-ink-muted">Клубам, федерациям и частным организаторам.</p>
+      <a href={CONTACT_URL} class="btn-secondary px-4 py-2 text-sm" rel="noopener">Оставить заявку</a>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="container-page py-5 text-xs text-ink-muted">© {year} Cue Bot</p>
+  </div>
+</footer>

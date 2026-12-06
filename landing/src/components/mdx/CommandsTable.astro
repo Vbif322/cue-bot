@@ -1,0 +1,25 @@
+---
+/** Таблица команд бота; список приходит из src/bot/commands.ts (см. data/catalog). */
+interface Props {
+  commands: readonly { command: string; description: string }[];
+}
+const { commands } = Astro.props;
+---
+
+<table>
+  <thead>
+    <tr><th scope="col">Команда</th><th scope="col">Что делает</th></tr>
+  </thead>
+  <tbody>
+    {
+      commands.map((c) => (
+        <tr>
+          <td>
+            <code>/{c.command}</code>
+          </td>
+          <td>{c.description}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

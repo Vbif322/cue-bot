@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  Шаблон превью для соцсетей (public/og.png, 1200×630). Пересобрать:
+    node landing/scripts/render-og.mjs
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1200px;
+        height: 630px;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        color: #f3f4f6;
+        background:
+          radial-gradient(ellipse 60% 70% at 85% 35%, rgb(16 185 129 / 0.28), transparent),
+          radial-gradient(ellipse 45% 50% at 5% 0%, rgb(167 139 250 / 0.22), transparent),
+          #0d0e12;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 72px 80px;
+        overflow: hidden;
+      }
+      .brand { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; }
+      h1 { font-size: 78px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; max-width: 900px; }
+      h1 span { color: #34d399; }
+      p { margin-top: 26px; font-size: 30px; color: #d1d5db; max-width: 880px; line-height: 1.35; }
+      .chips { display: flex; gap: 14px; }
+      .chip {
+        border: 1px solid rgb(255 255 255 / 0.16);
+        background: rgb(255 255 255 / 0.05);
+        border-radius: 999px;
+        padding: 12px 24px;
+        font-size: 24px;
+        color: #f3f4f6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" width="64" height="64">
+        <defs>
+          <radialGradient id="b" cx="38%" cy="34%" r="72%">
+            <stop offset="0%" stop-color="#c084fc" /><stop offset="45%" stop-color="#9333ea" /><stop offset="100%" stop-color="#7e22ce" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#b)" />
+        <circle cx="32" cy="32" r="13.5" fill="#fff" />
+        <text x="32" y="33" font-family="Arial" font-size="20" font-weight="700" fill="#7e22ce" text-anchor="middle" dominant-baseline="central">8</text>
+      </svg>
+      Cue Bot
+    </div>
+    <div>
+      <h1>Турниры по бильярду <span>в Telegram</span></h1>
+      <p>Регистрация, сетка, вызов к столу и подтверждение результатов — в одном боте.</p>
+    </div>
+    <div class="chips">
+      <span class="chip">Снукер</span>
+      <span class="chip">Пул</span>
+      <span class="chip">Русский бильярд</span>
+      <span class="chip">4 формата сетки</span>
+    </div>
+  </body>
+</html>

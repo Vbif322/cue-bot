@@ -3,6 +3,9 @@
 /admin/dist
 /app/node_modules
 /app/dist
+/landing/node_modules
+/landing/dist
+/landing/.astro
 /build
 /temp
 /coverage

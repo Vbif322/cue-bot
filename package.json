@@ -17,6 +17,7 @@
   "workspaces": [
     "admin",
     "app",
+    "landing",
     "packages/*"
   ],
   "scripts": {
@@ -34,11 +35,13 @@
     "dev": "nodemon",
     "dev:admin": "npm run dev --workspace admin",
     "dev:app": "npm run dev --workspace app",
-    "dev:all": "npm run db:up && concurrently --kill-others-on-fail -n api,web,app,db,login -c blue,magenta,cyan,green,blue \"nodemon\" \"node node_modules/vite/bin/vite.js --config admin/vite.config.ts admin --host\" \"node node_modules/vite/bin/vite.js --config app/vite.config.ts app --host\" \"tsx --env-file=.env node_modules/drizzle-kit/bin.cjs studio\" \"sleep 3 && (npm run dev:login || true)\"",
+    "dev:landing": "npm run dev --workspace landing",
+    "dev:all": "npm run db:up && concurrently --kill-others-on-fail -n api,web,app,land,db,login -c blue,magenta,cyan,yellow,green,blue \"nodemon\" \"node node_modules/vite/bin/vite.js --config admin/vite.config.ts admin --host\" \"node node_modules/vite/bin/vite.js --config app/vite.config.ts app --host\" \"npm run dev --workspace landing\" \"tsx --env-file=.env node_modules/drizzle-kit/bin.cjs studio\" \"sleep 3 && (npm run dev:login || true)\"",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node --env-file=.env build/index.js",
     "build:admin": "npm run build --workspace admin",
     "build:app": "npm run build --workspace app",
+    "build:landing": "npm run build --workspace landing",
     "db:up": "docker compose up -d --wait",
     "db:up:wsl": "wsl -d Ubuntu -e bash -c \"docker compose up -d --wait\"",
     "db:down": "docker compose stop",
