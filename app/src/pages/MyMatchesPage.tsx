@@ -1,13 +1,12 @@
 // Матчи игрока (GET /api/app/me/matches): активные и история. Клик → модалка.
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { MatchStatusBadge } from '@cue-bot/ui';
+import { MatchStatusBadge, Alert, EmptyState, Loader } from '@cue-bot/ui';
 import { meApi } from '../lib/api.ts';
 import type { AppMatch } from '../lib/types.ts';
 import { useMe } from '../lib/useAuth.ts';
 import { displayName, formatDateTime } from '../lib/format.ts';
 import MatchModal from '../components/MatchModal.tsx';
-import { EmptyState, ErrorBox, Loader } from '../components/ui.tsx';
 
 function sideLabel(m: AppMatch, slot: 1 | 2, myId: string | null): string {
   const id = slot === 1 ? m.player1Id : m.player2Id;
@@ -47,16 +46,12 @@ function MatchRow({
       type="button"
       onClick={onClick}
       data-match-id={match.id}
-      className="cb-card-link"
+      className="card card-interactive"
       style={{
         textAlign: 'left',
-        boxSizing: 'border-box',
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
         padding: '13px 15px',
         cursor: 'pointer',
         fontFamily: 'inherit',
@@ -69,7 +64,7 @@ function MatchRow({
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {sideLabel(match, 1, myId)}
           </span>
-          <span style={{ color: 'var(--text-faint)', fontVariantNumeric: 'tabular-nums', flex: 'none' }}>
+          <span style={{ color: 'var(--color-ink-faint)', fontVariantNumeric: 'tabular-nums', flex: 'none' }}>
             {scoreText}
           </span>
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -89,13 +84,13 @@ function MatchRow({
             </span>
           )}
           {match.status === 'scheduled' && match.scheduledAt && !calledMe && (
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 12, color: 'var(--color-ink-muted)' }}>
               {formatDateTime(match.scheduledAt)}
             </span>
           )}
         </div>
       </div>
-      <span style={{ fontSize: 18, color: 'var(--text-disabled)', flex: 'none' }}>→</span>
+      <span style={{ fontSize: 18, color: 'var(--color-ink-disabled)', flex: 'none' }}>→</span>
     </button>
   );
 }
@@ -120,7 +115,7 @@ function Section({
           fontWeight: 600,
           letterSpacing: '0.08em',
           textTransform: 'uppercase',
-          color: 'var(--text-faint)',
+          color: 'var(--color-ink-faint)',
         }}
       >
         {title}
@@ -161,7 +156,7 @@ export default function MyMatchesPage() {
       }}
     >
       <div style={{ fontSize: 22, fontWeight: 700 }}>Матчи</div>
-      {error && <ErrorBox message={error.message} />}
+      {error && <Alert>{error.message}</Alert>}
       {isLoading && <Loader />}
       {empty && (
         <EmptyState title="Матчей пока нет" hint="Они появятся после старта ваших турниров." />

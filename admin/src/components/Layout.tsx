@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useMe, useLogout } from '../lib/useAuth.ts';
+import { Avatar, Button, Logo, LogoMark, buttonClass } from '@cue-bot/ui';
 import { useFederation } from '../lib/federation.tsx';
 
 const navItems = [
@@ -12,7 +13,7 @@ const navItems = [
   { to: '/federations', label: 'Организации' },
 ];
 
-const ROLE_LABELS = { owner: 'владелец', organizer: 'организатор' } as const;
+const ROLE_LABELS = { owner: 'Владелец', organizer: 'Организатор' } as const;
 
 /**
  * Переключатель текущей организации. Платформенный админ выбирает между «Все»,
@@ -31,7 +32,7 @@ function FederationSwitcher() {
   if (options.length === 0) return null;
   if (options.length === 1) {
     return (
-      <div className="px-3 py-2 text-sm text-gray-700 bg-gray-50 rounded-md truncate">
+      <div className="truncate rounded-field bg-inset px-3 py-2 text-sm text-ink-2">
         {options[0]!.label}
       </div>
     );
@@ -41,7 +42,7 @@ function FederationSwitcher() {
       aria-label="Организация"
       value={current}
       onChange={(e) => setCurrent(e.target.value)}
-      className="w-full px-2 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="field"
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
@@ -61,12 +62,10 @@ function OrganizerNotice() {
   if (isPlatformAdmin) return null;
   if (federations.length === 0) {
     return (
-      <div className="mb-4 p-3 bg-blue-50 text-blue-800 text-sm rounded-lg border border-blue-100">
+      <div className="alert alert-info mb-4">
         Создайте свою организацию в разделе{' '}
-        <NavLink to="/federations" className="underline">
-          «Организации»
-        </NavLink>
-        , чтобы проводить турниры.
+        <NavLink to="/federations">«Организации»</NavLink>, чтобы проводить
+        турниры.
       </div>
     );
   }
@@ -75,7 +74,7 @@ function OrganizerNotice() {
     : null;
   if (currentFederation && (until === null || until <= new Date())) {
     return (
-      <div className="mb-4 p-3 bg-amber-50 text-amber-800 text-sm rounded-lg border border-amber-100">
+      <div className="alert alert-warning mb-4">
         Срок права организатора у владельцев «{currentFederation.name}» истёк:
         новые турниры недоступны, текущие можно доиграть. Для продления
         обратитесь к администратору платформы.
@@ -91,115 +90,106 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { currentRole, isPlatformAdmin, federations } = useFederation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const roleLabel = isPlatformAdmin
-    ? 'администратор'
+    ? 'Администратор'
     : currentRole
       ? ROLE_LABELS[currentRole]
-      : null;
+      : 'Организатор';
+  const user = data?.user;
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      {/* Mobile backdrop */}
+    <div className="flex min-h-screen bg-canvas">
+      {/* Затемнение под выдвижным меню (мобильный) */}
       <div
         onClick={() => setSidebarOpen(false)}
-        className={`fixed inset-0 z-20 bg-black/40 md:hidden transition-opacity duration-200 ${
+        className={`fixed inset-0 z-20 bg-scrim transition-opacity duration-200 md:hidden ${
           sidebarOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
+            ? 'pointer-events-auto opacity-100'
+            : 'pointer-events-none opacity-0'
         }`}
       />
 
-      {/* Sidebar */}
+      {/* Сайдбар — те же элементы Cue DS, что и на сайте игрока */}
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-56 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:z-auto ${
+        className={`fixed inset-y-0 left-0 z-30 flex w-58 flex-col gap-1.5 border-r border-line-subtle bg-surface-1 px-3.5 py-5 transition-transform duration-200 md:sticky md:top-0 md:z-auto md:h-screen md:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="shrink-0 p-4 border-b border-gray-200 flex items-center justify-between">
-          <div>
-            <h1 className="font-semibold text-gray-900">Cue Bot</h1>
-            <p className="text-xs text-gray-500 mt-0.5">Панель управления</p>
-          </div>
+        <div className="flex shrink-0 items-center justify-between px-2.5 pt-1.5 pb-3">
+          <Logo caption="Панель управления" />
           <button
             onClick={() => setSidebarOpen(false)}
             aria-label="Закрыть меню"
-            className="md:hidden p-1 rounded text-gray-400 hover:text-gray-600"
+            className="icon-btn md:hidden"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+            ✕
           </button>
         </div>
 
         {(isPlatformAdmin || federations.length > 0) && (
-          <div className="shrink-0 p-3 border-b border-gray-200">
+          <div className="shrink-0 pb-2">
             <FederationSwitcher />
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+        <nav className="scroll-thin flex flex-1 flex-col gap-1.5 overflow-y-auto">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `block px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100'
-                }`
-              }
+              className="nav-item"
             >
               {item.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="shrink-0 p-3 border-t border-gray-200">
-          <p className="text-xs text-gray-500 mb-2">
-            @{data?.user?.username}
-            {roleLabel && <span className="text-gray-400"> · {roleLabel}</span>}
-          </p>
+        <div className="flex shrink-0 flex-col gap-1.5">
+          {user && (
+            <div className="flex items-center gap-2.5 rounded-field bg-inset p-2.5">
+              <Avatar
+                person={{ username: user.username }}
+                gradientKey={user.id}
+                size={30}
+              />
+              <div className="min-w-0">
+                <div className="truncate text-[0.8125rem] font-semibold">
+                  @{user.username}
+                </div>
+                <div className="text-[0.6875rem] text-ink-faint">
+                  {roleLabel}
+                </div>
+              </div>
+            </div>
+          )}
           {data?.playerUrl && (
             <a
               href={data.playerUrl}
-              className="block px-3 py-2 text-sm text-gray-600 hover:text-blue-700 hover:bg-blue-50 rounded-md transition-colors"
+              className={buttonClass({ variant: 'secondary', block: true })}
             >
               Сайт игрока
             </a>
           )}
-          <button
-            onClick={() => logout()}
-            className="w-full text-left px-3 py-2 text-sm text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-          >
+          <Button variant="ghost" block onClick={() => logout()}>
             Выйти
-          </button>
+          </Button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 overflow-auto p-4 md:p-6">
-        <div className="md:hidden mb-4">
+      {/* Контент */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex items-center gap-2.5 border-b border-line-subtle bg-overlay px-4 py-3 backdrop-blur-sm md:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Открыть меню"
-            className="p-2 rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+            className="icon-btn"
           >
             <svg
-              className="w-5 h-5"
+              className="size-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -209,10 +199,14 @@ export default function Layout({ children }: { children: ReactNode }) {
               />
             </svg>
           </button>
-        </div>
-        <OrganizerNotice />
-        {children}
-      </main>
+          <LogoMark size={24} />
+          <span className="text-base font-bold">Панель управления</span>
+        </header>
+        <main className="flex-1 overflow-auto p-4 md:p-6">
+          <OrganizerNotice />
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

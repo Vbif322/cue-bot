@@ -59,6 +59,6 @@ export function MatchStatusBadge({ status }: { status: MatchStatus }) {
 
 export function ParticipantStatusBadge({ status }: { status: string }) {
   const known = PARTICIPANT[status as ParticipantStatus];
-  if (!known) return <span className="text-xs text-gray-500">{status}</span>;
+  if (!known) return <span className="text-xs text-ink-muted">{status}</span>;
   return <Badge tone={known.tone}>{known.label}</Badge>;
 }

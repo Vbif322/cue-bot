@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { TournamentStatusBadge } from '@cue-bot/ui';
+import { TournamentStatusBadge, ProgressBar } from '@cue-bot/ui';
 import type { AppTournament } from '../lib/types.ts';
 import { disciplineLabel, formatDateTime, fillPercent } from '../lib/format.ts';
-import { ProgressBar } from './ui.tsx';
 
 /** Карточка турнира в ленте/списках (макет tournament-card). */
 export default function TournamentCard({
@@ -22,14 +21,11 @@ export default function TournamentCard({
   return (
     <Link
       to={`/tournaments/${tournament.id}`}
+      className="card"
       style={{
-        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: 13,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 16,
         padding: 18,
         textDecoration: 'none',
         color: 'inherit',
@@ -49,7 +45,7 @@ export default function TournamentCard({
             fontWeight: 600,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: 'var(--text-faint)',
+            color: 'var(--color-ink-faint)',
           }}
         >
           {disciplineLabel(tournament.discipline)}
@@ -62,7 +58,11 @@ export default function TournamentCard({
       </div>
       {(tournament.federationName || tournament.venueCity) && (
         <div
-          style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: -6 }}
+          style={{
+            fontSize: 12,
+            color: 'var(--color-ink-faint)',
+            marginTop: -6,
+          }}
         >
           {[tournament.federationName, tournament.venueCity]
             .filter(Boolean)
@@ -76,7 +76,7 @@ export default function TournamentCard({
           alignItems: 'center',
           gap: 8,
           fontSize: 13,
-          color: 'var(--text-muted)',
+          color: 'var(--color-ink-muted)',
         }}
       >
         <span
@@ -106,17 +106,17 @@ export default function TournamentCard({
             justifyContent: 'space-between',
           }}
         >
-          <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+          <span style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
             Участники
           </span>
           <span
             style={{
               fontSize: 13,
               fontWeight: 600,
-              color: 'var(--text-secondary)',
+              color: 'var(--color-ink-2)',
             }}
           >
-            <span style={{ color: 'var(--text-primary)' }}>{confirmed}</span> /{' '}
+            <span style={{ color: 'var(--color-ink)' }}>{confirmed}</span> /{' '}
             {max}
           </span>
         </div>

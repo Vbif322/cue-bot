@@ -241,12 +241,57 @@ npm run build:admin
 npm run build
 ```
 
-В продакшене Hono раздаёт оба собранных SPA одним процессом, выбирая `dist` по
-заголовку `Host`: админку (`admin/dist/`) — на админ-хосте (`ADMIN_BASE_URL`), сайт
-игрока (`app/dist/`) — на публичном хосте (`PUBLIC_BASE_URL`). nginx для обоих
-поддоменов делает простой `proxy_pass` на один и тот же `ADMIN_PORT` и **обязан**
+В продакшене Hono раздаёт все собранные фронтенды одним процессом, выбирая `dist` по
+заголовку `Host`: админку (`admin/dist/`) — на админ-хосте (`ADMIN_BASE_URL`), лендинг
+(`landing/dist/`) — на хосте `LANDING_BASE_URL` (если задан), сайт игрока (`app/dist/`) —
+на любом другом хосте (`PUBLIC_BASE_URL`). nginx для всех хостов делает простой
+`proxy_pass` на один и тот же `ADMIN_PORT` и **обязан**
 пробрасывать исходный `Host` (`proxy_set_header Host $host`) — иначе Node всегда отдаст
 SPA игрока. Готовый конфиг — в `deploy/nginx/` (см. раздел «nginx» ниже).
+
+### Лендинг
+
+Публичная страница продукта с инструкциями для игроков и организаторов — отдельный
+workspace `landing/` на [Astro](https://astro.build) (статическая сборка, Tailwind v4,
+инструкции в MDX). Живёт на своём хосте `LANDING_BASE_URL` (например, корневой домен,
+а сайт игрока — на поддомене).
+
+```bash
+npm run dev:landing      # http://localhost:5175
+npm run build:landing    # -> landing/dist (нужны LANDING_BASE_URL и BOT_USERNAME в .env)
+```
+
+Переменные берутся из корневого `.env` при сборке: `LANDING_BASE_URL` (canonical, sitemap),
+`BOT_USERNAME` (ссылки «Открыть бота»), `PUBLIC_BASE_URL` (ссылки на сайт игрока),
+`LANDING_CONTACT_URL` (кнопка «Оставить заявку»; пусто — ведёт в бота). После смены любой
+из них лендинг нужно пересобрать.
+
+- Новая инструкция — новый файл `landing/src/content/guides/<slug>.mdx` (страница `/<slug>/`,
+  оглавление, sitemap и JSON-LD появятся сами; шаги `howTo` во frontmatter должны совпадать
+  с заголовками `##` статьи — иначе сборка упадёт).
+- Команды бота, форматы и дисциплины лендинг импортирует из `src/` (`src/bot/commands.ts`,
+  `src/shared/tournament/*`, `src/utils/constants.ts`) — держите эти модули без побочных
+  эффектов.
+- Сервер отдаёт на хосте лендинга `404.html` со статусом 404 (а не SPA-фолбэк) и редиректит
+  адреса без завершающего `/` на канонические.
+
+### Дизайн-система
+
+Лендинг, сайт игрока и админка выглядят как один продукт: цвета, радиусы, кнопки, карточки,
+поля и модалки берутся из общего пакета `packages/ui` (`@cue-bot/ui`, «Cue DS»). Подробное
+руководство — [packages/ui/README.md](packages/ui/README.md).
+
+```bash
+npm run dev:ui           # витрина токенов и компонентов: http://localhost:5176
+npm run lint:design      # проверка: цвета только из токенов (входит в npm run lint)
+```
+
+- Цвета задаются только токенами (`bg-surface-2`, `text-ink-muted`, `var(--color-primary)`):
+  стандартная палитра Tailwind отключена, hex в коде сайтов запрещён проверкой.
+- Кнопка — это `<Button>` из `@cue-bot/ui` (в Astro — `landing/src/components/ui/Button.astro`),
+  а не набор утилит. Нужный второму сайту элемент переносится в пакет.
+- Сайт игрока и админка поддерживают светлую и тёмную тему (в Telegram — тема клиента,
+  в браузере — системная); лендинг всегда тёмный.
 
 ### Продакшен: вебхук Telegram
 
@@ -278,8 +323,8 @@ TELEGRAM_WEBHOOK_SECRET=<длинная_случайная_строка>
 
 ### Продакшен: nginx
 
-Готовый конфиг лежит в `deploy/nginx/cuebot.conf` — два HTTPS-vhost-а (сайт игрока и
-админка) проксируют на один и тот же `ADMIN_PORT`, а Node выбирает нужный SPA по
+Готовый конфиг лежит в `deploy/nginx/cuebot.conf` — три HTTPS-vhost-а (сайт игрока,
+админка и лендинг) проксируют на один и тот же `ADMIN_PORT`, а Node выбирает нужный SPA по
 заголовку `Host`. Сам домен в репозитории не хранится: `server_name` и пути к
 сертификатам вынесены в подключаемые сниппеты, которые вы создаёте на сервере из
 образца `deploy/nginx/snippets/host.conf.example`.
@@ -293,15 +338,87 @@ sudo certbot --nginx -d admin.example.com
 sudo mkdir -p /etc/nginx/snippets
 sudo cp deploy/nginx/snippets/host.conf.example /etc/nginx/snippets/cuebot-player-host.conf
 sudo cp deploy/nginx/snippets/host.conf.example /etc/nginx/snippets/cuebot-admin-host.conf
-# отредактировать оба: server_name + пути к сертификатам под свои хосты
+sudo cp deploy/nginx/snippets/host.conf.example /etc/nginx/snippets/cuebot-landing-host.conf
+# отредактировать все: server_name + пути к сертификатам под свои хосты
+# (без лендинга — удалите его server-блок из cuebot.conf)
 
-# 3. Подключить конфиг из репозитория симлинком и перезагрузить nginx
-sudo ln -s "$(pwd)/deploy/nginx/cuebot.conf" /etc/nginx/sites-enabled/cuebot.conf
+# 3. Скопировать конфиг (с локальной машины: scp deploy/nginx/cuebot.conf server:/tmp/)
+#    и перезагрузить nginx. Копия, а не симлинк: репозитория на сервере нет (см. «Деплой»).
+sudo cp /tmp/cuebot.conf /etc/nginx/sites-available/cuebot.conf
+sudo ln -sfn /etc/nginx/sites-available/cuebot.conf /etc/nginx/sites-enabled/cuebot.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Ключевой момент — `proxy_set_header Host $host` в обоих `location /` (уже в конфиге):
 без него Node не сможет отличить админ-хост от публичного и всегда отдаст SPA игрока.
+
+### Продакшен: деплой
+
+Сборка идёт локально, на сервер уходят только артефакты. Исходников, git и
+dev-зависимостей на сервере нет.
+
+```bash
+npm run deploy                 # выкатить origin/master (или DEPLOY_REF)
+npm run deploy -- <ref>        # любой коммит/ветку/тег, например HEAD
+npm run deploy:rollback        # вернуть предыдущий релиз
+```
+
+Что происходит (`scripts/deploy.sh` локально, `deploy/remote.sh` на сервере):
+
+1. С сервера читаются только переменные, которые нужны сборке лендинга
+   (`PUBLIC_BASE_URL`, `LANDING_BASE_URL`, `BOT_USERNAME`, `LANDING_CONTACT_URL`), так что
+   в статику не попадут локальные dev-значения.
+2. Коммит выгружается через `git archive` во временную папку. Незакоммиченные правки и
+   локальные `dist/` в релиз не попадают. Там выполняются `npm ci` и сборка: сервер,
+   админка, сайт игрока и лендинг (если на сервере задан `LANDING_BASE_URL`).
+3. В архив (~2 МБ) идут `build/`, `admin/dist`, `app/dist`, `landing/dist`, `drizzle/`,
+   `package*.json` и `REVISION`. Архив распаковывается в `releases/<дата>-<sha>/`.
+4. На сервере: `npm ci --omit=dev` (только рантайм-зависимости), `pg_dump` в `~/backups`,
+   миграции (`node build/db/migrate.js`, без drizzle-kit), атомарное переключение симлинка
+   `current`, `systemctl restart` и ожидание ответа `/api/health`. Хранятся последние
+   `DEPLOY_KEEP` релизов.
+
+Если после рестарта health-check не ответил, скрипт завершится с ошибкой и покажет
+`systemctl status`. Откат (`deploy:rollback`) переключает только код: **миграции БД не
+откатываются**. Поэтому миграции должны оставаться совместимыми с предыдущей версией кода
+или откатываться вручную из бэкапа.
+
+Раскладка на сервере:
+
+```
+<DEPLOY_PATH>/
+├── node -> node-v24.x-linux-x64   # Node проекта (не глобальный), его используют деплой и юнит
+├── shared/.env            # прод-окружение, общее для всех релизов
+├── releases/<id>/         # распакованные артефакты + node_modules; .env -> shared/.env
+└── current -> releases/<id>
+```
+
+**Первичная настройка** (один раз; на сервере нужны `pg_dump` и `curl`, Node ставится в папку
+проекта — глобальный не нужен и не мешает другим проектам на машине):
+
+```bash
+# локально
+cp deploy/deploy.env.example deploy/deploy.env   # DEPLOY_HOST, DEPLOY_PATH, …
+
+# на сервере (переезд со старой схемы «git pull + сборка на сервере»)
+mkdir -p <DEPLOY_PATH>/shared
+cp <старый checkout>/.env <DEPLOY_PATH>/shared/.env
+# Node 24 из официального архива (linux-x64; для ARM — linux-arm64), с проверкой sha256
+cd <DEPLOY_PATH>
+curl -fsSLO https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt
+tarball=$(grep -oE 'node-v24\.[0-9.]+-linux-x64\.tar\.xz' SHASUMS256.txt | head -1)
+curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$tarball"
+grep " $tarball\$" SHASUMS256.txt | sha256sum -c -
+tar -xJf "$tarball" && ln -sfn "${tarball%.tar.xz}" node && rm "$tarball" SHASUMS256.txt
+# обновление Node — то же самое; затем systemctl restart
+# юнит из deploy/systemd/cuebot.service: WorkingDirectory=<DEPLOY_PATH>/current,
+# EnvironmentFile=<DEPLOY_PATH>/shared/.env, ExecStart=<DEPLOY_PATH>/node/bin/node build/index.js
+sudo systemctl daemon-reload
+```
+
+Затем `npm run deploy` с локальной машины. Старый checkout можно удалить после первого
+успешного деплоя, но сначала замените на копию nginx-конфиг, если он был подключён
+симлинком из checkout (см. «nginx» выше).
 
 ## Структура проекта
 
@@ -314,11 +431,15 @@ cue-bot/
 │   ├── services/                 # Бизнес-логика (турниры, матчи, уведомления)
 │   └── admin/
 │       └── server/               # Hono API: роуты, middleware, auth
+├── landing/                      # Лендинг (Astro, статическая сборка; инструкции в src/content/guides)
 ├── admin/                        # React SPA (отдельный Vite проект)
 │   ├── src/                      # Исходники фронтенда
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vite.config.ts
+├── app/                          # Сайт игрока (React SPA, отдельный Vite проект)
+├── packages/
+│   └── ui/                       # Дизайн-система @cue-bot/ui: токены, классы, React-компоненты, витрина
 ├── package.json                  # Зависимости и скрипты сервера
 ├── tsconfig.json                 # Конфигурация TypeScript (сервер)
 └── .env                          # Переменные окружения (не в git)

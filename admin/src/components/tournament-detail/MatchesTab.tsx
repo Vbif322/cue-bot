@@ -231,7 +231,7 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
       {/* Mobile match cards */}
       <div className="md:hidden space-y-3">
         {isEmpty && (
-          <div className="text-center text-gray-400 py-8 text-sm">
+          <div className="text-center text-ink-faint py-8 text-sm">
             Матчи не созданы
           </div>
         )}
@@ -243,7 +243,7 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                 <button
                   type="button"
                   onClick={() => toggle(section.key)}
-                  className="flex w-full items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 pt-2"
+                  className="flex w-full items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted pt-2"
                 >
                   <Chevron collapsed={sectionCollapsed} />
                   <span>{section.title}</span>
@@ -257,16 +257,18 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                       <button
                         type="button"
                         onClick={() => toggle(round.key)}
-                        className="flex w-full items-center gap-1.5 text-xs font-medium text-gray-500"
+                        className="flex w-full items-center gap-1.5 text-xs font-medium text-ink-muted"
                       >
                         <Chevron collapsed={roundCollapsed} />
                         <span>
                           {round.label}
                           {round.matches.some(
                             (m) => m.bracketType === 'losers',
-                          ) && <span className="text-orange-500 ml-1">L</span>}
+                          ) && (
+                            <span className="text-tone-warning-fg ml-1">L</span>
+                          )}
                         </span>
-                        <span className="text-gray-400">
+                        <span className="text-ink-faint">
                           ({round.matches.length})
                         </span>
                       </button>
@@ -275,19 +277,19 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                           <div
                             key={m.id}
                             data-match-id={m.id}
-                            className={`bg-white rounded-xl border border-gray-200 p-4 transition-shadow duration-500 ${
-                              highlightId === m.id ? 'ring-2 ring-blue-400' : ''
+                            className={`card p-4 transition-shadow duration-500 ${
+                              highlightId === m.id ? 'ring-2 ring-ring' : ''
                             }`}
                           >
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center gap-2">
                                 {m.tableName && (
-                                  <span className="text-xs bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded">
+                                  <span className="text-xs bg-primary-subtle text-primary-fg px-1.5 py-0.5 rounded">
                                     {m.tableName}
                                   </span>
                                 )}
                                 {m.scheduledAt && (
-                                  <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">
+                                  <span className="text-xs bg-surface-3 text-ink-muted px-1.5 py-0.5 rounded">
                                     🗓 {formatUtc(m.scheduledAt)}
                                   </span>
                                 )}
@@ -295,23 +297,23 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                               <MatchStatusBadge status={m.status} />
                             </div>
                             <div className="flex items-center justify-center gap-3 my-3">
-                              <span className="font-medium text-gray-900 text-sm text-right flex-1">
+                              <span className="font-medium text-ink text-sm text-right flex-1">
                                 {m.player1Name ?? m.player1Username ?? 'TBD'}
                               </span>
-                              <span className="font-mono text-gray-700 text-sm px-2">
+                              <span className="font-mono text-ink-2 text-sm px-2">
                                 {m.player1Score !== null &&
                                 m.player2Score !== null
                                   ? `${m.player1Score}:${m.player2Score}`
                                   : 'vs'}
                               </span>
-                              <span className="font-medium text-gray-900 text-sm text-left flex-1">
+                              <span className="font-medium text-ink text-sm text-left flex-1">
                                 {m.player2Name ?? m.player2Username ?? 'TBD'}
                               </span>
                             </div>
                             <div className="text-right">
                               <Link
                                 to={`/matches/${m.id}`}
-                                className="text-blue-500 text-xs"
+                                className="text-primary-fg text-xs"
                               >
                                 Управление
                               </Link>
@@ -327,47 +329,47 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
       </div>
 
       {/* Desktop matches table */}
-      <div className="hidden md:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="card hidden md:block overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+            <tr className="border-b border-line bg-inset">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Раунд
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Игрок 1
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Счёт
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Игрок 2
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Стол
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Дата
               </th>
-              <th className="text-left px-4 py-3 font-medium text-gray-600">
+              <th className="text-left px-4 py-3 font-medium text-ink-muted">
                 Статус
               </th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-line-subtle">
             {sections.map((section) => {
               const sectionCollapsed = collapsed.has(section.key);
               return (
                 <Fragment key={section.key}>
                   {section.title && (
                     <tr
-                      className="bg-gray-50/70 cursor-pointer hover:bg-gray-100/70"
+                      className="bg-inset cursor-pointer hover:bg-surface-3"
                       onClick={() => toggle(section.key)}
                     >
                       <td
                         colSpan={8}
-                        className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                        className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted"
                       >
                         <span className="flex items-center gap-1.5">
                           <Chevron collapsed={sectionCollapsed} />
@@ -385,20 +387,22 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                       return (
                         <Fragment key={round.key}>
                           <tr
-                            className="bg-gray-50/40 cursor-pointer hover:bg-gray-100/50"
+                            className="bg-inset cursor-pointer hover:bg-surface-3"
                             onClick={() => toggle(round.key)}
                           >
                             <td
                               colSpan={8}
-                              className="px-4 py-2 text-xs font-medium text-gray-500"
+                              className="px-4 py-2 text-xs font-medium text-ink-muted"
                             >
                               <span className="flex items-center gap-1.5">
                                 <Chevron collapsed={roundCollapsed} />
                                 {round.label}
                                 {hasLosers && (
-                                  <span className="text-orange-500">L</span>
+                                  <span className="text-tone-warning-fg">
+                                    L
+                                  </span>
                                 )}
-                                <span className="text-gray-400">
+                                <span className="text-ink-faint">
                                   ({round.matches.length})
                                 </span>
                               </span>
@@ -411,14 +415,14 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                                 data-match-id={m.id}
                                 className={`transition-colors duration-500 ${
                                   highlightId === m.id
-                                    ? 'bg-blue-50'
-                                    : 'hover:bg-gray-50'
+                                    ? 'bg-primary-subtle'
+                                    : 'hover:bg-surface-3'
                                 }`}
                               >
-                                <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                                <td className="px-4 py-3 text-ink-muted whitespace-nowrap">
                                   {round.label}
                                   {m.bracketType === 'losers' && (
-                                    <span className="ml-1 text-xs text-orange-500">
+                                    <span className="ml-1 text-xs text-tone-warning-fg">
                                       L
                                     </span>
                                   )}
@@ -435,10 +439,10 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                                 <td className="px-4 py-3">
                                   {m.player2Name ?? m.player2Username ?? 'TBD'}
                                 </td>
-                                <td className="px-4 py-3 text-gray-500 text-xs">
+                                <td className="px-4 py-3 text-ink-muted text-xs">
                                   {m.tableName ?? '—'}
                                 </td>
-                                <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
+                                <td className="px-4 py-3 text-ink-muted text-xs whitespace-nowrap">
                                   {formatUtc(m.scheduledAt) || '—'}
                                 </td>
                                 <td className="px-4 py-3">
@@ -447,7 +451,7 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
                                 <td className="px-4 py-3 text-right">
                                   <Link
                                     to={`/matches/${m.id}`}
-                                    className="text-blue-500 hover:text-blue-700 text-xs"
+                                    className="link text-xs"
                                   >
                                     Управление
                                   </Link>
@@ -462,7 +466,10 @@ export default function MatchesTab({ tournamentId }: { tournamentId: string }) {
             })}
             {isEmpty && (
               <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-gray-400">
+                <td
+                  colSpan={8}
+                  className="px-4 py-6 text-center text-ink-faint"
+                >
                   Матчи не созданы
                 </td>
               </tr>

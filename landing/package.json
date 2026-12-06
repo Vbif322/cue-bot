@@ -1,0 +1,19 @@
+{
+  "name": "cue-bot-landing",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host --port 5175",
+    "build": "astro build",
+    "preview": "astro preview --port 5175"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "@cue-bot/ui": "*",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.3.5"
+  }
+}

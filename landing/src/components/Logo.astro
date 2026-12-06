@@ -1,0 +1,16 @@
+---
+/** Фирменный знак — шар «8» + название. Разметка знака общая с React (@cue-bot/ui). */
+import { BRAND_NAME, logoMarkSvg } from '@cue-bot/ui/brand';
+
+interface Props {
+  class?: string;
+  /** Уникальный суффикс id градиента: логотипов на странице два (шапка и подвал). */
+  uid?: string;
+}
+const { class: className = '', uid = 'a' } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2.5 font-bold text-ink', className]}>
+  <Fragment set:html={logoMarkSvg(30, uid)} />
+  <span class="text-lg tracking-tight">{BRAND_NAME}</span>
+</span>

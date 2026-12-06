@@ -12,11 +12,12 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script>
       // Pre-paint: выставляем тему до монтирования React, чтобы не мигать.
-      // Приоритет: Telegram colorScheme → prefers-color-scheme (см. src/lib/theme.ts).
+      // Повторяет resolveTheme() из @cue-bot/ui (theme.ts): внутри Telegram
+      // (есть initData) — WebApp.colorScheme, в браузере — prefers-color-scheme.
       (function () {
         var tg = window.Telegram && window.Telegram.WebApp;
         var theme =
-          (tg && tg.colorScheme) ||
+          (tg && tg.initData && tg.colorScheme) ||
           (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
             ? 'dark'
             : 'light');

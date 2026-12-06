@@ -1,21 +1,22 @@
 // Карточка матча (макет match-detail), упрощённая под API игрока: отчёт — два
-// целых числа (счёт1:счёт2), плюс подтверждение и спор. Тёмная оболочка AppModal;
-// статус — через @cue-bot/ui MatchStatusBadge.
+// целых числа (счёт1:счёт2), плюс подтверждение и спор. Оболочка — Modal,
+// статус — MatchStatusBadge из @cue-bot/ui.
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MatchStatusBadge } from '@cue-bot/ui';
+import {
+  MatchStatusBadge,
+  Button,
+  Input,
+  Alert,
+  Modal,
+  Avatar,
+  initials,
+  gradientFor,
+} from '@cue-bot/ui';
 import { matchesApi, tournamentsApi } from '../lib/api.ts';
 import type { AppMatch } from '../lib/types.ts';
 import { useMe } from '../lib/useAuth.ts';
-import {
-  displayName,
-  formatDateTime,
-  initials,
-  gradientFor,
-} from '../lib/format.ts';
-import AppModal from './AppModal.tsx';
-import { Btn, Field } from './controls.tsx';
-import { Avatar, ErrorBox } from './ui.tsx';
+import { displayName, formatDateTime } from '../lib/format.ts';
 import FramesReport from './FramesReport.tsx';
 
 interface Side {
@@ -79,10 +80,10 @@ function ScoreRow({ side }: { side: Side }) {
           fontSize: 16,
           fontWeight: side.you || side.lead ? 700 : 500,
           color: side.you
-            ? 'var(--accent-fg)'
+            ? 'var(--color-primary-fg)'
             : side.lead
-              ? 'var(--text-primary)'
-              : 'var(--text-muted)',
+              ? 'var(--color-ink)'
+              : 'var(--color-ink-muted)',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -94,7 +95,7 @@ function ScoreRow({ side }: { side: Side }) {
         style={{
           fontSize: 26,
           fontWeight: 700,
-          color: side.lead ? 'var(--text-primary)' : 'var(--text-faint)',
+          color: side.lead ? 'var(--color-ink)' : 'var(--color-ink-faint)',
           fontVariantNumeric: 'tabular-nums',
         }}
       >
@@ -201,17 +202,17 @@ export default function MatchModal({
 
   if (isLoading || !match) {
     return (
-      <AppModal onClose={onClose} title="Матч">
+      <Modal maxWidth={560} onClose={onClose} title="Матч">
         <div
           style={{
             padding: 32,
             textAlign: 'center',
-            color: 'var(--text-faint)',
+            color: 'var(--color-ink-faint)',
           }}
         >
           Загрузка…
         </div>
-      </AppModal>
+      </Modal>
     );
   }
 
@@ -282,7 +283,8 @@ export default function MatchModal({
 
   return (
     <>
-      <AppModal
+      <Modal
+        maxWidth={560}
         onClose={onClose}
         title="Матч"
         subtitle={[
@@ -302,7 +304,7 @@ export default function MatchModal({
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
-            borderBottom: '1px solid var(--border-subtle)',
+            borderBottom: '1px solid var(--color-line-subtle)',
           }}
         >
           <ScoreRow side={side1} />
@@ -318,7 +320,7 @@ export default function MatchModal({
             gap: 14,
           }}
         >
-          {actionError && <ErrorBox message={actionError} />}
+          {actionError && <Alert>{actionError}</Alert>}
 
           {called && isPlayer && (
             <>
@@ -347,7 +349,7 @@ export default function MatchModal({
                 <span
                   style={{
                     fontSize: 13,
-                    color: 'var(--text-secondary)',
+                    color: 'var(--color-ink-2)',
                     lineHeight: 1.5,
                   }}
                 >
@@ -357,15 +359,22 @@ export default function MatchModal({
                   Матч начнётся, когда подтвердят оба.
                 </span>
                 {deadlineText(match.callDeadlineAt) && (
-                  <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+                  <span
+                    style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}
+                  >
                     {deadlineText(match.callDeadlineAt)}
                   </span>
                 )}
               </div>
               {!myReadyAt && (
-                <Btn block disabled={busy} onClick={() => readyMut.mutate()}>
+                <Button
+                  size="lg"
+                  block
+                  disabled={busy}
+                  onClick={() => readyMut.mutate()}
+                >
                   {readyMut.isPending ? 'Отправка…' : 'Я у стола'}
-                </Btn>
+                </Button>
               )}
             </>
           )}
@@ -384,13 +393,13 @@ export default function MatchModal({
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: 'var(--text-secondary)',
+                  color: 'var(--color-ink-2)',
                 }}
               >
                 Внести результат
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Field
+                <Input
                   type="number"
                   min={0}
                   inputMode="numeric"
@@ -402,11 +411,14 @@ export default function MatchModal({
                   style={{ textAlign: 'center' }}
                 />
                 <span
-                  style={{ color: 'var(--text-disabled)', fontWeight: 700 }}
+                  style={{
+                    color: 'var(--color-ink-disabled)',
+                    fontWeight: 700,
+                  }}
                 >
                   :
                 </span>
-                <Field
+                <Input
                   type="number"
                   min={0}
                   inputMode="numeric"
@@ -418,16 +430,17 @@ export default function MatchModal({
                   style={{ textAlign: 'center' }}
                 />
               </div>
-              <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+              <div style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
                 {side1.name} — счёт слева, {side2.name} — справа.
               </div>
-              <Btn
+              <Button
+                size="lg"
                 block
                 disabled={busy || scores.p1 === '' || scores.p2 === ''}
                 onClick={() => reportMut.mutate()}
               >
                 {reportMut.isPending ? 'Отправка…' : 'Отправить результат'}
-              </Btn>
+              </Button>
             </>
           )}
 
@@ -439,7 +452,7 @@ export default function MatchModal({
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: 'var(--text-secondary)',
+                  color: 'var(--color-ink-2)',
                 }}
               >
                 По фреймам
@@ -456,10 +469,12 @@ export default function MatchModal({
                       alignItems: 'center',
                       gap: 10,
                       fontSize: 13,
-                      color: 'var(--text-secondary)',
+                      color: 'var(--color-ink-2)',
                     }}
                   >
-                    <span style={{ width: 16, color: 'var(--text-faint)' }}>
+                    <span
+                      style={{ width: 16, color: 'var(--color-ink-faint)' }}
+                    >
                       {f.frameNumber}
                     </span>
                     <span
@@ -471,7 +486,7 @@ export default function MatchModal({
                       {f.player1Points} : {f.player2Points}
                     </span>
                     {b.length > 0 && (
-                      <span style={{ color: 'var(--text-faint)' }}>
+                      <span style={{ color: 'var(--color-ink-faint)' }}>
                         🎯 {b.join(', ')}
                       </span>
                     )}
@@ -505,7 +520,7 @@ export default function MatchModal({
               <span
                 style={{
                   fontSize: 13,
-                  color: 'var(--text-secondary)',
+                  color: 'var(--color-ink-2)',
                   lineHeight: 1.5,
                 }}
               >
@@ -540,28 +555,34 @@ export default function MatchModal({
                 <span
                   style={{
                     fontSize: 13,
-                    color: 'var(--text-secondary)',
+                    color: 'var(--color-ink-2)',
                     lineHeight: 1.5,
                   }}
                 >
                   Соперник внёс результат{' '}
-                  <b style={{ color: 'var(--text-secondary)' }}>
+                  <b style={{ color: 'var(--color-ink-2)' }}>
                     {s1}:{s2}
                   </b>
                   . Подтвердите его или оспорьте, если не согласны.
                 </span>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
-                <Btn block disabled={busy} onClick={() => confirmMut.mutate()}>
+                <Button
+                  size="lg"
+                  block
+                  disabled={busy}
+                  onClick={() => confirmMut.mutate()}
+                >
                   {confirmMut.isPending ? 'Подтверждение…' : 'Подтвердить'}
-                </Btn>
-                <Btn
+                </Button>
+                <Button
+                  size="lg"
                   variant="danger"
                   disabled={busy}
                   onClick={() => setShowDispute(true)}
                 >
                   Оспорить
-                </Btn>
+                </Button>
               </div>
             </>
           )}
@@ -592,7 +613,7 @@ export default function MatchModal({
                   <span
                     style={{
                       fontSize: 12,
-                      color: 'var(--text-muted)',
+                      color: 'var(--color-ink-muted)',
                       marginLeft: 'auto',
                     }}
                   >
@@ -601,7 +622,7 @@ export default function MatchModal({
                 )}
               </div>
               {isPlayer && (
-                <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+                <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
                   Результат окончательный. Исправить его может только
                   организатор турнира.
                 </div>
@@ -610,13 +631,13 @@ export default function MatchModal({
           )}
 
           {isCancelled && (
-            <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
               Матч отменён.
             </div>
           )}
 
           {!isPlayer && !isCompleted && !isCancelled && (
-            <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
               {called
                 ? 'Игроки вызваны к столу.'
                 : hasScore
@@ -625,10 +646,10 @@ export default function MatchModal({
             </div>
           )}
         </div>
-      </AppModal>
+      </Modal>
 
       {showDispute && (
-        <AppModal onClose={closeDispute} maxWidth={400}>
+        <Modal onClose={closeDispute} maxWidth={400}>
           <div
             style={{
               padding: 22,
@@ -644,7 +665,7 @@ export default function MatchModal({
               <div
                 style={{
                   fontSize: 13,
-                  color: 'var(--text-muted)',
+                  color: 'var(--color-ink-muted)',
                   lineHeight: 1.55,
                 }}
               >
@@ -652,29 +673,29 @@ export default function MatchModal({
                 заморожен до решения организатора.
               </div>
             </div>
-            {disputeMut.error && (
-              <ErrorBox message={disputeMut.error.message} />
-            )}
+            {disputeMut.error && <Alert>{disputeMut.error.message}</Alert>}
             <div style={{ display: 'flex', gap: 10 }}>
-              <Btn
-                variant="ghost"
+              <Button
+                size="lg"
+                variant="secondary"
                 block
                 disabled={disputeMut.isPending}
                 onClick={closeDispute}
               >
                 Отмена
-              </Btn>
-              <Btn
-                variant="solid-danger"
+              </Button>
+              <Button
+                size="lg"
+                variant="danger-solid"
                 block
                 disabled={disputeMut.isPending}
                 onClick={() => disputeMut.mutate()}
               >
                 {disputeMut.isPending ? 'Отправка…' : 'Оспорить'}
-              </Btn>
+              </Button>
             </div>
           </div>
-        </AppModal>
+        </Modal>
       )}
     </>
   );

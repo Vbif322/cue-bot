@@ -3,7 +3,14 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { TournamentStatusBadge } from '@cue-bot/ui';
+import {
+  TournamentStatusBadge,
+  Button,
+  Alert,
+  Avatar,
+  ProgressBar,
+  Loader,
+} from '@cue-bot/ui';
 import { tournamentsApi } from '../lib/api.ts';
 import type { AppParticipant, TournamentDetail } from '../lib/types.ts';
 import { useMe } from '../lib/useAuth.ts';
@@ -16,20 +23,15 @@ import {
   fillPercent,
   formatStageWinScores,
 } from '../lib/format.ts';
-import { Avatar, ErrorBox, Loader, ProgressBar } from '../components/ui.tsx';
-import { Btn } from '../components/controls.tsx';
 
 const MAX_SHOWN = 16;
 
 function MetaCard({ label, value }: { label: string; value: string }) {
   return (
     <div
+      className="well"
       style={{
         flex: '1 1 140px',
-        boxSizing: 'border-box',
-        background: 'var(--surface-inset)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 12,
         padding: '12px 14px',
         display: 'flex',
         flexDirection: 'column',
@@ -42,7 +44,7 @@ function MetaCard({ label, value }: { label: string; value: string }) {
           fontWeight: 600,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
-          color: 'var(--text-disabled)',
+          color: 'var(--color-ink-disabled)',
         }}
       >
         {label}
@@ -51,7 +53,7 @@ function MetaCard({ label, value }: { label: string; value: string }) {
         style={{
           fontSize: 14,
           fontWeight: 600,
-          color: 'var(--text-secondary)',
+          color: 'var(--color-ink-2)',
         }}
       >
         {value}
@@ -74,10 +76,10 @@ function ParticipantChip({
         display: 'flex',
         alignItems: 'center',
         gap: 9,
-        background: you ? 'var(--accent-subtle-bg)' : 'var(--surface-inset)',
+        background: you ? 'var(--color-primary-subtle)' : 'var(--color-inset)',
         border: you
-          ? '1px solid var(--accent-border)'
-          : '1px solid var(--border-subtle)',
+          ? '1px solid var(--color-primary-border)'
+          : '1px solid var(--color-line-subtle)',
         borderRadius: 999,
         padding: '5px 14px 5px 5px',
       }}
@@ -92,7 +94,7 @@ function ParticipantChip({
       <span
         style={{
           fontSize: 14,
-          color: you ? 'var(--text-primary)' : 'var(--text-secondary)',
+          color: you ? 'var(--color-ink)' : 'var(--color-ink-2)',
           whiteSpace: 'nowrap',
           fontWeight: you ? 600 : 400,
         }}
@@ -161,48 +163,56 @@ function RegistrationCta({
 
   if (!authed) {
     cta = (
-      <Btn
+      <Button
+        size="lg"
         block
         onClick={() => nav('/login', { state: { from: `/tournaments/${id}` } })}
       >
         Войти для регистрации
-      </Btn>
+      </Button>
     );
     helper = 'Вход по коду на почту.';
   } else if (ps === 'invited') {
     cta = (
       <div style={{ display: 'flex', gap: 10 }}>
-        <Btn block disabled={busy} onClick={() => acceptMut.mutate()}>
+        <Button
+          size="lg"
+          block
+          disabled={busy}
+          onClick={() => acceptMut.mutate()}
+        >
           Принять приглашение
-        </Btn>
-        <Btn
+        </Button>
+        <Button
+          size="lg"
           variant="danger"
           disabled={busy}
           onClick={() => declineMut.mutate()}
         >
           Отклонить
-        </Btn>
+        </Button>
       </div>
     );
     helper = 'Вас пригласили в этот турнир.';
   } else if (registered) {
     if (started) {
       cta = (
-        <Btn block variant="ghost" disabled>
+        <Button size="lg" block variant="secondary" disabled>
           Вы участвуете
-        </Btn>
+        </Button>
       );
       helper = 'Турнир идёт — отменить участие уже нельзя.';
     } else {
       cta = (
-        <Btn
+        <Button
+          size="lg"
           block
           variant="danger"
           disabled={busy}
           onClick={() => cancelMut.mutate()}
         >
           {cancelMut.isPending ? 'Отмена…' : 'Отменить регистрацию'}
-        </Btn>
+        </Button>
       );
       helper =
         ps === 'confirmed'
@@ -211,42 +221,44 @@ function RegistrationCta({
     }
   } else if (ps === 'disqualified') {
     cta = (
-      <Btn block variant="ghost" disabled>
+      <Button size="lg" block variant="secondary" disabled>
         Вы дисквалифицированы
-      </Btn>
+      </Button>
     );
   } else if (isOpen && isFull) {
     cta = (
-      <Btn block disabled>
+      <Button size="lg" block disabled>
         Мест нет
-      </Btn>
+      </Button>
     );
     helper = 'Все места заняты.';
   } else if (isOpen) {
     cta = (
-      <Btn block disabled={busy} onClick={() => registerMut.mutate()}>
+      <Button
+        size="lg"
+        block
+        disabled={busy}
+        onClick={() => registerMut.mutate()}
+      >
         {registerMut.isPending ? 'Регистрация…' : 'Зарегистрироваться'}
-      </Btn>
+      </Button>
     );
     helper = 'Регистрация открыта.';
   } else {
     cta = (
-      <Btn block disabled>
+      <Button size="lg" block disabled>
         Регистрация закрыта
-      </Btn>
+      </Button>
     );
   }
 
   return (
     <div
+      className="card"
       style={{
-        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: 16,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-default)',
-        borderRadius: 18,
         padding: 20,
       }}
     >
@@ -263,7 +275,7 @@ function RegistrationCta({
           <span
             style={{
               fontSize: 18,
-              color: 'var(--text-faint)',
+              color: 'var(--color-ink-faint)',
               fontWeight: 600,
             }}
           >
@@ -271,18 +283,18 @@ function RegistrationCta({
             / {t.maxParticipants}
           </span>
         </div>
-        <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+        <div style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
           участников зарегистрировано
         </div>
       </div>
       <ProgressBar percent={fillPercent(t.confirmedCount, t.maxParticipants)} />
-      {err && <ErrorBox message={err} />}
+      {err && <Alert>{err}</Alert>}
       {cta}
       {helper && (
         <div
           style={{
             fontSize: 12,
-            color: 'var(--text-faint)',
+            color: 'var(--color-ink-faint)',
             textAlign: 'center',
           }}
         >
@@ -318,9 +330,12 @@ export default function TournamentPage() {
   if (error || !detail) {
     return (
       <div style={{ maxWidth: 720, margin: '0 auto', padding: 20 }}>
-        <ErrorBox message={error?.message ?? 'Турнир не найден'} />
+        <Alert>{error?.message ?? 'Турнир не найден'}</Alert>
         <div style={{ marginTop: 16 }}>
-          <Link to="/" style={{ color: 'var(--accent-fg)', fontSize: 14 }}>
+          <Link
+            to="/"
+            style={{ color: 'var(--color-primary-fg)', fontSize: 14 }}
+          >
             ← Все турниры
           </Link>
         </div>
@@ -353,7 +368,7 @@ export default function TournamentPage() {
         to="/"
         style={{
           fontSize: 13,
-          color: 'var(--text-faint)',
+          color: 'var(--color-ink-faint)',
           textDecoration: 'none',
           width: 'fit-content',
         }}
@@ -376,7 +391,7 @@ export default function TournamentPage() {
               fontWeight: 600,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--text-faint)',
+              color: 'var(--color-ink-faint)',
             }}
           >
             {disciplineLabel(t.discipline)}
@@ -427,7 +442,7 @@ export default function TournamentPage() {
               fontWeight: 600,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--text-faint)',
+              color: 'var(--color-ink-faint)',
             }}
           >
             Описание
@@ -438,7 +453,7 @@ export default function TournamentPage() {
                 margin: 0,
                 fontSize: 15,
                 lineHeight: 1.6,
-                color: 'var(--text-secondary)',
+                color: 'var(--color-ink-2)',
                 whiteSpace: 'pre-wrap',
               }}
             >
@@ -451,7 +466,7 @@ export default function TournamentPage() {
                 margin: 0,
                 fontSize: 14,
                 lineHeight: 1.6,
-                color: 'var(--text-muted)',
+                color: 'var(--color-ink-muted)',
                 whiteSpace: 'pre-wrap',
               }}
             >
@@ -469,12 +484,12 @@ export default function TournamentPage() {
               fontWeight: 600,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--text-faint)',
+              color: 'var(--color-ink-faint)',
             }}
           >
             Участники
           </div>
-          <div style={{ fontSize: 12, color: 'var(--text-disabled)' }}>
+          <div style={{ fontSize: 12, color: 'var(--color-ink-disabled)' }}>
             {t.confirmedCount}
           </div>
         </div>
@@ -489,8 +504,8 @@ export default function TournamentPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 9,
-                background: 'var(--surface-inset)',
-                border: '1px solid var(--border-subtle)',
+                background: 'var(--color-inset)',
+                border: '1px solid var(--color-line-subtle)',
                 borderRadius: 999,
                 padding: '5px 14px 5px 5px',
               }}
@@ -505,19 +520,19 @@ export default function TournamentPage() {
                   justifyContent: 'center',
                   fontSize: 12,
                   fontWeight: 700,
-                  color: 'var(--text-muted)',
-                  background: 'var(--surface-inset)',
+                  color: 'var(--color-ink-muted)',
+                  background: 'var(--color-inset)',
                 }}
               >
                 +{overflow}
               </span>
-              <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>
+              <span style={{ fontSize: 14, color: 'var(--color-ink-faint)' }}>
                 ещё {overflow}
               </span>
             </div>
           )}
           {others.length === 0 && !detail.isParticipant && (
-            <div style={{ fontSize: 14, color: 'var(--text-faint)' }}>
+            <div style={{ fontSize: 14, color: 'var(--color-ink-faint)' }}>
               Пока никто не зарегистрировался.
             </div>
           )}
@@ -527,16 +542,12 @@ export default function TournamentPage() {
       {started ? (
         <Link
           to={`/tournaments/${t.id}/bracket`}
-          className="cb-card-link"
+          className="card card-interactive"
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
-            boxSizing: 'border-box',
-            background: 'var(--surface-2)',
-            border: '1px solid var(--border-default)',
-            borderRadius: 14,
             padding: '16px 18px',
             textDecoration: 'none',
             color: 'inherit',
@@ -547,12 +558,12 @@ export default function TournamentPage() {
               style={{
                 fontSize: 15,
                 fontWeight: 600,
-                color: 'var(--text-primary)',
+                color: 'var(--color-ink)',
               }}
             >
               {bracketLinkLabel}
             </span>
-            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+            <span style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
               Сетка сформирована
             </span>
           </div>
@@ -562,8 +573,8 @@ export default function TournamentPage() {
         <div
           style={{
             boxSizing: 'border-box',
-            background: 'var(--surface-inset)',
-            border: '1px dashed var(--border-default)',
+            background: 'var(--color-inset)',
+            border: '1px dashed var(--color-line)',
             borderRadius: 14,
             padding: '16px 18px',
             display: 'flex',
@@ -575,12 +586,12 @@ export default function TournamentPage() {
             style={{
               fontSize: 14,
               fontWeight: 600,
-              color: 'var(--text-muted)',
+              color: 'var(--color-ink-muted)',
             }}
           >
             Сетка ещё не сформирована
           </span>
-          <span style={{ fontSize: 12, color: 'var(--text-disabled)' }}>
+          <span style={{ fontSize: 12, color: 'var(--color-ink-disabled)' }}>
             Появится после закрытия регистрации.
           </span>
         </div>

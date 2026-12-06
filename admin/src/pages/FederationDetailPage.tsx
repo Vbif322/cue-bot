@@ -13,7 +13,7 @@ const ROLE_LABELS: Record<FederationRole, string> = {
   organizer: 'Организатор',
 };
 
-const card = 'bg-white rounded-xl border border-gray-200 p-5';
+const card = 'card p-5';
 
 /**
  * Организация: настройки (имя, город, описание) и состав. Править может
@@ -137,34 +137,28 @@ export default function FederationDetailPage() {
   });
 
   if (isLoading || !federation || !id) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
 
   const canManage = isPlatformAdmin || federation.role === 'owner';
 
   return (
     <div className="space-y-4 max-w-3xl">
-      <div className="flex items-center gap-2 text-sm text-gray-500">
-        <Link to="/federations" className="hover:text-gray-700">
+      <div className="flex items-center gap-2 text-sm text-ink-muted">
+        <Link to="/federations" className="hover:text-ink">
           Организации
         </Link>
         <span>/</span>
-        <span className="text-gray-900">{federation.name}</span>
+        <span className="text-ink">{federation.name}</span>
       </div>
 
-      {error && (
-        <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className={card}>
         <div className="flex items-start justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            {federation.name}
-          </h2>
+          <h2 className="text-lg font-semibold text-ink">{federation.name}</h2>
           {federation.role && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary-subtle text-primary-fg">
               {ROLE_LABELS[federation.role]}
             </span>
           )}
@@ -206,18 +200,18 @@ export default function FederationDetailPage() {
         ) : (
           <div className="space-y-1 text-sm">
             <p>
-              <span className="text-gray-500">Город: </span>
+              <span className="text-ink-muted">Город: </span>
               {federation.city}
             </p>
             <p>
-              <span className="text-gray-500">Описание: </span>
+              <span className="text-ink-muted">Описание: </span>
               {federation.description ?? '—'}
             </p>
             {canManage && (
               <div className="flex gap-4 pt-3">
                 <button
                   onClick={() => setEditing(true)}
-                  className="text-sm text-blue-500 hover:text-blue-700"
+                  className="text-sm link"
                 >
                   Изменить
                 </button>
@@ -228,7 +222,7 @@ export default function FederationDetailPage() {
                         remove.mutate();
                     }}
                     disabled={remove.isPending}
-                    className="text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
+                    className="text-sm link link-danger disabled:opacity-50"
                   >
                     Удалить
                   </button>
@@ -240,11 +234,11 @@ export default function FederationDetailPage() {
       </div>
 
       <div className={card}>
-        <h3 className="text-base font-semibold text-gray-900 mb-3">Команда</h3>
+        <h3 className="text-base font-semibold text-ink mb-3">Команда</h3>
         {members.length === 0 ? (
-          <p className="text-sm text-gray-500">Пока никого</p>
+          <p className="text-sm text-ink-muted">Пока никого</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-line-subtle">
             {members.map((m) => {
               const isSelf = m.userId === me?.user?.id;
               return (
@@ -253,14 +247,16 @@ export default function FederationDetailPage() {
                   className="py-2 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-ink truncate">
                       {[m.name, m.surname].filter(Boolean).join(' ') ||
                         m.username}
                       {isSelf && (
-                        <span className="ml-2 text-xs text-gray-400">(вы)</span>
+                        <span className="ml-2 text-xs text-ink-faint">
+                          (вы)
+                        </span>
                       )}
                     </p>
-                    <p className="text-xs text-gray-500">@{m.username}</p>
+                    <p className="text-xs text-ink-muted">@{m.username}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {canManage ? (
@@ -281,7 +277,7 @@ export default function FederationDetailPage() {
                         </option>
                       </Select>
                     ) : (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-ink-muted">
                         {ROLE_LABELS[m.role]}
                       </span>
                     )}
@@ -294,7 +290,7 @@ export default function FederationDetailPage() {
                           if (confirm(label)) removeMember.mutate(m.userId);
                         }}
                         disabled={removeMember.isPending}
-                        className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50"
+                        className="text-xs link link-danger disabled:opacity-50"
                       >
                         {isSelf ? 'Выйти' : 'Исключить'}
                       </button>
@@ -312,7 +308,7 @@ export default function FederationDetailPage() {
               e.preventDefault();
               if (newMember.trim()) addMember.mutate();
             }}
-            className="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-2"
+            className="mt-4 pt-4 border-t border-line-subtle flex flex-col sm:flex-row gap-2"
           >
             <Input
               value={newMember}
@@ -339,33 +335,33 @@ export default function FederationDetailPage() {
       </div>
 
       <div className={card}>
-        <h3 className="text-base font-semibold text-gray-900 mb-1">
+        <h3 className="text-base font-semibold text-ink mb-1">
           Чаты для анонсов
         </h3>
-        <p className="text-xs text-gray-500 mb-3">
+        <p className="text-xs text-ink-muted mb-3">
           Привязанный чат получает анонсы только ваших турниров. В непривязанный
           чат бот ничего не пишет. Чтобы чат появился здесь, добавьте бота в
           группу и выполните там /start_announcements.
         </p>
         {chats.length === 0 ? (
-          <p className="text-sm text-gray-500">Подходящих чатов пока нет</p>
+          <p className="text-sm text-ink-muted">Подходящих чатов пока нет</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-line-subtle">
             {chats.map((ch) => (
               <li
                 key={ch.chatId}
                 className="py-2 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-ink truncate">
                     {ch.title ?? ch.chatId}
                     {!ch.isActive && (
-                      <span className="ml-2 text-xs text-gray-400">
+                      <span className="ml-2 text-xs text-ink-faint">
                         (анонсы выключены)
                       </span>
                     )}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-muted">
                     {ch.bound
                       ? 'привязан к организации'
                       : 'не привязан — анонсы не приходят'}
@@ -378,9 +374,7 @@ export default function FederationDetailPage() {
                     }
                     disabled={toggleChat.isPending}
                     className={`text-xs disabled:opacity-50 ${
-                      ch.bound
-                        ? 'text-red-500 hover:text-red-700'
-                        : 'text-blue-500 hover:text-blue-700'
+                      ch.bound ? 'link link-danger' : 'link'
                     }`}
                   >
                     {ch.bound ? 'Отвязать' : 'Привязать'}

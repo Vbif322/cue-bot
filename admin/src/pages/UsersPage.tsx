@@ -44,9 +44,7 @@ export default function UsersPage() {
   return (
     <div>
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-        <h2 className="text-xl font-semibold text-gray-900 flex-1">
-          Пользователи
-        </h2>
+        <h2 className="page-title flex-1">Пользователи</h2>
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -56,7 +54,7 @@ export default function UsersPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-gray-500 text-sm">Загрузка...</div>
+        <div className="text-ink-muted text-sm">Загрузка...</div>
       ) : (
         <>
           {/* Mobile card list */}
@@ -67,32 +65,32 @@ export default function UsersPage() {
                 <div
                   key={u.id}
                   onClick={() => navigate(`/users/${u.id}`)}
-                  className="bg-white rounded-xl border border-gray-200 p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                  className="card card-interactive p-4"
                 >
                   <div className="flex items-start justify-between mb-1">
                     <div>
-                      <p className="font-medium text-gray-900 text-sm">
+                      <p className="font-medium text-ink text-sm">
                         {displayName(u)}
                         {isMe && (
-                          <span className="ml-2 text-xs text-gray-400">
+                          <span className="ml-2 text-xs text-ink-faint">
                             (вы)
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-gray-500">@{u.username}</p>
+                      <p className="text-xs text-ink-muted">@{u.username}</p>
                     </div>
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                         u.role === 'admin'
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'bg-gray-100 text-gray-700'
+                          ? 'bg-tone-accent-bg text-tone-accent-fg'
+                          : 'bg-surface-3 text-ink-2'
                       }`}
                     >
                       {u.role === 'admin' ? 'Администратор' : 'Пользователь'}
                     </span>
                   </div>
                   {isPlatformAdmin && (
-                    <p className="text-xs text-gray-400 font-mono">
+                    <p className="text-xs text-ink-faint font-mono">
                       ID: {u.telegram_id}
                     </p>
                   )}
@@ -102,45 +100,45 @@ export default function UsersPage() {
           </div>
 
           {/* Desktop table */}
-          <div className="hidden md:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="card hidden md:block overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">
+                <tr className="border-b border-line bg-inset">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted">
                     Пользователь
                   </th>
                   {isPlatformAdmin && (
-                    <th className="text-left px-4 py-3 font-medium text-gray-600">
+                    <th className="text-left px-4 py-3 font-medium text-ink-muted">
                       Telegram ID
                     </th>
                   )}
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">
+                  <th className="text-left px-4 py-3 font-medium text-ink-muted">
                     Роль
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-line-subtle">
                 {visible.map((u) => {
                   const isMe = u.id === me?.user?.id;
                   return (
                     <tr
                       key={u.id}
                       onClick={() => navigate(`/users/${u.id}`)}
-                      className="hover:bg-gray-50 transition-colors cursor-pointer"
+                      className="hover:bg-surface-3 transition-colors cursor-pointer"
                     >
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-900">
+                        <p className="font-medium text-ink">
                           {displayName(u)}
                           {isMe && (
-                            <span className="ml-2 text-xs text-gray-400">
+                            <span className="ml-2 text-xs text-ink-faint">
                               (вы)
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-gray-500">@{u.username}</p>
+                        <p className="text-xs text-ink-muted">@{u.username}</p>
                       </td>
                       {isPlatformAdmin && (
-                        <td className="px-4 py-3 text-gray-500 font-mono text-xs">
+                        <td className="px-4 py-3 text-ink-muted font-mono text-xs">
                           {u.telegram_id}
                         </td>
                       )}
@@ -148,8 +146,8 @@ export default function UsersPage() {
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                             u.role === 'admin'
-                              ? 'bg-purple-100 text-purple-700'
-                              : 'bg-gray-100 text-gray-700'
+                              ? 'bg-tone-accent-bg text-tone-accent-fg'
+                              : 'bg-surface-3 text-ink-2'
                           }`}
                         >
                           {u.role === 'admin'

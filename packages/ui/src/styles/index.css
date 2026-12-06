@@ -1,0 +1,14 @@
+/**
+ * Cue DS — точка входа стилей. Подключается потребителем сразу после Tailwind:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@cue-bot/ui/styles.css';
+ *
+ * Порядок важен: токены → база → классы компонентов.
+ */
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+
+/* Tailwind v4 не сканирует внешние пакеты — исходники компонентов указываем сами. */
+@source '../';

@@ -1,12 +1,14 @@
-// Каркас приложения игрока по макету templates/app-layout: десктоп — сайдбар +
-// топбар, мобильный — шапка + нижняя таб-навигация. Тёмная тема, mobile-first.
+// Каркас приложения игрока: десктоп — сайдбар, мобильный — шапка + нижняя
+// таб-навигация. Сайдбар собран из тех же элементов Cue DS (Logo, nav-item,
+// Avatar), что и в панели организатора.
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useMe } from '../lib/useAuth.ts';
 import { useIsDesktop } from '../lib/useMediaQuery.ts';
 import { notificationsApi } from '../lib/api.ts';
 import { useIsReferee } from '../lib/useReferee.ts';
-import { displayName, initials, gradientFor } from '../lib/format.ts';
+import { Avatar, Logo, LogoMark } from '@cue-bot/ui';
+import { displayName } from '../lib/format.ts';
 import AdminSwitch from './AdminSwitch.tsx';
 
 interface NavEntry {
@@ -59,25 +61,10 @@ function useUnreadCount(): number {
   return data?.length ?? 0;
 }
 
-function Badge({ count }: { count: number }) {
+function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span
-      style={{
-        minWidth: 18,
-        height: 18,
-        padding: '0 5px',
-        boxSizing: 'border-box',
-        borderRadius: 999,
-        background: 'var(--accent-subtle-bg)',
-        color: 'var(--accent-fg)',
-        fontSize: 11,
-        fontWeight: 700,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <span className="badge badge-primary min-w-4.5 justify-center px-1.5 text-[0.6875rem] font-bold">
       {count > 99 ? '99+' : count}
     </span>
   );
@@ -88,129 +75,24 @@ function DesktopSidebar({ unread }: { unread: number }) {
   const user = me?.user;
   const nav = useNav();
   return (
-    <aside
-      style={{
-        flex: 'none',
-        width: 232,
-        boxSizing: 'border-box',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
-        padding: '20px 14px',
-        background: 'var(--surface-1)',
-        borderRight: '1px solid var(--border-subtle)',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 9,
-          padding: '6px 10px 18px',
-        }}
-      >
-        <span
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: 8,
-            background: 'var(--color-primary)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 14,
-            fontWeight: 800,
-            color: '#fff',
-          }}
-        >
-          C
-        </span>
-        <span
-          style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em' }}
-        >
-          cue·bot
-        </span>
-      </div>
+    <aside className="flex w-58 flex-none flex-col gap-1.5 border-r border-line-subtle bg-surface-1 px-3.5 py-5">
+      <Logo className="px-2.5 pt-1.5 pb-4.5" />
 
       {nav.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end}
-          style={({ isActive }) => ({
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 11,
-            padding: '9px 12px',
-            borderRadius: 10,
-            textDecoration: 'none',
-            fontSize: 14,
-            fontWeight: isActive ? 600 : 500,
-            color: isActive ? 'var(--text-primary)' : 'var(--text-faint)',
-            background: isActive ? 'var(--accent-subtle-bg)' : 'transparent',
-          })}
-        >
-          {({ isActive }) => (
-            <>
-              <span
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  background: isActive ? 'var(--color-primary)' : 'transparent',
-                  flex: 'none',
-                }}
-              />
-              <span style={{ flex: 1 }}>{item.label}</span>
-              {item.badge && <Badge count={unread} />}
-            </>
-          )}
+        <NavLink key={item.to} to={item.to} end={item.end} className="nav-item">
+          <span className="flex-1">{item.label}</span>
+          {item.badge && <CountBadge count={unread} />}
         </NavLink>
       ))}
 
       {user && (
-        <div
-          style={{
-            marginTop: 'auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: 10,
-            borderRadius: 10,
-            background: 'var(--surface-inset)',
-          }}
-        >
-          <span
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: '50%',
-              background: gradientFor(user.id),
-              flex: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#fff',
-            }}
-          >
-            {initials(user)}
-          </span>
-          <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
+        <div className="mt-auto flex items-center gap-2.5 rounded-field bg-inset p-2.5">
+          <Avatar person={user} gradientKey={user.id} size={30} />
+          <div className="min-w-0">
+            <div className="truncate text-[0.8125rem] font-semibold">
               {displayName(user)}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--text-faint)' }}>
+            <div className="text-[0.6875rem] text-ink-faint">
               {user.isAdmin
                 ? 'Администратор'
                 : user.isStaff
@@ -228,74 +110,23 @@ function DesktopSidebar({ unread }: { unread: number }) {
 function MobileBottomNav({ unread }: { unread: number }) {
   const nav = useNav();
   return (
-    <nav
-      style={{
-        position: 'fixed',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        display: 'flex',
-        background: 'var(--surface-overlay)',
-        backdropFilter: 'blur(8px)',
-        borderTop: '1px solid var(--border-subtle)',
-        padding: '8px 6px calc(8px + env(safe-area-inset-bottom))',
-        zIndex: 20,
-      }}
-    >
+    <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line-subtle bg-overlay px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] backdrop-blur-sm">
       {nav.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
           end={item.end}
-          style={({ isActive }) => ({
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 5,
-            padding: '6px 0',
-            textDecoration: 'none',
-            color: isActive ? 'var(--text-primary)' : 'var(--text-faint)',
-            fontWeight: isActive ? 600 : 500,
-          })}
+          className="group flex flex-1 flex-col items-center gap-1.5 py-1.5 font-medium text-ink-faint no-underline aria-[current=page]:font-semibold aria-[current=page]:text-ink"
         >
-          {({ isActive }) => (
-            <>
-              <span style={{ position: 'relative', display: 'flex' }}>
-                <span
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    background: isActive
-                      ? 'var(--color-primary)'
-                      : 'transparent',
-                    border: isActive
-                      ? 'none'
-                      : '1px solid var(--border-strong)',
-                  }}
-                />
-                {item.badge && unread > 0 && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      top: -5,
-                      left: 8,
-                      width: 7,
-                      height: 7,
-                      borderRadius: '50%',
-                      background: 'var(--color-red-500, #ef4444)',
-                    }}
-                  />
-                )}
-              </span>
-              <span
-                style={{ fontSize: 11, textAlign: 'center', lineHeight: 1.2 }}
-              >
-                {item.label}
-              </span>
-            </>
-          )}
+          <span className="relative flex">
+            <span className="size-1.75 rounded-full border border-line-strong group-aria-[current=page]:border-transparent group-aria-[current=page]:bg-primary" />
+            {item.badge && unread > 0 && (
+              <span className="absolute -top-1.25 left-2 size-1.75 rounded-full bg-danger" />
+            )}
+          </span>
+          <span className="text-center text-[0.6875rem] leading-tight">
+            {item.label}
+          </span>
         </NavLink>
       ))}
     </nav>
@@ -310,81 +141,26 @@ export default function Layout() {
 
   if (isDesktop) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          height: '100vh',
-          background: 'var(--surface-base)',
-        }}
-      >
+      <div className="flex h-screen bg-canvas">
         <DesktopSidebar unread={unread} />
-        <div
-          style={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <main
-            className="cb-scroll"
-            style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}
-          >
-            <Outlet />
-          </main>
-        </div>
+        <main className="scroll-thin min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <Outlet />
+        </main>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        background: 'var(--surface-base)',
-      }}
-    >
-      <header
-        style={{
-          flex: 'none',
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
-          boxSizing: 'border-box',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '14px 16px',
-          background: 'var(--surface-overlay)',
-          backdropFilter: 'blur(8px)',
-          borderBottom: '1px solid var(--border-subtle)',
-        }}
-      >
-        <span
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: 7,
-            background: 'var(--color-primary)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 13,
-            fontWeight: 800,
-            color: '#fff',
-          }}
-        >
-          C
-        </span>
-        <span style={{ fontSize: 16, fontWeight: 700 }}>{title}</span>
-        <span style={{ marginLeft: 'auto' }}>
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <header className="sticky top-0 z-10 flex flex-none items-center gap-2.5 border-b border-line-subtle bg-overlay px-4 py-3.5 backdrop-blur-sm">
+        <LogoMark size={24} />
+        <span className="text-base font-bold">{title}</span>
+        <span className="ml-auto">
           <AdminSwitch />
         </span>
       </header>
 
-      <main style={{ flex: 1, paddingBottom: 84 }}>
+      <main className="flex-1 pb-21">
         <Outlet />
       </main>
 

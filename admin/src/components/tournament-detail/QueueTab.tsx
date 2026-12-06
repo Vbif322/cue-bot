@@ -64,9 +64,9 @@ function callNote(m: ApiMatch, now: number): string {
 
 function Players({ m }: { m: ApiMatch }) {
   return (
-    <div className="text-sm text-gray-900 truncate">
+    <div className="text-sm text-ink truncate">
       {playerName(m.player1Name, m.player1Username)}
-      <span className="text-gray-400"> vs </span>
+      <span className="text-ink-faint"> vs </span>
       {playerName(m.player2Name, m.player2Username)}
     </div>
   );
@@ -216,55 +216,48 @@ export default function QueueTab({ tournamentId }: { tournamentId: string }) {
   };
 
   if (isLoading) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
 
   return (
     <div className="space-y-4">
-      {error && (
-        <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
 
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="px-4 py-3 border-b border-gray-200 text-sm font-semibold text-gray-800">
+      <div className="card">
+        <div className="px-4 py-3 border-b border-line text-sm font-semibold text-ink">
           За столами ({seated.length})
         </div>
         {seated.length === 0 && (
-          <div className="text-center text-gray-400 py-6 text-sm">
+          <div className="text-center text-ink-faint py-6 text-sm">
             Сейчас никто не играет
           </div>
         )}
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-line-subtle">
           {seated.map((m) => (
             <li
               key={m.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5"
             >
-              <span className="text-xs bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded whitespace-nowrap">
+              <span className="text-xs bg-primary-subtle text-primary-fg px-1.5 py-0.5 rounded whitespace-nowrap">
                 {m.tableName ?? 'Стол'}
               </span>
               <div className="min-w-0 flex-1">
                 <Players m={m} />
-                <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                   <span>{roundLabel(m, playoffMaxRound, isGroups)}</span>
                   {isCalled(m) && (
-                    <span className="text-amber-600">
+                    <span className="text-tone-warning-fg">
                       {callNote(m, dataUpdatedAt)}
                     </span>
                   )}
-                  <Link
-                    to={`/matches/${m.id}`}
-                    className="text-blue-500 hover:text-blue-700"
-                  >
+                  <Link to={`/matches/${m.id}`} className="link">
                     Управление
                   </Link>
                 </div>
               </div>
               {isCalled(m) ? (
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full whitespace-nowrap">
+                  <span className="text-xs bg-tone-warning-bg text-tone-warning-fg px-2 py-0.5 rounded-full whitespace-nowrap">
                     Вызов к столу
                   </span>
                   <Button
@@ -299,23 +292,23 @@ export default function QueueTab({ tournamentId }: { tournamentId: string }) {
       </div>
 
       {absent.length > 0 && (
-        <div className="bg-white rounded-xl border border-amber-200">
-          <div className="px-4 py-3 border-b border-amber-200">
-            <div className="text-sm font-semibold text-gray-800">
+        <div className="bg-surface-2 rounded-xl border border-tone-warning-fg/30">
+          <div className="px-4 py-3 border-b border-tone-warning-fg/30">
+            <div className="text-sm font-semibold text-ink">
               Отсутствуют ({absent.length})
             </div>
-            <div className="text-xs text-gray-500 mt-0.5">
+            <div className="text-xs text-ink-muted mt-0.5">
               Не пришли по вызову. Их матчи не получают стол, пока игрок не
               нажмёт «Я на месте» в боте или вы не отметите его здесь.
             </div>
           </div>
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-line-subtle">
             {absent.map((p) => (
               <li
                 key={p.userId}
                 className="flex items-center gap-3 px-4 py-2.5"
               >
-                <div className="min-w-0 flex-1 text-sm text-gray-900 truncate">
+                <div className="min-w-0 flex-1 text-sm text-ink truncate">
                   {playerName(p.name, p.username)}
                 </div>
                 <Button
@@ -334,12 +327,12 @@ export default function QueueTab({ tournamentId }: { tournamentId: string }) {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-gray-200">
-        <div className="px-4 py-3 border-b border-gray-200">
-          <div className="text-sm font-semibold text-gray-800">
+      <div className="card">
+        <div className="px-4 py-3 border-b border-line">
+          <div className="text-sm font-semibold text-ink">
             Очередь на столы ({queue.length})
           </div>
-          <div className="text-xs text-gray-500 mt-0.5">
+          <div className="text-xs text-ink-muted mt-0.5">
             Свободный стол получает первый матч, в котором оба игрока известны,
             на месте и не заняты за другим столом — в том числе в другом
             турнире. Игроков вызывают к столу; матч начинается, когда оба
@@ -348,12 +341,12 @@ export default function QueueTab({ tournamentId }: { tournamentId: string }) {
         </div>
 
         {queue.length === 0 && (
-          <div className="text-center text-gray-400 py-8 text-sm">
+          <div className="text-center text-ink-faint py-8 text-sm">
             Нет матчей, ожидающих стол
           </div>
         )}
 
-        <ol className="divide-y divide-gray-100">
+        <ol className="divide-y divide-line-subtle">
           {queue.map((m, i) => {
             const hasTbd = m.player1Id === null || m.player2Id === null;
             return (
@@ -361,25 +354,24 @@ export default function QueueTab({ tournamentId }: { tournamentId: string }) {
                 key={m.id}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5"
               >
-                <span className="w-6 text-right font-mono text-sm text-gray-400">
+                <span className="w-6 text-right font-mono text-sm text-ink-faint">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <Players m={m} />
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                     <span>{roundLabel(m, playoffMaxRound, isGroups)}</span>
                     {hasTbd && (
-                      <span className="text-amber-600">ждёт соперника</span>
+                      <span className="text-tone-warning-fg">
+                        ждёт соперника
+                      </span>
                     )}
                     {blockers(m).map((note) => (
-                      <span key={note} className="text-amber-600">
+                      <span key={note} className="text-tone-warning-fg">
                         {note}
                       </span>
                     ))}
-                    <Link
-                      to={`/matches/${m.id}`}
-                      className="text-blue-500 hover:text-blue-700"
-                    >
+                    <Link to={`/matches/${m.id}`} className="link">
                       Управление
                     </Link>
                   </div>

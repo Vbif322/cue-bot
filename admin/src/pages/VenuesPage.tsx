@@ -139,13 +139,9 @@ export default function VenuesPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Площадки</h1>
+      <h1 className="page-title mb-6">Площадки</h1>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger mb-4">{error}</div>}
 
       {/* Create venue form */}
       <form
@@ -154,9 +150,9 @@ export default function VenuesPage() {
           if (form.name.trim() && form.address.trim() && form.city.trim())
             createVenue.mutate();
         }}
-        className="bg-white border border-gray-200 rounded-lg p-4 mb-6 space-y-3"
+        className="card p-4 mb-6 space-y-3"
       >
-        <h2 className="text-sm font-semibold text-gray-700">Новая площадка</h2>
+        <h2 className="text-sm font-semibold text-ink-2">Новая площадка</h2>
         {(isPlatformAdmin || federations.length > 1) && (
           <select
             aria-label="Организация площадки"
@@ -164,7 +160,7 @@ export default function VenuesPage() {
             onChange={(e) =>
               setForm((s) => ({ ...s, federationId: e.target.value }))
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="field"
           >
             {isPlatformAdmin && (
               <option value="">Общая площадка (без организации)</option>
@@ -180,25 +176,25 @@ export default function VenuesPage() {
           value={form.name}
           onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
           placeholder="Название *"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="field"
         />
         <input
           value={form.address}
           onChange={(e) => setForm((s) => ({ ...s, address: e.target.value }))}
           placeholder="Адрес *"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="field"
         />
         <input
           value={form.city}
           onChange={(e) => setForm((s) => ({ ...s, city: e.target.value }))}
           placeholder="Город *"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="field"
         />
         <input
           value={form.image}
           onChange={(e) => setForm((s) => ({ ...s, image: e.target.value }))}
           placeholder="URL изображения (необязательно)"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="field"
         />
         <button
           type="submit"
@@ -209,7 +205,7 @@ export default function VenuesPage() {
             (!isPlatformAdmin && form.federationId === '') ||
             createVenue.isPending
           }
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="btn btn-primary"
         >
           Добавить
         </button>
@@ -217,16 +213,16 @@ export default function VenuesPage() {
 
       {/* Venues list */}
       {isLoading ? (
-        <div className="text-gray-500 text-sm">Загрузка...</div>
+        <div className="text-ink-muted text-sm">Загрузка...</div>
       ) : visibleVenues.length === 0 ? (
-        <div className="text-gray-500 text-sm">Площадок пока нет</div>
+        <div className="text-ink-muted text-sm">Площадок пока нет</div>
       ) : (
         <div className="space-y-4">
           {visibleVenues.map((venue) =>
             editId === venue.id ? (
               <div
                 key={venue.id}
-                className="bg-white border border-blue-300 rounded-lg p-4 space-y-2"
+                className="bg-surface-2 border border-primary-border rounded-lg p-4 space-y-2"
               >
                 <input
                   value={editState.name}
@@ -234,7 +230,7 @@ export default function VenuesPage() {
                     setEditState((s) => ({ ...s, name: e.target.value }))
                   }
                   placeholder="Название *"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="field"
                 />
                 <input
                   value={editState.address}
@@ -242,7 +238,7 @@ export default function VenuesPage() {
                     setEditState((s) => ({ ...s, address: e.target.value }))
                   }
                   placeholder="Адрес *"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="field"
                 />
                 <input
                   value={editState.city}
@@ -250,7 +246,7 @@ export default function VenuesPage() {
                     setEditState((s) => ({ ...s, city: e.target.value }))
                   }
                   placeholder="Город *"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="field"
                 />
                 <input
                   value={editState.image}
@@ -258,7 +254,7 @@ export default function VenuesPage() {
                     setEditState((s) => ({ ...s, image: e.target.value }))
                   }
                   placeholder="URL изображения (необязательно)"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="field"
                 />
                 <div className="flex gap-2">
                   <button
@@ -269,23 +265,20 @@ export default function VenuesPage() {
                       !editState.city.trim() ||
                       updateVenue.isPending
                     }
-                    className="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="btn btn-primary btn-sm"
                   >
                     Сохранить
                   </button>
                   <button
                     onClick={() => setEditId(null)}
-                    className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
+                    className="px-3 py-1.5 text-sm link link-muted"
                   >
                     Отмена
                   </button>
                 </div>
               </div>
             ) : (
-              <div
-                key={venue.id}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden"
-              >
+              <div key={venue.id} className="card overflow-hidden">
                 {/* Venue header */}
                 <div className="p-4 flex gap-3">
                   {venue.image && (
@@ -297,20 +290,18 @@ export default function VenuesPage() {
                     />
                   )}
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-gray-900">
-                      {venue.name}
-                    </div>
-                    <div className="text-sm text-gray-500 mt-0.5">
+                    <div className="font-medium text-ink">{venue.name}</div>
+                    <div className="text-sm text-ink-muted mt-0.5">
                       {venue.address}
                       {venue.city ? ` · ${venue.city}` : ''}
                     </div>
                     <div className="mt-1 flex gap-1 flex-wrap">
                       {!venue.city && (
-                        <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700">
+                        <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-tone-warning-bg text-tone-warning-fg">
                           Город не указан
                         </span>
                       )}
-                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-xs bg-surface-3 text-ink-muted">
                         {venue.federationId === null
                           ? 'Общая'
                           : (federationName(venue.federationId) ??
@@ -322,14 +313,14 @@ export default function VenuesPage() {
                     <div className="flex flex-col gap-1 flex-shrink-0">
                       <button
                         onClick={() => startEdit(venue)}
-                        className="text-sm text-blue-500 hover:text-blue-700"
+                        className="text-sm link"
                       >
                         Изменить
                       </button>
                       <button
                         onClick={() => removeVenue.mutate(venue.id)}
                         disabled={removeVenue.isPending}
-                        className="text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
+                        className="text-sm link link-danger disabled:opacity-50"
                       >
                         Удалить
                       </button>
@@ -338,12 +329,14 @@ export default function VenuesPage() {
                 </div>
 
                 {/* Tables section */}
-                <div className="border-t border-gray-100 px-4 py-3 bg-gray-50">
-                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                <div className="border-t border-line-subtle px-4 py-3 bg-inset">
+                  <div className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-2">
                     Столы
                   </div>
                   {(tablesByVenue[venue.id] ?? []).length === 0 ? (
-                    <div className="text-xs text-gray-400 mb-2">Нет столов</div>
+                    <div className="text-xs text-ink-faint mb-2">
+                      Нет столов
+                    </div>
                   ) : (
                     <div className="space-y-1 mb-2">
                       {(tablesByVenue[venue.id] ?? []).map((table) => (
@@ -351,14 +344,14 @@ export default function VenuesPage() {
                           key={table.id}
                           className="flex items-center justify-between"
                         >
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-ink-2">
                             {table.name}
                           </span>
                           {canEdit(venue) && (
                             <button
                               onClick={() => removeTable.mutate(table.id)}
                               disabled={removeTable.isPending}
-                              className="text-xs text-red-400 hover:text-red-600 disabled:opacity-50"
+                              className="text-xs link link-danger disabled:opacity-50"
                             >
                               Удалить
                             </button>
@@ -385,14 +378,14 @@ export default function VenuesPage() {
                           }))
                         }
                         placeholder="Название стола..."
-                        className="flex-1 px-2 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="field flex-1"
                       />
                       <button
                         type="submit"
                         disabled={
                           !newTableNames[venue.id]?.trim() || addTable.isPending
                         }
-                        className="px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded-md hover:bg-blue-700 disabled:opacity-50"
+                        className="btn btn-primary btn-sm"
                       >
                         Добавить
                       </button>

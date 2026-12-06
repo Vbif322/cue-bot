@@ -4,10 +4,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useRefereeOverview } from '../../lib/useReferee.ts';
 import { useMe } from '../../lib/useAuth.ts';
-import { EmptyState, Loader } from '../../components/ui.tsx';
 import RefereeHomePage from './RefereeHomePage.tsx';
 import RefereeTournamentPage from './RefereeTournamentPage.tsx';
 import RefereeMatchPage from './RefereeMatchPage.tsx';
+import { EmptyState, Loader } from '@cue-bot/ui';
 
 export default function RefereeSection() {
   const { data: me } = useMe();

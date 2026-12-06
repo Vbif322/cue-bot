@@ -28,12 +28,12 @@ export default function StandingsTab({
   });
 
   if (isLoading) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
 
   if (!standings || standings.length === 0) {
     return (
-      <div className="text-gray-500 text-sm">
+      <div className="text-ink-muted text-sm">
         {isRoundRobin
           ? 'Нет подтверждённых участников.'
           : 'Групповой этап ещё не сформирован.'}
@@ -50,21 +50,21 @@ export default function StandingsTab({
       {standings.map((group) => (
         <div
           key={group.groupIndex}
-          className="rounded-lg border border-gray-200 overflow-hidden"
+          className="rounded-lg border border-line overflow-hidden"
         >
-          <div className="bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">
+          <div className="bg-inset px-3 py-2 text-sm font-medium text-ink-2">
             {isRoundRobin ? (
               'Таблица турнира'
             ) : (
               <>
                 Группа {groupLetter(group.groupIndex)}{' '}
-                <span className="text-gray-400">(выходят {qualifiers})</span>
+                <span className="text-ink-faint">(выходят {qualifiers})</span>
               </>
             )}
           </div>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-500 text-xs">
+              <tr className="text-ink-muted text-xs">
                 <th className="px-3 py-1 text-left font-medium">#</th>
                 <th className="px-3 py-1 text-left font-medium">Игрок</th>
                 <th className="px-2 py-1 text-center font-medium">М</th>
@@ -102,33 +102,35 @@ export default function StandingsTab({
                   <tr
                     key={row.userId}
                     className={
-                      row.clinched ? 'bg-green-50' : 'border-t border-gray-100'
+                      row.clinched
+                        ? 'bg-tone-success-bg'
+                        : 'border-t border-line-subtle'
                     }
                   >
-                    <td className="px-3 py-1.5 text-gray-500">{row.rank}</td>
+                    <td className="px-3 py-1.5 text-ink-muted">{row.rank}</td>
                     <td className="px-3 py-1.5">{playerName(row)}</td>
-                    <td className="px-2 py-1.5 text-center text-gray-600">
+                    <td className="px-2 py-1.5 text-center text-ink-muted">
                       {row.played}
                     </td>
-                    <td className="px-2 py-1.5 text-center text-gray-600">
+                    <td className="px-2 py-1.5 text-center text-ink-muted">
                       {row.wins}
                     </td>
-                    <td className="px-2 py-1.5 text-center text-gray-600">
+                    <td className="px-2 py-1.5 text-center text-ink-muted">
                       {row.losses}
                     </td>
-                    <td className="px-2 py-1.5 text-center text-gray-600">
+                    <td className="px-2 py-1.5 text-center text-ink-muted">
                       {diff(row.frameDiff)}
                     </td>
                     {group.pointsComplete && (
                       <td
-                        className="px-2 py-1.5 text-center text-gray-600"
+                        className="px-2 py-1.5 text-center text-ink-muted"
                         title={`${row.pointsWon}:${row.pointsLost}`}
                       >
                         {diff(row.pointsDiff)}
                       </td>
                     )}
                     {isSnooker && (
-                      <td className="px-2 py-1.5 text-center text-gray-600">
+                      <td className="px-2 py-1.5 text-center text-ink-muted">
                         {row.maxBreak ?? '—'}
                       </td>
                     )}

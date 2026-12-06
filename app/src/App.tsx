@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { useThemeSync } from './lib/theme.ts';
 import Layout from './components/Layout.tsx';
 import RequireAuth from './components/RequireAuth.tsx';
 import LoginPage from './pages/LoginPage.tsx';
@@ -13,7 +12,7 @@ import ProfilePage from './pages/ProfilePage.tsx';
 import NotificationsPage from './pages/NotificationsPage.tsx';
 import InvitePage from './pages/InvitePage.tsx';
 import LeaderboardPage from './pages/LeaderboardPage.tsx';
-import { Loader } from './components/ui.tsx';
+import { Loader, useThemeSync } from '@cue-bot/ui';
 
 // Пульт судьи — отдельный чанк: игрокам он не нужен.
 const RefereeSection = lazy(() => import('./pages/referee/RefereeSection.tsx'));

@@ -1,0 +1,70 @@
+---
+import Button from './ui/Button.astro';
+import Logo from './Logo.astro';
+import { NAV_LINKS } from '../data/nav';
+import { botUrl } from '../config';
+
+const path = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
+  <div class="container-page flex h-16 items-center justify-between gap-6">
+    <a href="/"><Logo /></a>
+
+    <nav aria-label="Основная навигация" class="hidden md:block">
+      <ul class="flex items-center gap-1 text-[0.95rem]">
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="rounded-lg px-3 py-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-[current=page]:text-ink"
+                aria-current={path === link.href ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <Button href={botUrl()} size="md" class="hidden sm:inline-flex" rel="noopener">
+        Открыть бота
+      </Button>
+
+      <!-- Мобильное меню без JS: <details> раскрывается нативно. -->
+      <details class="group relative md:hidden">
+        <summary
+          class="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg border border-line-strong text-ink [&::-webkit-details-marker]:hidden"
+          aria-label="Меню"
+        >
+          <svg class="size-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
+          </svg>
+          <svg class="hidden size-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+          </svg>
+        </summary>
+        <nav
+          aria-label="Мобильная навигация"
+          class="absolute top-12 right-0 w-64 rounded-2xl border border-line-strong bg-surface-1 p-2 shadow-2xl"
+        >
+          <ul>
+            {
+              NAV_LINKS.map((link) => (
+                <li>
+                  <a href={link.href} class="block rounded-lg px-4 py-3 text-ink hover:bg-surface-3">
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <Button href={botUrl()} block class="mt-2" rel="noopener">Открыть бота</Button>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

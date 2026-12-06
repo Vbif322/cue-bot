@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-gray-900 mb-6">Обзор</h2>
+      <h2 className="page-title mb-6">Обзор</h2>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         <StatCard
           label="Активных турниров"
@@ -42,9 +42,9 @@ function StatCard({
   color: 'blue' | 'green' | 'gray';
 }) {
   const colors = {
-    blue: 'bg-blue-50 text-blue-700 border-blue-200',
-    green: 'bg-green-50 text-green-700 border-green-200',
-    gray: 'bg-gray-50 text-gray-700 border-gray-200',
+    blue: 'bg-primary-subtle text-primary-fg border-primary-border',
+    green: 'bg-tone-success-bg text-tone-success-fg border-tone-success-fg/30',
+    gray: 'bg-inset text-ink-2 border-line',
   };
 
   return (

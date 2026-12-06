@@ -1,7 +1,7 @@
 // Главная пульта: «Требует внимания» (споры, просроченные вызовы) и турниры
 // судьи со счётчиками. Поллится, пока открыта.
 import { Link } from 'react-router-dom';
-import { TournamentStatusBadge } from '@cue-bot/ui';
+import { TournamentStatusBadge, Alert, EmptyState, Loader } from '@cue-bot/ui';
 import {
   useRefereeOverview,
   useNow,
@@ -12,7 +12,6 @@ import type {
   RefereeTournamentSummary,
 } from '../../lib/types.ts';
 import { callCountdown, disputerName } from '../../lib/refereeLogic.ts';
-import { EmptyState, ErrorBox, Loader } from '../../components/ui.tsx';
 import { MatchLink, Page, Pill, SectionTitle } from './parts.tsx';
 
 function AttentionRow({
@@ -59,15 +58,11 @@ function TournamentRow({ t }: { t: RefereeTournamentSummary }) {
   return (
     <Link
       to={`/referee/t/${t.id}`}
-      className="cb-card-link"
+      className="card card-interactive"
       style={{
-        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: 10,
-        background: 'var(--surface-2)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 14,
         padding: 14,
         textDecoration: 'none',
         color: 'inherit',
@@ -111,7 +106,7 @@ function TournamentRow({ t }: { t: RefereeTournamentSummary }) {
           </Pill>
         </div>
       ) : (
-        <span style={{ fontSize: 13, color: 'var(--text-faint)' }}>
+        <span style={{ fontSize: 13, color: 'var(--color-ink-faint)' }}>
           Турнир ещё не начался
         </span>
       )}
@@ -132,7 +127,7 @@ export default function RefereeHomePage() {
   return (
     <Page>
       <div style={{ fontSize: 22, fontWeight: 700 }}>Пульт судьи</div>
-      {error && <ErrorBox message={error.message} />}
+      {error && <Alert>{error.message}</Alert>}
 
       {attention.length > 0 && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

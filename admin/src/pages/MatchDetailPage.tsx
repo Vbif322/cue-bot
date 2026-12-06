@@ -259,22 +259,22 @@ export default function MatchDetailPage() {
   });
 
   if (isLoading || !match) {
-    return <div className="text-gray-500 text-sm">Загрузка...</div>;
+    return <div className="text-ink-muted text-sm">Загрузка...</div>;
   }
 
   return (
     <div>
-      <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+      <div className="flex items-center gap-2 text-sm text-ink-muted mb-4">
         <Link
           to={`/tournaments/${match.tournamentId}`}
-          className="-my-1 py-1 hover:text-gray-700"
+          className="-my-1 py-1 hover:text-ink"
         >
           Турнир
         </Link>
         <span>/</span>
         <Link
           to={`/tournaments/${match.tournamentId}?tab=matches&match=${match.id}`}
-          className="-my-1 py-1 hover:text-gray-700"
+          className="-my-1 py-1 hover:text-ink"
         >
           Матчи
         </Link>
@@ -284,33 +284,29 @@ export default function MatchDetailPage() {
         </span>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-200">
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-danger mb-4">{error}</div>}
 
       {/* Match card */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="card p-6 mb-6">
         <div className="flex flex-wrap items-center gap-2 mb-4">
           <MatchStatusBadge status={match.status} />
           {match.tableName && (
-            <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded font-medium">
+            <span className="text-xs bg-primary-subtle text-primary-fg px-2 py-0.5 rounded font-medium">
               {match.tableName}
             </span>
           )}
           {match.scheduledAt && (
-            <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-medium">
+            <span className="text-xs bg-surface-3 text-ink-muted px-2 py-0.5 rounded font-medium">
               🗓 {formatUtc(match.scheduledAt)}
             </span>
           )}
           {match.isTechnicalResult && (
-            <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">
+            <span className="text-xs bg-tone-warning-bg text-tone-warning-fg px-2 py-0.5 rounded">
               Технический результат: {match.technicalReason}
             </span>
           )}
           {match.isCorrected && (
-            <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
+            <span className="text-xs bg-tone-accent-bg text-tone-accent-fg px-2 py-0.5 rounded">
               Результат скорректирован
               {match.correctionReason ? `: ${match.correctionReason}` : ''}
             </span>
@@ -319,36 +315,36 @@ export default function MatchDetailPage() {
 
         <div className="grid grid-cols-3 gap-4 items-center">
           <div className="text-center min-w-0">
-            <p className="font-semibold text-gray-900 truncate">
+            <p className="font-semibold text-ink truncate">
               {match.player1Name ?? match.player1Username ?? 'TBD'}
             </p>
             {match.player1Username && (
-              <p className="text-xs text-gray-500">@{match.player1Username}</p>
+              <p className="text-xs text-ink-muted">@{match.player1Username}</p>
             )}
           </div>
 
           <div className="text-center">
             {match.player1Score !== null && match.player2Score !== null ? (
-              <p className="text-3xl font-bold text-gray-900">
+              <p className="text-3xl font-bold text-ink">
                 {match.player1Score} : {match.player2Score}
               </p>
             ) : (
-              <p className="text-gray-400 text-sm">vs</p>
+              <p className="text-ink-faint text-sm">vs</p>
             )}
           </div>
 
           <div className="text-center min-w-0">
-            <p className="font-semibold text-gray-900 truncate">
+            <p className="font-semibold text-ink truncate">
               {match.player2Name ?? match.player2Username ?? 'TBD'}
             </p>
             {match.player2Username && (
-              <p className="text-xs text-gray-500">@{match.player2Username}</p>
+              <p className="text-xs text-ink-muted">@{match.player2Username}</p>
             )}
           </div>
         </div>
 
         {match.winnerId && (
-          <p className="text-center text-sm text-green-600 mt-4">
+          <p className="text-center text-sm text-tone-success-fg mt-4">
             Победитель:{' '}
             {match.winnerUsername ? `@${match.winnerUsername}` : match.winnerId}
           </p>
@@ -358,11 +354,11 @@ export default function MatchDetailPage() {
       {/* Per-frame breakdown (snooker). Gated on status, not just data: the
           frame-entry form shares the query cache and loads in-play drafts. */}
       {hasResult && frames && frames.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
-          <h3 className="font-semibold text-gray-900 mb-3">По фреймам</h3>
+        <div className="card p-6 mb-6">
+          <h3 className="font-semibold text-ink mb-3">По фреймам</h3>
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-500 text-xs">
+              <tr className="text-ink-muted text-xs">
                 <th className="px-2 py-1 text-center font-medium">#</th>
                 <th className="px-2 py-1 text-center font-medium">Счёт</th>
                 <th
@@ -381,17 +377,17 @@ export default function MatchDetailPage() {
             </thead>
             <tbody>
               {frames.map((f) => (
-                <tr key={f.frameNumber} className="border-t border-gray-100">
-                  <td className="px-2 py-1.5 text-center text-gray-500">
+                <tr key={f.frameNumber} className="border-t border-line-subtle">
+                  <td className="px-2 py-1.5 text-center text-ink-muted">
                     {f.frameNumber}
                   </td>
-                  <td className="px-2 py-1.5 text-center text-gray-900 font-medium">
+                  <td className="px-2 py-1.5 text-center text-ink font-medium">
                     {f.player1Points} : {f.player2Points}
                   </td>
-                  <td className="px-2 py-1.5 text-center text-gray-600">
+                  <td className="px-2 py-1.5 text-center text-ink-muted">
                     {f.player1Break ?? '—'}
                   </td>
-                  <td className="px-2 py-1.5 text-center text-gray-600">
+                  <td className="px-2 py-1.5 text-center text-ink-muted">
                     {f.player2Break ?? '—'}
                   </td>
                 </tr>
@@ -400,7 +396,7 @@ export default function MatchDetailPage() {
           </table>
           {(maxBreak(frames, 'player1') !== null ||
             maxBreak(frames, 'player2') !== null) && (
-            <p className="text-sm text-gray-600 mt-3">
+            <p className="text-sm text-ink-muted mt-3">
               Макс. брейк:{' '}
               {match.player1Name ?? match.player1Username ?? 'Игрок 1'} —{' '}
               {maxBreak(frames, 'player1') ?? 0},{' '}
@@ -438,14 +434,16 @@ export default function MatchDetailPage() {
                   ] as const
                 ).map(([slot, playerId, name, readyAt]) => (
                   <div key={slot} className="flex items-center gap-3">
-                    <span className="flex-1 text-gray-900">
+                    <span className="flex-1 text-ink">
                       {name ?? 'Участник'}
                     </span>
                     {readyAt ? (
-                      <span className="text-green-600">у стола</span>
+                      <span className="text-tone-success-fg">у стола</span>
                     ) : (
                       <>
-                        <span className="text-amber-600">не подтвердил</span>
+                        <span className="text-tone-warning-fg">
+                          не подтвердил
+                        </span>
                         <button
                           onClick={() =>
                             callMutation.mutate({
@@ -455,7 +453,7 @@ export default function MatchDetailPage() {
                           }
                           disabled={callMutation.isPending}
                           title="Отметить явку за игрока"
-                          className="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 disabled:opacity-50"
+                          className="btn btn-primary btn-xs"
                         >
                           У стола
                         </button>
@@ -464,7 +462,7 @@ export default function MatchDetailPage() {
                             callMutation.mutate({ kind: 'noShow', slot })
                           }
                           disabled={callMutation.isPending}
-                          className="px-3 py-1 bg-orange-600 text-white text-xs rounded-lg hover:bg-orange-700 disabled:opacity-50"
+                          className="btn btn-warning btn-xs"
                         >
                           Тех. поражение
                         </button>
@@ -473,7 +471,7 @@ export default function MatchDetailPage() {
                   </div>
                 ))}
                 {match.callDeadlineAt && (
-                  <p className="text-gray-500">
+                  <p className="text-ink-muted">
                     {new Date(match.callDeadlineAt).getTime() > Date.now()
                       ? `Подтвердить явку до ${new Date(
                           match.callDeadlineAt,
@@ -488,7 +486,7 @@ export default function MatchDetailPage() {
                   <button
                     onClick={() => callMutation.mutate({ kind: 'extend' })}
                     disabled={callMutation.isPending}
-                    className="px-3 py-1.5 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                    className="btn btn-secondary btn-sm"
                   >
                     Ждать ещё 5 мин
                   </button>
@@ -496,7 +494,7 @@ export default function MatchDetailPage() {
                     onClick={() => callMutation.mutate({ kind: 'postpone' })}
                     disabled={callMutation.isPending}
                     title="Стол уйдёт следующему матчу, неявившиеся будут отмечены отсутствующими"
-                    className="px-3 py-1.5 border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                    className="btn btn-secondary btn-sm"
                   >
                     Отложить
                   </button>
@@ -511,7 +509,7 @@ export default function MatchDetailPage() {
             <button
               onClick={() => startMutation.mutate()}
               disabled={startMutation.isPending}
-              className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="btn btn-primary"
             >
               Начать
             </button>
@@ -539,11 +537,11 @@ export default function MatchDetailPage() {
             <ActionCard title="Внести результат">
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">От лица</p>
+                  <p className="text-xs text-ink-muted mb-1">От лица</p>
                   <select
                     value={reporterId ?? ''}
                     onChange={(e) => setReporterId(e.target.value || null)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="field"
                   >
                     <option value={match.player1Id}>
                       {match.player1Name ?? match.player1Username}
@@ -555,7 +553,7 @@ export default function MatchDetailPage() {
                 </div>
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="text-center">
-                    <p className="text-xs text-gray-500 mb-1">
+                    <p className="text-xs text-ink-muted mb-1">
                       {match.player1Name ?? match.player1Username}
                     </p>
                     <input
@@ -565,12 +563,12 @@ export default function MatchDetailPage() {
                       onFocus={() => setP1Focused(true)}
                       onBlur={() => setP1Focused(false)}
                       onChange={(e) => setP1Score(Number(e.target.value) || 0)}
-                      className="w-16 px-2 py-1 border border-gray-300 rounded text-center text-sm"
+                      className="field field-sm w-16 text-center"
                     />
                   </div>
-                  <span className="text-gray-400 pb-1">:</span>
+                  <span className="text-ink-faint pb-1">:</span>
                   <div className="text-center">
-                    <p className="text-xs text-gray-500 mb-1">
+                    <p className="text-xs text-ink-muted mb-1">
                       {match.player2Name ?? match.player2Username}
                     </p>
                     <input
@@ -580,13 +578,13 @@ export default function MatchDetailPage() {
                       onFocus={() => setP2Focused(true)}
                       onBlur={() => setP2Focused(false)}
                       onChange={(e) => setP2Score(Number(e.target.value) || 0)}
-                      className="w-16 px-2 py-1 border border-gray-300 rounded text-center text-sm"
+                      className="field field-sm w-16 text-center"
                     />
                   </div>
                   <button
                     onClick={() => reportMutation.mutate()}
                     disabled={reportMutation.isPending || !reporterId}
-                    className="ml-2 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="btn btn-primary ml-2"
                   >
                     Подать
                   </button>
@@ -602,14 +600,14 @@ export default function MatchDetailPage() {
               <button
                 onClick={() => confirmMutation.mutate()}
                 disabled={confirmMutation.isPending}
-                className="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 disabled:opacity-50"
+                className="btn btn-primary"
               >
                 Подтвердить
               </button>
               <button
                 onClick={() => disputeMutation.mutate()}
                 disabled={disputeMutation.isPending}
-                className="px-4 py-2 border border-red-300 text-red-600 text-sm rounded-lg hover:bg-red-50 disabled:opacity-50"
+                className="btn btn-danger"
               >
                 Оспорить
               </button>
@@ -627,7 +625,7 @@ export default function MatchDetailPage() {
                 <select
                   value={techWinnerId}
                   onChange={(e) => setTechWinnerId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="field"
                 >
                   <option value="">Выберите победителя</option>
                   <option value={match.player1Id}>
@@ -641,14 +639,14 @@ export default function MatchDetailPage() {
                   value={techReason}
                   onChange={(e) => setTechReason(e.target.value)}
                   placeholder="Причина (неявка соперника, отказ от игры...)"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="field"
                 />
                 <button
                   onClick={() => techMutation.mutate()}
                   disabled={
                     techMutation.isPending || !techWinnerId || !techReason
                   }
-                  className="px-4 py-2 bg-orange-600 text-white text-sm rounded-lg hover:bg-orange-700 disabled:opacity-50"
+                  className="btn btn-warning"
                 >
                   Применить
                 </button>
@@ -659,7 +657,7 @@ export default function MatchDetailPage() {
         {/* Table assignment */}
         <ActionCard title="Стол">
           {tableOptions.length === 0 ? (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-ink-muted">
               У турнира нет столов. Добавьте их в настройках турнира.
             </p>
           ) : (
@@ -673,7 +671,7 @@ export default function MatchDetailPage() {
                   <select
                     value={selectedTableId ?? ''}
                     onChange={(e) => setSelectedTableId(e.target.value || null)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    className="field"
                   >
                     <option value="">— Без стола —</option>
                     {tableOptions.map((opt) => {
@@ -691,7 +689,7 @@ export default function MatchDetailPage() {
                   </select>
                   {/** TODO не показывать уведомление у завершенных матчей */}
                   {busy && (
-                    <p className="text-xs text-orange-600">
+                    <p className="text-xs text-tone-warning-fg">
                       Этот стол занят матчем R{busy.round} #{busy.position}.
                       Назначение освободит его.
                     </p>
@@ -699,7 +697,7 @@ export default function MatchDetailPage() {
                   <button
                     onClick={() => setTableMutation.mutate()}
                     disabled={setTableMutation.isPending || unchanged}
-                    className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     Сохранить
                   </button>
@@ -719,9 +717,9 @@ export default function MatchDetailPage() {
                   type="datetime-local"
                   value={scheduleInput}
                   onChange={(e) => setScheduleInput(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="field"
                 />
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-ink-faint">
                   Время указывается и отображается в UTC (как в боте).
                 </p>
                 <div className="flex gap-2">
@@ -730,7 +728,7 @@ export default function MatchDetailPage() {
                       setScheduleMutation.mutate(utcInputToIso(scheduleInput))
                     }
                     disabled={setScheduleMutation.isPending || !scheduleInput}
-                    className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     Назначить
                   </button>
@@ -738,7 +736,7 @@ export default function MatchDetailPage() {
                     <button
                       onClick={() => setScheduleMutation.mutate(null)}
                       disabled={setScheduleMutation.isPending}
-                      className="px-4 py-2 border border-gray-300 text-gray-600 text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                      className="btn btn-secondary"
                     >
                       Сбросить
                     </button>
@@ -752,13 +750,13 @@ export default function MatchDetailPage() {
         {match.status === 'completed' && match.player1Id && match.player2Id && (
           <ActionCard title="Скорректировать результат">
             <div className="space-y-3">
-              <div className="p-3 bg-orange-50 text-orange-700 text-sm rounded-lg border border-orange-200">
+              <div className="alert alert-warning">
                 Изменение счёта может сбросить пары последующих матчей — их
                 нужно будет переиграть.
               </div>
               <div className="flex flex-wrap items-end gap-3">
                 <div className="text-center">
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-ink-muted mb-1">
                     {match.player1Name ?? match.player1Username}
                   </p>
                   <input
@@ -771,12 +769,12 @@ export default function MatchDetailPage() {
                       setCorrP1(Number(e.target.value) || 0);
                       setCorrPreview(null);
                     }}
-                    className="w-16 px-2 py-1 border border-gray-300 rounded text-center text-sm"
+                    className="field field-sm w-16 text-center"
                   />
                 </div>
-                <span className="text-gray-400 pb-1">:</span>
+                <span className="text-ink-faint pb-1">:</span>
                 <div className="text-center">
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-ink-muted mb-1">
                     {match.player2Name ?? match.player2Username}
                   </p>
                   <input
@@ -789,7 +787,7 @@ export default function MatchDetailPage() {
                       setCorrP2(Number(e.target.value) || 0);
                       setCorrPreview(null);
                     }}
-                    className="w-16 px-2 py-1 border border-gray-300 rounded text-center text-sm"
+                    className="field field-sm w-16 text-center"
                   />
                 </div>
               </div>
@@ -797,12 +795,12 @@ export default function MatchDetailPage() {
                 value={corrReason}
                 onChange={(e) => setCorrReason(e.target.value)}
                 placeholder="Причина исправления"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                className="field"
               />
 
               {corrPreview ? (
                 <div className="space-y-2">
-                  <div className="p-3 bg-amber-50 text-amber-800 text-sm rounded-lg border border-amber-200 space-y-1">
+                  <div className="alert alert-warning space-y-1">
                     {corrPreview.winnerChanged ? (
                       <p>
                         Победитель изменится. Будет сброшено матчей:{' '}
@@ -826,14 +824,14 @@ export default function MatchDetailPage() {
                     <button
                       onClick={() => correctMutation.mutate()}
                       disabled={correctMutation.isPending}
-                      className="px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                      className="btn btn-brand"
                     >
                       Подтвердить
                     </button>
                     <button
                       onClick={() => setCorrPreview(null)}
                       disabled={correctMutation.isPending}
-                      className="px-4 py-2 border border-gray-300 text-gray-600 text-sm rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                      className="btn btn-secondary"
                     >
                       Отмена
                     </button>
@@ -843,16 +841,14 @@ export default function MatchDetailPage() {
                 <button
                   onClick={() => previewMutation.mutate()}
                   disabled={previewMutation.isPending || !corrReason}
-                  className="px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 disabled:opacity-50"
+                  className="btn btn-brand"
                 >
                   Исправить результат
                 </button>
               )}
 
               {corrSuccess && (
-                <div className="p-3 bg-green-50 text-green-700 text-sm rounded-lg border border-green-200">
-                  {corrSuccess}
-                </div>
+                <div className="alert alert-success">{corrSuccess}</div>
               )}
             </div>
           </ActionCard>
@@ -870,8 +866,8 @@ function ActionCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-gray-700 mb-3">{title}</h3>
+    <div className="card p-5">
+      <h3 className="text-sm font-semibold text-ink-2 mb-3">{title}</h3>
       {children}
     </div>
   );

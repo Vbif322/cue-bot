@@ -4,7 +4,15 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { TournamentStatusBadge } from '@cue-bot/ui';
+import {
+  TournamentStatusBadge,
+  Button,
+  Alert,
+  Modal,
+  Chip,
+  EmptyState,
+  Loader,
+} from '@cue-bot/ui';
 import { refereeApi } from '../../lib/api.ts';
 import type { AppMatch, RefereeBoard, RefereeTable } from '../../lib/types.ts';
 import {
@@ -23,9 +31,6 @@ import {
 } from '../../lib/refereeLogic.ts';
 import { useNow, useRefereeTitle } from '../../lib/useReferee.ts';
 import { displayName, formatDateTime } from '../../lib/format.ts';
-import AppModal from '../../components/AppModal.tsx';
-import { Btn, Chip } from '../../components/controls.tsx';
-import { EmptyState, ErrorBox, Loader } from '../../components/ui.tsx';
 import {
   Actions,
   BackLink,
@@ -119,7 +124,7 @@ function TablesTab({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {action.error && <ErrorBox message={action.error.message} />}
+      {action.error && <Alert>{action.error.message}</Alert>}
       {board.tables.map((table) => {
         const m = holderOf(board, table.id);
         return (
@@ -157,7 +162,7 @@ function TablesTab({
                   <div
                     style={{
                       fontSize: 12,
-                      color: 'var(--text-faint)',
+                      color: 'var(--color-ink-faint)',
                       marginTop: 4,
                     }}
                   >
@@ -176,41 +181,38 @@ function TablesTab({
                 <Actions>
                   {running && isCalled(m) && (
                     <>
-                      <Btn
-                        size="sm"
+                      <Button
                         disabled={action.isPending}
                         onClick={() =>
                           action.mutate({ kind: 'start', matchId: m.id })
                         }
                       >
                         Начать
-                      </Btn>
-                      <Btn
-                        size="sm"
-                        variant="ghost"
+                      </Button>
+                      <Button
+                        variant="secondary"
                         disabled={action.isPending}
                         onClick={() =>
                           action.mutate({ kind: 'extend', matchId: m.id })
                         }
                       >
                         +5 мин
-                      </Btn>
-                      <Btn
-                        size="sm"
-                        variant="ghost"
+                      </Button>
+                      <Button
+                        variant="secondary"
                         disabled={action.isPending}
                         onClick={() =>
                           action.mutate({ kind: 'postpone', matchId: m.id })
                         }
                       >
                         Отложить
-                      </Btn>
+                      </Button>
                     </>
                   )}
                   {!isCalled(m) && (
                     <Link
                       to={`/referee/m/${m.id}`}
-                      className="cb-btn cb-btn-ghost cb-btn-sm"
+                      className="btn btn-secondary"
                     >
                       {m.status === 'scheduled' ? 'Открыть' : 'Счёт'}
                     </Link>
@@ -220,9 +222,7 @@ function TablesTab({
             ) : (
               running && (
                 <Actions>
-                  <Btn size="sm" onClick={() => onCall(table)}>
-                    Вызвать матч
-                  </Btn>
+                  <Button onClick={() => onCall(table)}>Вызвать матч</Button>
                 </Actions>
               )
             )}
@@ -252,7 +252,8 @@ function CallPicker({
   );
 
   return (
-    <AppModal
+    <Modal
+      maxWidth={560}
       onClose={onClose}
       title={`Вызвать к столу «${table.name}»`}
       subtitle="Матчи в порядке очереди"
@@ -265,9 +266,9 @@ function CallPicker({
           gap: 8,
         }}
       >
-        {call.error && <ErrorBox message={call.error.message} />}
+        {call.error && <Alert>{call.error.message}</Alert>}
         {candidates.length === 0 && (
-          <div style={{ fontSize: 14, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 14, color: 'var(--color-ink-faint)' }}>
             Нет матчей с известными игроками, ожидающих стол.
           </div>
         )}
@@ -279,7 +280,7 @@ function CallPicker({
               type="button"
               disabled={call.isPending}
               onClick={() => call.mutate(m.id, { onSuccess: onClose })}
-              className="cb-card-link"
+              className="well card-interactive"
               style={{
                 textAlign: 'left',
                 display: 'flex',
@@ -287,9 +288,6 @@ function CallPicker({
                 gap: 4,
                 minHeight: 52,
                 padding: '10px 12px',
-                borderRadius: 12,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--surface-inset)',
                 color: 'inherit',
                 fontFamily: 'inherit',
                 cursor: 'pointer',
@@ -297,7 +295,7 @@ function CallPicker({
               }}
             >
               <MatchPlayers match={m} />
-              <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>
+              <span style={{ fontSize: 12, color: 'var(--color-ink-faint)' }}>
                 {stage(m)}
                 {notes.length > 0 && (
                   <span style={{ color: 'var(--color-tone-warning-fg)' }}>
@@ -310,7 +308,7 @@ function CallPicker({
           );
         })}
       </div>
-    </AppModal>
+    </Modal>
   );
 }
 
@@ -337,7 +335,7 @@ function QueueTab({ board }: { board: RefereeBoard }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {error && <ErrorBox message={error.message} />}
+      {error && <Alert>{error.message}</Alert>}
 
       {board.absent.length > 0 && (
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -352,14 +350,13 @@ function QueueTab({ board }: { board: RefereeBoard }) {
               <span style={{ flex: 1, fontSize: 15, fontWeight: 600 }}>
                 {displayName(p)}
               </span>
-              <Btn
-                size="sm"
-                variant="ghost"
+              <Button
+                variant="secondary"
                 disabled={present.isPending}
                 onClick={() => present.mutate(p.userId)}
               >
                 На месте
-              </Btn>
+              </Button>
             </Card>
           ))}
         </section>
@@ -370,7 +367,7 @@ function QueueTab({ board }: { board: RefereeBoard }) {
           Очередь на столы ({queue.length})
         </SectionTitle>
         {queue.length === 0 && (
-          <div style={{ fontSize: 14, color: 'var(--text-faint)' }}>
+          <div style={{ fontSize: 14, color: 'var(--color-ink-faint)' }}>
             Нет матчей, ожидающих стол.
           </div>
         )}
@@ -390,7 +387,7 @@ function QueueTab({ board }: { board: RefereeBoard }) {
                   alignSelf: 'center',
                   textAlign: 'right',
                   fontSize: 13,
-                  color: 'var(--text-faint)',
+                  color: 'var(--color-ink-faint)',
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -420,34 +417,31 @@ function QueueTab({ board }: { board: RefereeBoard }) {
                   justifyContent: 'center',
                 }}
               >
-                <Btn
-                  size="sm"
-                  variant="ghost"
+                <Button
+                  variant="secondary"
                   aria-label="Поставить первым"
                   disabled={reorder.isPending || i === 0}
                   onClick={() => move(i, 0)}
                 >
                   ⤒
-                </Btn>
+                </Button>
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <Btn
-                    size="sm"
-                    variant="ghost"
+                  <Button
+                    variant="secondary"
                     aria-label="Выше"
                     disabled={reorder.isPending || i === 0}
                     onClick={() => move(i, i - 1)}
                   >
                     ↑
-                  </Btn>
-                  <Btn
-                    size="sm"
-                    variant="ghost"
+                  </Button>
+                  <Button
+                    variant="secondary"
                     aria-label="Ниже"
                     disabled={reorder.isPending || i === queue.length - 1}
                     onClick={() => move(i, i + 1)}
                   >
                     ↓
-                  </Btn>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -562,7 +556,7 @@ export default function RefereeTournamentPage() {
     return (
       <Page>
         <BackLink to="/referee" label="Пульт" />
-        <ErrorBox message={error?.message ?? 'Турнир не найден'} />
+        <Alert>{error?.message ?? 'Турнир не найден'}</Alert>
       </Page>
     );
   }
@@ -588,18 +582,20 @@ export default function RefereeTournamentPage() {
       </div>
       <Link
         to={`/tournaments/${tournament.id}/bracket`}
-        style={{ fontSize: 13, color: 'var(--accent-fg)', marginTop: -10 }}
+        style={{
+          fontSize: 13,
+          color: 'var(--color-primary-fg)',
+          marginTop: -10,
+        }}
       >
         Сетка турнира →
       </Link>
 
-      {error && <ErrorBox message={error.message} />}
-      {!running && (
-        <ErrorBox message="Турнир не идёт — действия судьи недоступны." />
-      )}
+      {error && <Alert>{error.message}</Alert>}
+      {!running && <Alert>Турнир не идёт — действия судьи недоступны.</Alert>}
 
       {tabs.length > 1 && (
-        <div className="cb-chips" style={{ display: 'flex', gap: 8 }}>
+        <div className="chip-row">
           {tabs.map((t) => (
             <Chip
               key={t}

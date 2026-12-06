@@ -1,0 +1,46 @@
+---
+import Button from './ui/Button.astro';
+import { CONTACT_URL } from '../config';
+
+const included = [
+  'Своя организация: клуб, федерация или частный организатор',
+  'До 5 турниров в месяц',
+  'Команда организаторов — добавляйте коллег бесплатно',
+  'Судьи на турнир и веб-пульт судьи',
+  'Веб-панель: участники, посев, очередь, столы, призовой фонд',
+  'Анонсы в групповых чатах клуба',
+];
+---
+
+<section id="organizatoram" class="container-page scroll-mt-20 py-20" aria-labelledby="offer-title">
+  <div
+    class="relative overflow-hidden rounded-3xl border border-primary-border bg-[linear-gradient(135deg,var(--color-primary-deep),var(--color-surface-2)_70%)] p-8 sm:p-12"
+  >
+    <div class="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Для клубов и федераций</p>
+        <h2 id="offer-title" class="mt-3 text-3xl font-bold sm:text-4xl">Проводите свои турниры</h2>
+        <p class="mt-4 text-lg text-ink-2">
+          Право организатора открывает создание турниров от имени вашей организации. Оставьте
+          заявку — расскажем об условиях и подключим.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button href={CONTACT_URL} rel="noopener">Оставить заявку</Button>
+          <Button href="/organizatoram/" variant="secondary">Как это устроено</Button>
+        </div>
+      </div>
+      <ul class="space-y-3">
+        {
+          included.map((item) => (
+            <li class="flex gap-3 text-ink">
+              <svg class="mt-0.5 size-5 shrink-0 text-primary-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12l5 5 9-10" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

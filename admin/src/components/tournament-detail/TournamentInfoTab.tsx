@@ -18,7 +18,7 @@ export default function TournamentInfoTab({
   tables: ApiTable[] | undefined;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-3">
+    <div className="card p-5 space-y-3">
       <InfoRow
         label="Статус"
         value={<TournamentStatusBadge status={tournament.status} />}
@@ -77,7 +77,7 @@ export default function TournamentInfoTab({
               {tables.map((t) => (
                 <span
                   key={t.id}
-                  className="px-2 py-0.5 bg-gray-100 text-gray-700 text-xs rounded-full"
+                  className="px-2 py-0.5 bg-surface-3 text-ink-2 text-xs rounded-full"
                 >
                   {t.name}
                 </span>

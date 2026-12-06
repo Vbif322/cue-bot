@@ -1,0 +1,56 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import GuideLayout from '../layouts/GuideLayout.astro';
+import { breadcrumbNode, howToNode } from '../lib/schema';
+
+export const getStaticPaths = (async () => {
+  const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+  return guides.map((entry) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      related: guides
+        .filter((g) => g.id !== entry.id)
+        .map((g) => ({ href: `/${g.id}/`, label: g.data.h1, text: g.data.lead })),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, related } = Astro.props;
+const { Content, headings } = await render(entry);
+const site = Astro.site!;
+const path = `/${entry.id}/`;
+
+// Шаг HowTo ссылается на раздел статьи: якорь берём у H2 с тем же текстом.
+// Нет такого заголовка — значит, frontmatter разошёлся со статьёй: роняем сборку.
+const steps = entry.data.howTo.steps.map((step) => {
+  const heading = headings.find((h) => h.depth === 2 && h.text === step.name);
+  if (!heading) {
+    throw new Error(`${entry.id}.mdx: шаг howTo «${step.name}» не совпадает ни с одним заголовком H2`);
+  }
+  return { ...step, anchor: heading.slug };
+});
+
+const jsonLd = [
+  breadcrumbNode(site, [
+    { name: 'Главная', path: '/' },
+    { name: entry.data.navLabel, path },
+  ]),
+  howToNode(site, path, { name: entry.data.howTo.name, steps }),
+];
+---
+
+<GuideLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  jsonLd={jsonLd}
+  h1={entry.data.h1}
+  lead={entry.data.lead}
+  navLabel={entry.data.navLabel}
+  headings={headings}
+  related={related}
+  cta={entry.data.cta}
+>
+  <Content />
+</GuideLayout>

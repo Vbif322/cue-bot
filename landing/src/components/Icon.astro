@@ -1,0 +1,34 @@
+---
+/** Линейные иконки 24×24 (stroke = currentColor). Декоративные — aria-hidden. */
+import type { FeatureIcon } from '../data/features';
+
+interface Props {
+  name: FeatureIcon;
+  class?: string;
+}
+
+const { name, class: className = 'size-6' } = Astro.props;
+
+const PATHS: Record<FeatureIcon, string> = {
+  telegram: 'M21 4 3 11l6 2 2 6 3-4 5 4 2-15ZM9 13l9-6',
+  table: 'M3 7h18v10H3zM3 7l2-2h14l2 2M7 17v2M17 17v2M8 12h.01M16 12h.01',
+  check: 'M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+  bracket: 'M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5zM9 7h3v10H9M12 12h3',
+  snooker: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2ZM10 20a2 2 0 0 0 4 0',
+  team: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 19a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M18 19a6 6 0 0 0-3-5.2',
+  megaphone: 'M3 10v4h3l7 4V6L6 10H3ZM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12',
+  panel: 'M3 4h18v16H3zM3 9h18M8 9v11',
+};
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"><path d={PATHS[name]}></path></svg
+>

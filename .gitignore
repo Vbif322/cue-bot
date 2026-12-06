@@ -3,6 +3,10 @@
 /admin/dist
 /app/node_modules
 /app/dist
+/landing/node_modules
+/landing/dist
+/landing/.astro
+/packages/ui/showcase/dist
 /build
 /temp
 /coverage
@@ -12,6 +16,7 @@
 *.tsbuildinfo
 
 .env
+/deploy/deploy.env
 /audit
 
 # design-sync (staged scripts, build output, machine state)

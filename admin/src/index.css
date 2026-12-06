@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@cue-bot/ui/theme.css';
-
-/* Tailwind v4 не сканирует внешние пакеты по умолчанию — указываем исходники @cue-bot/ui явно. */
-@source '../../packages/ui/src';
+/* Cue DS: токены (светлая/тёмная тема), база и классы компонентов — общие с
+   сайтом игрока и лендингом. Своих цветов у панели организатора нет. */
+@import '@cue-bot/ui/styles.css';

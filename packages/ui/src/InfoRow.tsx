@@ -10,8 +10,8 @@ export function InfoRow({
 }) {
   return (
     <div className="flex gap-4">
-      <span className="text-sm text-gray-500 w-36 shrink-0">{label}</span>
-      <span className="text-sm text-gray-900">{value}</span>
+      <span className="text-sm text-ink-muted w-36 shrink-0">{label}</span>
+      <span className="text-sm text-ink">{value}</span>
     </div>
   );
 }

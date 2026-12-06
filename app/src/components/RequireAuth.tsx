@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useMe } from '../lib/useAuth.ts';
-import { Loader } from './ui.tsx';
+import { Loader } from '@cue-bot/ui';
 
 /** Гард приватных роутов: без сессии → /login (с запоминанием исходного пути). */
 export default function RequireAuth({ children }: { children: ReactNode }) {

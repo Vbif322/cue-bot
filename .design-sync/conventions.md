@@ -9,11 +9,11 @@ components from `window.CueBotUI`; the design system stylesheet (`styles.css`, w
 
 Style through each component's small prop API, not by hand-writing class names:
 
-- `Button` — `variant="primary" | "secondary" | "destructive"`, `size="sm" | "md"`; forwards all native `<button>` attrs.
-- `Badge` — `tone="neutral" | "muted" | "success" | "warning" | "info" | "accent" | "danger"`.
+- `Button` — `variant="primary" | "secondary" | "ghost" | "danger" | "danger-solid" | "warning" | "brand"`, `size="xs" | "sm" | "md" | "lg"`, `block`; forwards all native `<button>` attrs.
+- `Badge` — `tone="neutral" | "muted" | "success" | "warning" | "info" | "accent" | "danger" | "primary"`.
 - `TournamentStatusBadge` / `MatchStatusBadge` / `ParticipantStatusBadge` — pass a `status` string; the component picks the localized label + tone.
 - `Input`, `Select` — forward all native attrs (`value`, `onChange`, `placeholder`, `disabled`, …); `Select` takes `<option>` children.
-- `Modal` — `title`, `onClose`, `children`, optional `maxWidthClassName`; renders its own dimmed full-screen overlay.
+- `Modal` — `title`, `subtitle`, `rightSlot`, `onClose`, `children`, optional `maxWidth` (px) and `dismissible`; renders its own dimmed full-screen overlay.
 - `InfoRow` — `label` (string) + `value` (node); `Chevron` — `collapsed` boolean.
 
 **For your own layout glue, use inline `style={{…}}`** (flex, gap, padding, widths) — do NOT
