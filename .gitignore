@@ -16,6 +16,7 @@
 *.tsbuildinfo
 
 .env
+/deploy/deploy.env
 /audit
 
 # design-sync (staged scripts, build output, machine state)

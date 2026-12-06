@@ -58,7 +58,16 @@ Build / run:
 npm run build          # tsc (tsconfig.build.json) + tsc-alias -> build/
 npm run build:admin    # build admin SPA -> admin/dist/
 npm start              # node build/index.js (serves admin/dist when NODE_ENV=production)
+npm run deploy         # build locally from `git archive origin/master`, ship artifacts, activate
+npm run deploy:rollback
 ```
+
+**Deploy** (`scripts/deploy.sh` local, `deploy/remote.sh` on the server; settings in the
+gitignored `deploy/deploy.env`): the server has no checkout — `releases/<id>/` artifacts,
+`shared/.env`, `current` symlink run by systemd. It installs runtime deps only and migrates
+with `build/db/migrate.js` (drizzle-orm migrator, same journal as drizzle-kit), so anything
+the server runs must not need devDependencies. Landing build-time vars are read from the
+server's `shared/.env`. Rollback switches code only, never migrations.
 
 Requires `.env` (see `.env.example`): `BOT_TOKEN`, `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PORT`,
 `NODE_ENV`. In production also `PUBLIC_BASE_URL` and `TELEGRAM_WEBHOOK_SECRET` (webhook).

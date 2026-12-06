@@ -342,13 +342,83 @@ sudo cp deploy/nginx/snippets/host.conf.example /etc/nginx/snippets/cuebot-landi
 # отредактировать все: server_name + пути к сертификатам под свои хосты
 # (без лендинга — удалите его server-блок из cuebot.conf)
 
-# 3. Подключить конфиг из репозитория симлинком и перезагрузить nginx
-sudo ln -s "$(pwd)/deploy/nginx/cuebot.conf" /etc/nginx/sites-enabled/cuebot.conf
+# 3. Скопировать конфиг (с локальной машины: scp deploy/nginx/cuebot.conf server:/tmp/)
+#    и перезагрузить nginx. Копия, а не симлинк: репозитория на сервере нет (см. «Деплой»).
+sudo cp /tmp/cuebot.conf /etc/nginx/sites-available/cuebot.conf
+sudo ln -sfn /etc/nginx/sites-available/cuebot.conf /etc/nginx/sites-enabled/cuebot.conf
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
 Ключевой момент — `proxy_set_header Host $host` в обоих `location /` (уже в конфиге):
 без него Node не сможет отличить админ-хост от публичного и всегда отдаст SPA игрока.
+
+### Продакшен: деплой
+
+Сборка идёт локально, на сервер уходят только артефакты. Исходников, git и
+dev-зависимостей на сервере нет.
+
+```bash
+npm run deploy                 # выкатить origin/master (или DEPLOY_REF)
+npm run deploy -- <ref>        # любой коммит/ветку/тег, например HEAD
+npm run deploy:rollback        # вернуть предыдущий релиз
+```
+
+Что происходит (`scripts/deploy.sh` локально, `deploy/remote.sh` на сервере):
+
+1. С сервера читаются только переменные, которые нужны сборке лендинга
+   (`PUBLIC_BASE_URL`, `LANDING_BASE_URL`, `BOT_USERNAME`, `LANDING_CONTACT_URL`), так что
+   в статику не попадут локальные dev-значения.
+2. Коммит выгружается через `git archive` во временную папку. Незакоммиченные правки и
+   локальные `dist/` в релиз не попадают. Там выполняются `npm ci` и сборка: сервер,
+   админка, сайт игрока и лендинг (если на сервере задан `LANDING_BASE_URL`).
+3. В архив (~2 МБ) идут `build/`, `admin/dist`, `app/dist`, `landing/dist`, `drizzle/`,
+   `package*.json` и `REVISION`. Архив распаковывается в `releases/<дата>-<sha>/`.
+4. На сервере: `npm ci --omit=dev` (только рантайм-зависимости), `pg_dump` в `~/backups`,
+   миграции (`node build/db/migrate.js`, без drizzle-kit), атомарное переключение симлинка
+   `current`, `systemctl restart` и ожидание ответа `/api/health`. Хранятся последние
+   `DEPLOY_KEEP` релизов.
+
+Если после рестарта health-check не ответил, скрипт завершится с ошибкой и покажет
+`systemctl status`. Откат (`deploy:rollback`) переключает только код: **миграции БД не
+откатываются**. Поэтому миграции должны оставаться совместимыми с предыдущей версией кода
+или откатываться вручную из бэкапа.
+
+Раскладка на сервере:
+
+```
+<DEPLOY_PATH>/
+├── node -> node-v24.x-linux-x64   # Node проекта (не глобальный), его используют деплой и юнит
+├── shared/.env            # прод-окружение, общее для всех релизов
+├── releases/<id>/         # распакованные артефакты + node_modules; .env -> shared/.env
+└── current -> releases/<id>
+```
+
+**Первичная настройка** (один раз; на сервере нужны `pg_dump` и `curl`, Node ставится в папку
+проекта — глобальный не нужен и не мешает другим проектам на машине):
+
+```bash
+# локально
+cp deploy/deploy.env.example deploy/deploy.env   # DEPLOY_HOST, DEPLOY_PATH, …
+
+# на сервере (переезд со старой схемы «git pull + сборка на сервере»)
+mkdir -p <DEPLOY_PATH>/shared
+cp <старый checkout>/.env <DEPLOY_PATH>/shared/.env
+# Node 24 из официального архива (linux-x64; для ARM — linux-arm64), с проверкой sha256
+cd <DEPLOY_PATH>
+curl -fsSLO https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt
+tarball=$(grep -oE 'node-v24\.[0-9.]+-linux-x64\.tar\.xz' SHASUMS256.txt | head -1)
+curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$tarball"
+grep " $tarball\$" SHASUMS256.txt | sha256sum -c -
+tar -xJf "$tarball" && ln -sfn "${tarball%.tar.xz}" node && rm "$tarball" SHASUMS256.txt
+# обновление Node — то же самое; затем systemctl restart
+# юнит из deploy/systemd/cuebot.service: WorkingDirectory=<DEPLOY_PATH>/current,
+# EnvironmentFile=<DEPLOY_PATH>/shared/.env, ExecStart=<DEPLOY_PATH>/node/bin/node build/index.js
+sudo systemctl daemon-reload
+```
+
+Затем `npm run deploy` с локальной машины. Старый checkout можно удалить после первого
+успешного деплоя, но сначала замените на копию nginx-конфиг, если он был подключён
+симлинком из checkout (см. «nginx» выше).
 
 ## Структура проекта
 

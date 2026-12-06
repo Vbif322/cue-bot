@@ -44,6 +44,8 @@
     "build:admin": "npm run build --workspace admin",
     "build:app": "npm run build --workspace app",
     "build:landing": "npm run build --workspace landing",
+    "deploy": "bash scripts/deploy.sh",
+    "deploy:rollback": "bash scripts/deploy.sh --rollback",
     "db:up": "docker compose up -d --wait",
     "db:up:wsl": "wsl -d Ubuntu -e bash -c \"docker compose up -d --wait\"",
     "db:down": "docker compose stop",

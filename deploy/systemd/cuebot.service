@@ -1,0 +1,27 @@
+# Образец systemd-юнита для раскладки релизов из `npm run deploy`.
+# Подставьте пользователя и путь (= DEPLOY_PATH). Node — свой у проекта, в <DEPLOY_PATH>/node
+# (см. README, «Продакшен: деплой»), затем:
+#   sudo cp deploy/systemd/cuebot.service /etc/systemd/system/cuebot.service
+#   sudo systemctl daemon-reload && sudo systemctl enable cuebot.service
+[Unit]
+Description=cue-bot (Telegram bot + admin API)
+After=network.target postgresql-18.service
+Wants=postgresql-18.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=cue-bot
+# Симлинк на активный релиз; раскрывается при каждом (пере)запуске.
+WorkingDirectory=/opt/cuebot/current
+EnvironmentFile=/opt/cuebot/shared/.env
+ExecStart=/opt/cuebot/node/bin/node build/index.js
+Restart=on-failure
+RestartSec=5
+StartLimitAction=none
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
