@@ -6,8 +6,11 @@
 #   npm run deploy:rollback        # switch the server back to the previous release
 #
 # The build is made from a clean `git archive` of the ref (uncommitted changes and
-# local dist/ never leak into a release). Settings: deploy/deploy.env (see
-# deploy/deploy.env.example). Server side: deploy/remote.sh.
+# local dist/ never leak into a release). Before building, that same checkout must
+# pass the CI gate: lint, typecheck, unit + integration tests with coverage
+# thresholds (integration needs a running Docker). Nothing touches the server until
+# they pass. DEPLOY_SKIP_CHECKS=1 skips them — emergencies only.
+# Settings: deploy/deploy.env (see deploy/deploy.env.example). Server side: deploy/remote.sh.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -48,7 +51,39 @@ short=$(git rev-parse --short "$sha")
 id="$(date -u +%Y%m%d-%H%M%S)-$short"  # UTC: ids sort chronologically from any machine
 echo "==> Deploying $ref ($short: $(git log -1 --format=%s "$sha")) as release $id"
 
-echo "==> [1/4] Reading build-time settings from $DEPLOY_HOST:$DEPLOY_PATH/shared/.env"
+checks=1
+if [ "${DEPLOY_SKIP_CHECKS:-}" = "1" ]; then
+  checks=""
+  echo "    WARNING: DEPLOY_SKIP_CHECKS=1 — lint and tests are skipped"
+elif ! docker info >/dev/null 2>&1; then
+  # Fail before the slow install, not halfway through the tests.
+  echo "ERROR: Docker is not reachable — integration tests need it (npm run db:up starts it)." >&2
+  echo "       DEPLOY_SKIP_CHECKS=1 deploys without tests (emergencies only)." >&2
+  exit 1
+fi
+
+echo "==> [1/6] Installing dependencies in a clean checkout"
+work=$(mktemp -d)
+src="$work/src"
+mkdir -p "$src"
+git archive "$sha" | tar -x -C "$src"
+(cd "$src" && npm ci --no-audit --no-fund --loglevel=error)
+
+echo "==> [2/6] Checks: lint, typecheck, unit + integration tests"
+if [ -n "$checks" ]; then
+  # Same gate as .github/workflows/ci.yml. Runs before the server's build-time
+  # values are exported below, so the tests see the same env as in CI.
+  (
+    cd "$src"
+    npm run lint
+    npx tsc --noEmit
+    npm run test:coverage
+  ) || { echo "ERROR: checks failed for $short — nothing was deployed." >&2; exit 1; }
+else
+  echo "    skipped"
+fi
+
+echo "==> [3/6] Reading build-time settings from $DEPLOY_HOST:$DEPLOY_PATH/shared/.env"
 # The landing bakes these into static HTML; take them from the production .env so the
 # build never picks up local dev values. Only these keys leave the server.
 remote "test -f '$DEPLOY_PATH/shared/.env'" ||
@@ -62,14 +97,9 @@ while IFS= read -r line; do
   export "$key=$value"
 done < <(remote "grep -E '^($(IFS='|'; echo "${build_keys[*]}"))=' '$DEPLOY_PATH/shared/.env'" || true)
 
-echo "==> [2/4] Building in a clean checkout"
-work=$(mktemp -d)
-src="$work/src"
-mkdir -p "$src"
-git archive "$sha" | tar -x -C "$src"
+echo "==> [4/6] Building"
 (
   cd "$src"
-  npm ci --no-audit --no-fund --loglevel=error
   npm run build
   npm run build:admin
   npm run build:app
@@ -80,7 +110,7 @@ git archive "$sha" | tar -x -C "$src"
   fi
 )
 
-echo "==> [3/4] Packing and uploading"
+echo "==> [5/6] Packing and uploading"
 stage="$work/release"
 mkdir -p "$stage/admin" "$stage/app" "$stage/landing" "$stage/deploy"
 cp -r "$src/build" "$src/drizzle" "$src/package.json" "$src/package-lock.json" "$stage/"
@@ -93,7 +123,7 @@ tar -czf "$work/release.tgz" -C "$stage" .
 echo "    $(du -h "$work/release.tgz" | cut -f1) -> $DEPLOY_PATH/releases/$id"
 remote "mkdir -p '$DEPLOY_PATH/releases/$id' && tar -xzf - -C '$DEPLOY_PATH/releases/$id'" < "$work/release.tgz"
 
-echo "==> [4/4] Activating on the server"
+echo "==> [6/6] Activating on the server"
 remote_tty "bash '$DEPLOY_PATH/releases/$id/deploy/remote.sh' activate '$DEPLOY_PATH' '$id' '$DEPLOY_SERVICE' '$DEPLOY_KEEP'"
 
 echo
