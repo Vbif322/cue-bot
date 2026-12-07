@@ -8,6 +8,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
  * отдельно (report-frames → двухфазное подтверждение).
  */
 
+/** «1 фрейм», «2 фрейма», «5 фреймов» — только слово, без числа. */
+function framesWord(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'фрейм';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'фрейма';
+  return 'фреймов';
+}
+
 /** Фрейм в формате API. */
 export interface DraftFrame {
   frameNumber: number;
@@ -130,7 +139,9 @@ function validateRows(
 
   const { a, b } = tallyRows(rows);
   if (Math.max(a, b) !== winScore || Math.min(a, b) >= winScore)
-    return { error: `Один игрок должен выиграть ровно ${winScore} фреймов` };
+    return {
+      error: `Один игрок должен выиграть ровно ${winScore} ${framesWord(winScore)}`,
+    };
   return { frames };
 }
 

@@ -8,6 +8,7 @@ import {
 import { DateTimeHelperInstance } from '@/utils/dateTimeHelper.js';
 import { escapeMarkdown } from '@/utils/messageHelpers.js';
 import { publicSiteUrl } from '@/utils/publicUrl.js';
+import { formatRaceTo } from '@/shared/tournament/tournamentOptions.js';
 
 /** Максимум описания в анонсе — карточка в группе должна оставаться компактной. */
 export const ANNOUNCEMENT_DESCRIPTION_LIMIT = 300;
@@ -71,7 +72,7 @@ export function buildRegistrationAnnouncement(
     `Дисциплина: ${formatSportDiscipline(t.sport, t.discipline)}`,
     `Формат: ${formatFormatWithMode(t.format, t.randomAdvancement)}`,
     `Дата: ${t.startDate ? DateTimeHelperInstance.formatDate(t.startDate) : 'Не указана'}`,
-    `Игра до: ${String(t.winScore)} побед`,
+    `Игра ${formatRaceTo(t.winScore)}`,
     `Участников: ${String(t.participantsCount)}/${String(t.maxParticipants)}`,
   ];
 

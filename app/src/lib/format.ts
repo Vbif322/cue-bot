@@ -120,6 +120,14 @@ type StageWinScores = Partial<
   Record<'final' | 'semifinal' | 'quarterfinal', number>
 >;
 
+/** Длина матча: «до 1 победы», «до 3 побед». */
+export function formatRaceTo(winScore: number): string {
+  const mod10 = winScore % 10;
+  const mod100 = winScore % 100;
+  const word = mod10 === 1 && mod100 !== 11 ? 'победы' : 'побед';
+  return `до ${winScore} ${word}`;
+}
+
 export function formatStageWinScores(
   stageWinScores: StageWinScores | null | undefined,
 ): string | null {

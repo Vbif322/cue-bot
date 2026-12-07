@@ -64,6 +64,7 @@ import {
   stageWinScoreForMatch,
 } from './bracketGenerator.js';
 import type { IStageWinScores } from '@/shared/tournament/tournamentOptions.js';
+import { pluralRu } from '@/shared/tournament/tournamentOptions.js';
 import { supportsRandomAdvancement } from '@/shared/tournament/formats.js';
 import {
   getRandomTargetPool,
@@ -1163,7 +1164,7 @@ export async function reportResult(
   if (player1Score !== winScore && player2Score !== winScore) {
     return {
       success: false,
-      error: `Один из игроков должен набрать ${String(winScore)} побед`,
+      error: `Один из игроков должен набрать ${String(winScore)} ${pluralRu(winScore, 'победу', 'победы', 'побед')}`,
     };
   }
   if (player1Score === winScore && player2Score === winScore) {
@@ -1255,7 +1256,7 @@ export function deriveFrameResult(
   const loser = Math.min(player1Score, player2Score);
   if (leader !== winScore || loser >= winScore) {
     return {
-      error: `Один из игроков должен выиграть ${String(winScore)} фреймов`,
+      error: `Один из игроков должен выиграть ${String(winScore)} ${pluralRu(winScore, 'фрейм', 'фрейма', 'фреймов')}`,
     };
   }
 
@@ -1403,8 +1404,7 @@ export function validateFrameDraft(
 }
 
 type FrameDraftResult =
-  | { success: true; frames: MatchFrame[] }
-  | { success: false; error: string };
+  { success: true; frames: MatchFrame[] } | { success: false; error: string };
 
 /**
  * Shared shell of the in-play frame edits: loads the match, locks its row in a
@@ -2505,7 +2505,7 @@ export function validateCorrectionScores(
   winScore: number,
 ): string | null {
   if (player1Score !== winScore && player2Score !== winScore) {
-    return `Один из игроков должен набрать ${String(winScore)} побед`;
+    return `Один из игроков должен набрать ${String(winScore)} ${pluralRu(winScore, 'победу', 'победы', 'побед')}`;
   }
   if (player1Score === winScore && player2Score === winScore) {
     return 'Оба игрока не могут выиграть';

@@ -142,7 +142,14 @@ describe('validateCorrectionScores', () => {
 
   it('rejects when neither player reaches winScore', () => {
     expect(validateCorrectionScores(2, 1, 3)).toBe(
-      'Один из игроков должен набрать 3 побед',
+      'Один из игроков должен набрать 3 победы',
+    );
+  });
+
+  it('handles race to 1', () => {
+    expect(validateCorrectionScores(1, 0, 1)).toBeNull();
+    expect(validateCorrectionScores(0, 0, 1)).toBe(
+      'Один из игроков должен набрать 1 победу',
     );
   });
 
@@ -181,6 +188,20 @@ describe('deriveFrameResult (snooker frame → winner/aggregate)', () => {
     });
   });
 
+  it('accepts a single-frame race to 1', () => {
+    expect(deriveFrameResult([frame(20, 64)], 1, P1, P2)).toEqual({
+      winnerId: P2,
+      player1Score: 0,
+      player2Score: 1,
+    });
+  });
+
+  it('rejects a second frame in a race to 1', () => {
+    expect(deriveFrameResult([frame(80, 1), frame(1, 0)], 1, P1, P2)).toEqual({
+      error: 'Один из игроков должен выиграть 1 фрейм',
+    });
+  });
+
   it('rejects an empty frame list', () => {
     expect(deriveFrameResult([], 3, P1, P2)).toEqual({
       error: 'Нужно ввести хотя бы один фрейм',
@@ -197,14 +218,14 @@ describe('deriveFrameResult (snooker frame → winner/aggregate)', () => {
   it('rejects when nobody reaches winScore (too few frames)', () => {
     const frames = [frame(74, 12), frame(8, 66)];
     expect(deriveFrameResult(frames, 3, P1, P2)).toEqual({
-      error: 'Один из игроков должен выиграть 3 фреймов',
+      error: 'Один из игроков должен выиграть 3 фрейма',
     });
   });
 
   it('rejects when the leader exceeds winScore (too many frames)', () => {
     const frames = [frame(80, 1), frame(70, 2), frame(60, 3), frame(50, 4)];
     expect(deriveFrameResult(frames, 3, P1, P2)).toEqual({
-      error: 'Один из игроков должен выиграть 3 фреймов',
+      error: 'Один из игроков должен выиграть 3 фрейма',
     });
   });
 

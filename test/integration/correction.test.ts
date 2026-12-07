@@ -91,7 +91,7 @@ describe('result correction cascade (S7-2)', () => {
       const badScore = await previewCorrection(m1.id, 2, 1);
       expect(badScore).toMatchObject({
         valid: false,
-        error: 'Один из игроков должен набрать 3 побед',
+        error: 'Один из игроков должен набрать 3 победы',
       });
     });
   });

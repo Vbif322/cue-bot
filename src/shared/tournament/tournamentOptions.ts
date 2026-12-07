@@ -7,9 +7,31 @@ export const maxParticipants = [8, 16, 32, 64, 128] as const;
 
 export type ITournamentMaxParticipants = (typeof maxParticipants)[number];
 
-export const winScores = [2, 3, 4, 5] as const;
+export const winScores = [1, 2, 3, 4, 5] as const;
 
 export type ITournamentWinScore = (typeof winScores)[number];
+
+/**
+ * Russian plural form for `n`: `one` (1, 21, …), `few` (2–4, 22–24, …),
+ * `many` (0, 5–20, 25–30, …).
+ */
+export function pluralRu(
+  n: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+/** Match length as text: «до 1 победы», «до 3 побед». */
+export function formatRaceTo(winScore: number): string {
+  return `до ${String(winScore)} ${pluralRu(winScore, 'победы', 'побед', 'побед')}`;
+}
 
 // Group + playoff draw mode: how participants are assigned to groups.
 export const groupDraws = ['snake', 'random'] as const;

@@ -5,6 +5,7 @@ import {
   winScoreForMatch,
   type FrameInput,
 } from '../../services/matchService.js';
+import { formatRaceTo } from '../../shared/tournament/tournamentOptions.js';
 import type { Tournament } from '../@types/tournament.js';
 import type { MatchWithPlayers } from '../@types/match.js';
 import { formatPlayerName, type PlayerNameParts } from './matchUI.js';
@@ -105,7 +106,7 @@ export function buildFrameEntryView(
 
   let text = `📝 *Внесение результата (по фреймам)*\n\n`;
   text += `${player1} vs ${player2}\n`;
-  text += `Игра до: ${String(winScoreForMatch(match, tournament))} побед\n\n`;
+  text += `Игра ${formatRaceTo(winScoreForMatch(match, tournament))}\n\n`;
   if (errorLine) text += `⚠️ ${errorLine}\n\n`;
 
   if (frames.length > 0) {
