@@ -30,6 +30,7 @@ export type {
   ApiTournamentParticipant,
   ApiPlayerStanding,
   ApiGroupStanding,
+  ApiStandingTie,
   ApiPrizeRow,
   ApiPrizeReport,
 } from '../../bot/@types/tournament.js';
@@ -103,3 +104,9 @@ export type {
 } from '../../bot/@types/api.js';
 export type { Table, ApiTable } from '../../bot/@types/table.js';
 export type { Venue, ApiVenue } from '../../bot/@types/venue.js';
+export {
+  describeTie,
+  tiebreakOrderText,
+  POINTS_SKIPPED_TEXT,
+  type TiebreakCriterion,
+} from '../../shared/tournament/tiebreaks.js';

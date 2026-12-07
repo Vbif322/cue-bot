@@ -45,7 +45,7 @@ ref=${1:-${DEPLOY_REF:-origin/master}}
 git fetch --quiet origin
 sha=$(git rev-parse --verify --quiet "$ref^{commit}") || { echo "Unknown ref: $ref" >&2; exit 1; }
 short=$(git rev-parse --short "$sha")
-id="$(date +%Y%m%d-%H%M%S)-$short"
+id="$(date -u +%Y%m%d-%H%M%S)-$short"  # UTC: ids sort chronologically from any machine
 echo "==> Deploying $ref ($short: $(git log -1 --format=%s "$sha")) as release $id"
 
 echo "==> [1/4] Reading build-time settings from $DEPLOY_HOST:$DEPLOY_PATH/shared/.env"

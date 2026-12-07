@@ -2,6 +2,7 @@ import type { UUID } from 'crypto';
 
 import type { tournaments, tournamentParticipants } from '../../db/schema.js';
 import type { IPrizeSummary } from '../../shared/tournament/prizes.js';
+import type { TiebreakCriterion } from '../../shared/tournament/tiebreaks.js';
 
 import type { Serialize } from './helpers.ts';
 
@@ -70,6 +71,8 @@ export interface ApiPlayerStanding {
   name: string | null;
   /** Mathematically guaranteed a top-`qualifiersPerGroup` finish in the group. */
   clinched: boolean;
+  /** Can no longer finish in the top `qualifiersPerGroup`. */
+  eliminated: boolean;
   /** Highest break across the player's group matches (snooker); null if none. */
   maxBreak: number | null;
 }
@@ -80,6 +83,19 @@ export interface ApiGroupStanding {
   /** Every completed non-walkover match of the group has a frame breakdown, so
    *  `pointsDiff` is comparable and worth showing. */
   pointsComplete: boolean;
+  /** Some but not all matches carry frame points: the points rule was skipped. */
+  pointsPartial: boolean;
+  /** Runs of players level on wins and the rule that separated them. */
+  ties: ApiStandingTie[];
+}
+
+export interface ApiStandingTie {
+  fromRank: number;
+  toRank: number;
+  wins: number;
+  decidedBy: TiebreakCriterion[];
+  /** All tied players have finished their group matches: the order is final. */
+  settled: boolean;
 }
 
 /** One row of the prize table: a player (or, in a forecast, just a place). */

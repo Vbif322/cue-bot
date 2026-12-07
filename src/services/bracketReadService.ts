@@ -8,7 +8,10 @@ import type { MatchWithPlayers } from '@/bot/@types/match.js';
 import { getTournamentMatches, getMatchStats } from './matchService.js';
 import { calculateRounds, getNextPowerOfTwo } from './bracketGenerator.js';
 import { getStandings } from './groupPhaseService.js';
-import type { GroupStanding } from './standingsService.js';
+import {
+  markQualification,
+  type MarkedGroupStanding,
+} from './standingsService.js';
 
 /** Player display fields keyed by user id in a bracket read-model. */
 export interface BracketPlayer {
@@ -32,7 +35,7 @@ export interface BracketReadModel {
   stats: Awaited<ReturnType<typeof getMatchStats>>;
   playerMap: Map<string, BracketPlayer>;
   totalRounds: number;
-  standings: GroupStanding[];
+  standings: MarkedGroupStanding[];
 }
 
 /**
@@ -51,7 +54,10 @@ export async function getBracketReadModel(
   const matchRows = await getTournamentMatches(tournamentId);
   const stats = await getMatchStats(tournamentId);
 
-  const standings = await getStandings(tournamentId, tournament.format);
+  const standings = markQualification(
+    await getStandings(tournamentId, tournament.format),
+    tournament,
+  );
 
   const playerIds = new Set<UUID>();
   for (const match of matchRows) {

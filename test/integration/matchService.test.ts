@@ -103,7 +103,7 @@ describe('matchService lifecycle', () => {
       const res = await reportResult(match.id, p1, 2, 1);
       expect(res).toEqual({
         success: false,
-        error: 'Один из игроков должен набрать 3 побед',
+        error: 'Один из игроков должен набрать 3 победы',
       });
     });
 
@@ -309,7 +309,7 @@ describe('matchService lifecycle', () => {
       ]);
       expect(res).toEqual({
         success: false,
-        error: 'Один из игроков должен выиграть 3 фреймов',
+        error: 'Один из игроков должен выиграть 3 фрейма',
       });
       expect(await getMatchFrames(match.id)).toHaveLength(0);
     });
@@ -918,7 +918,7 @@ describe('per-stage match length (M2-11)', () => {
     const tooShort = await reportResult(semi.id, p1, 3, 1);
     expect(tooShort).toEqual({
       success: false,
-      error: 'Один из игроков должен набрать 4 побед',
+      error: 'Один из игроков должен набрать 4 победы',
     });
 
     const ok = await reportResult(semi.id, p1, 4, 1);

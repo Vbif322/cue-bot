@@ -266,6 +266,8 @@ function group(groupIndex: number, ids: string[]): GroupStanding {
     groupIndex,
     rows: ids.map((id, i) => standingRow(id, i + 1)),
     pointsComplete: false,
+    pointsPartial: false,
+    ties: [],
   };
 }
 

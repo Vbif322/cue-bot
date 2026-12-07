@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@server': path.resolve(import.meta.dirname, '../src/app/server'),
+      // Dependency-free shared helpers (no backend models, no `@/` alias).
+      '@shared': path.resolve(import.meta.dirname, '../src/shared'),
     },
   },
   server: {

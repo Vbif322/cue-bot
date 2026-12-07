@@ -331,8 +331,8 @@ TELEGRAM_WEBHOOK_SECRET=<длинная_случайная_строка>
 
 ```bash
 # 1. Сертификаты (или один wildcard *.example.com + example.com)
-sudo certbot --nginx -d example.com
-sudo certbot --nginx -d admin.example.com
+sudo certbot certonly --nginx -d example.com        # certonly: конфиги правим сами (сниппеты)
+sudo certbot certonly --nginx -d admin.example.com
 
 # 2. Сниппеты с реальными хостами (в git НЕ добавляются)
 sudo mkdir -p /etc/nginx/snippets
@@ -344,8 +344,9 @@ sudo cp deploy/nginx/snippets/host.conf.example /etc/nginx/snippets/cuebot-landi
 
 # 3. Скопировать конфиг (с локальной машины: scp deploy/nginx/cuebot.conf server:/tmp/)
 #    и перезагрузить nginx. Копия, а не симлинк: репозитория на сервере нет (см. «Деплой»).
-sudo cp /tmp/cuebot.conf /etc/nginx/sites-available/cuebot.conf
-sudo ln -sfn /etc/nginx/sites-available/cuebot.conf /etc/nginx/sites-enabled/cuebot.conf
+sudo cp /tmp/cuebot.conf /etc/nginx/conf.d/cuebot.conf     # RHEL-подобные (Rocky, Alma, Fedora)
+sudo restorecon -v /etc/nginx/conf.d/cuebot.conf           # при SELinux
+# Debian/Ubuntu: в /etc/nginx/sites-available/ + симлинк оттуда в sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 

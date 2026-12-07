@@ -30,6 +30,7 @@ import {
   type MatchFrame,
 } from '@/services/matchService.js';
 import { sportOfDiscipline } from '@/shared/tournament/disciplines.js';
+import { formatRaceTo } from '@/shared/tournament/tournamentOptions.js';
 import type { Tournament } from '@/bot/@types/tournament.js';
 import type { MatchWithPlayers } from '@/bot/@types/match.js';
 import { getBracketReadModel } from '@/services/bracketReadService.js';
@@ -879,7 +880,7 @@ matchCommands.callbackQuery(/^match:report:(.+)$/, async (ctx) => {
     text:
       `📝 *Внесение результата*\n\n` +
       `${player1} vs ${player2}\n\n` +
-      `Игра до: ${String(winScore)} побед\n\n` +
+      `Игра ${formatRaceTo(winScore)}\n\n` +
       `Выберите счёт:`,
     parse_mode: 'Markdown',
     reply_markup: keyboard,

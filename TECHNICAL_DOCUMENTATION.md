@@ -325,7 +325,7 @@ erDiagram
 - `startDate`: опциональная дата старта
 - `confirmedParticipants`: число подтверждённых участников, фиксируется при закрытии регистрации
 - `maxParticipants`: для SE/DE/RR — одно из `[8, 16, 32, 64, 128]`; для `groups_playoff` хранит производный итог (`groupsCount × participantsPerGroup`)
-- `winScore`: одно из `[2, 3, 4, 5]` (default 3) — базовая длина матча турнира
+- `winScore`: одно из `[1, 2, 3, 4, 5]` (default 3) — базовая длина матча турнира
 - `stageWinScores`: `jsonb`, переопределение длины матча по стадиям плей-оффа (`final` /
   `semifinal` / `quarterfinal` → значение из `winScores`); `null` или отсутствующий ключ =
   играется до `winScore`. Стадии считаются **от конца сетки**, а не по номеру раунда:

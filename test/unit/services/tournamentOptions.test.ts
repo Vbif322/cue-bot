@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  formatRaceTo,
   formatStageWinScores,
+  pluralRu,
   validateGroupConfig,
   validateStageWinScores,
   winScoreForStageDistance,
+  winScores,
 } from '@/shared/tournament/tournamentOptions.js';
 
 describe('validateGroupConfig', () => {
@@ -112,5 +115,41 @@ describe('formatStageWinScores', () => {
   it('returns null when nothing is overridden', () => {
     expect(formatStageWinScores(null)).toBeNull();
     expect(formatStageWinScores({})).toBeNull();
+  });
+});
+
+describe('pluralRu', () => {
+  const frames = (n: number) => pluralRu(n, 'фрейм', 'фрейма', 'фреймов');
+
+  it('picks the Russian plural form', () => {
+    expect([1, 2, 4, 5, 11, 12, 14, 21, 22, 25, 111].map(frames)).toEqual([
+      'фрейм',
+      'фрейма',
+      'фрейма',
+      'фреймов',
+      'фреймов',
+      'фреймов',
+      'фреймов',
+      'фрейм',
+      'фрейма',
+      'фреймов',
+      'фреймов',
+    ]);
+  });
+});
+
+describe('formatRaceTo', () => {
+  it('declines «победа» after «до»', () => {
+    expect(formatRaceTo(1)).toBe('до 1 победы');
+    expect(formatRaceTo(2)).toBe('до 2 побед');
+    expect(formatRaceTo(5)).toBe('до 5 побед');
+  });
+
+  it('offers race to 1', () => {
+    expect(winScores).toContain(1);
+  });
+
+  it('accepts race to 1 as a stage override', () => {
+    expect(validateStageWinScores({ final: 1 })).toBeNull();
   });
 });

@@ -39,7 +39,7 @@ describe('buildRegistrationAnnouncement', () => {
     expect(text).toContain('*Осенний кубок*');
     expect(text).toContain('Клуб Пирамида');
     expect(text).toContain('Участников: 3/16');
-    expect(text).toContain('Игра до: 5 побед');
+    expect(text).toContain('Игра до 5 побед');
   });
 
   it('экранирует Markdown в названии, площадке и описании', () => {

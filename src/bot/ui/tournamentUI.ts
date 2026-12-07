@@ -10,7 +10,10 @@ import {
 import { db } from '@/db/db.js';
 import { tournamentParticipants } from '@/db/schema.js';
 import type { ParticipantStatus } from '@/db/schema.js';
-import { formatStageWinScores } from '@/shared/tournament/tournamentOptions.js';
+import {
+  formatRaceTo,
+  formatStageWinScores,
+} from '@/shared/tournament/tournamentOptions.js';
 import type { IStageWinScores } from '@/shared/tournament/tournamentOptions.js';
 import { getParticipantsCount } from '@/services/tournamentService.js';
 import { DateTimeHelperInstance } from '@/utils/dateTimeHelper.js';
@@ -126,7 +129,7 @@ export function buildTournamentMessage(
     `Статус: ${STATUS_LABELS[info.status] ?? info.status}\n` +
     `Участников: ${String(info.participantsCount)}/${String(info.maxParticipants)}\n` +
     `Дата: ${info.startDate ? DateTimeHelperInstance.formatDate(info.startDate) : 'Не указана'}\n` +
-    `Игра до: ${String(info.winScore)} побед\n` +
+    `Игра ${formatRaceTo(info.winScore)}\n` +
     (formatStageWinScores(info.stageWinScores)
       ? `Длина по стадиям: ${String(formatStageWinScores(info.stageWinScores))}\n`
       : '') +

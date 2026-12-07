@@ -59,7 +59,7 @@ case "$cmd" in
     echo "==> [1/5] Installing runtime dependencies"
     ln -sfn "$base/shared/.env" "$release/.env"
     # Root deps only: the workspaces (admin/app/landing/ui) are build-time and absent here.
-    (cd "$release" && npm ci --omit=dev --workspaces=false --ignore-scripts --no-audit --no-fund --loglevel=error)
+    (cd "$release" && npm ci --omit=dev --workspaces=false --ignore-scripts --no-audit --no-fund --no-update-notifier --loglevel=error)
 
     echo "==> [2/5] Backing up database"
     mkdir -p "$HOME/backups"

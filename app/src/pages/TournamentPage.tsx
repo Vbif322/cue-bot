@@ -22,6 +22,7 @@ import {
   isEliminationFormat,
   fillPercent,
   formatStageWinScores,
+  formatRaceTo,
 } from '../lib/format.ts';
 
 const MAX_SHOWN = 16;
@@ -425,8 +426,8 @@ export default function TournamentPage() {
             label="Матчи"
             value={
               formatStageWinScores(t.stageWinScores)
-                ? `до ${t.winScore} побед · ${formatStageWinScores(t.stageWinScores)}`
-                : `до ${t.winScore} побед`
+                ? `${formatRaceTo(t.winScore)} · ${formatStageWinScores(t.stageWinScores)}`
+                : formatRaceTo(t.winScore)
             }
           />
         </div>
