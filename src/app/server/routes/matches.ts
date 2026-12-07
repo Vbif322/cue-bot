@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import type { Context } from 'hono';
 import { z } from 'zod';
 import type { Api } from 'grammy';
 import type { UUID } from 'crypto';
@@ -27,7 +28,11 @@ import {
 } from '@/services/notificationService.js';
 import { isTournamentRefereeUser } from '@/services/refereeService.js';
 import { getMembership } from '@/services/federationService.js';
-import { requireUser } from '@/admin/server/middleware.js';
+import {
+  APP_SESSION,
+  requireUser,
+  resolveUserFromCookie,
+} from '@/admin/server/middleware.js';
 
 import { validateParam, validateJson } from './_shared.js';
 
@@ -80,6 +85,12 @@ export function toFrameDto(f: MatchFrame) {
   };
 }
 
+/** id вошедшего игрока или null — для GET, где вход не обязателен. */
+async function optionalUserId(c: Context): Promise<UUID | null> {
+  const user = await resolveUserFromCookie(c, APP_SESSION);
+  return user?.id ?? null;
+}
+
 function isPlayer(
   match: { player1Id: UUID | null; player2Id: UUID | null },
   userId: UUID,
@@ -87,13 +98,27 @@ function isPlayer(
   return match.player1Id === userId || match.player2Id === userId;
 }
 
-/** Не-игрок видит матч, если ему виден турнир (участник, создатель, судья). */
+/**
+ * Кто может смотреть матч: игрок матча — всегда; остальные (и гости без входа) —
+ * если им виден турнир матча. Публичная и unlisted сетка открыта всем, так что
+ * матчи в ней смотрят и зрители; private — только участник/судья/организатор.
+ */
 async function canViewMatch(
-  match: { tournamentId: UUID },
-  userId: UUID,
+  match: { tournamentId: UUID; player1Id: UUID | null; player2Id: UUID | null },
+  userId: UUID | null,
 ): Promise<boolean> {
+  if (userId && isPlayer(match, userId)) return true;
   const tournament = await getTournament(match.tournamentId);
   if (!tournament) return false;
+  if (!userId) {
+    return isTournamentVisibleTo(tournament, {
+      isAdmin: false,
+      isReferee: false,
+      isParticipant: false,
+      isCreator: false,
+      isOrganizer: false,
+    });
+  }
   const [participation, isReferee, membership] = await Promise.all([
     getUserParticipation(tournament.id, userId),
     isTournamentRefereeUser(userId, tournament.id),
@@ -114,17 +139,19 @@ async function canViewMatch(
 export function createAppMatchesRouter(botApi: Api) {
   const router = new Hono();
 
-  router.use('/*', requireUser);
+  // Чтение (карточка, фреймы) — без обязательного входа: зрители смотрят матчи
+  // публичной сетки. Любое действие с матчем — только после входа.
+  router.on(['POST', 'PUT', 'PATCH', 'DELETE'], '/*', requireUser);
 
-  // Доступ к карточке матча: игрок матча ИЛИ турнир матча видим игроку.
+  // Доступ к карточке матча: игрок матча ИЛИ турнир матча видим зрителю.
   router.get('/:id', validateParam(paramId), async (c) => {
     const { id } = c.req.valid('param') as { id: UUID };
-    const userId = c.get('appUser').id;
+    const userId = await optionalUserId(c);
 
     const match = await getMatch(id);
     if (!match) return c.json({ error: 'Матч не найден' }, 404);
 
-    if (!isPlayer(match, userId) && !(await canViewMatch(match, userId))) {
+    if (!(await canViewMatch(match, userId))) {
       return c.json({ error: 'Матч не найден' }, 404);
     }
 
@@ -134,12 +161,12 @@ export function createAppMatchesRouter(botApi: Api) {
   // Разбивка по фреймам (снукер) — участник матча ИЛИ видимый турнир.
   router.get('/:id/frames', validateParam(paramId), async (c) => {
     const { id } = c.req.valid('param') as { id: UUID };
-    const userId = c.get('appUser').id;
+    const userId = await optionalUserId(c);
 
     const match = await getMatch(id);
     if (!match) return c.json({ error: 'Матч не найден' }, 404);
 
-    if (!isPlayer(match, userId) && !(await canViewMatch(match, userId))) {
+    if (!(await canViewMatch(match, userId))) {
       return c.json({ error: 'Матч не найден' }, 404);
     }
 

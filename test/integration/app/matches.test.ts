@@ -22,10 +22,11 @@ import { must } from '../../helpers/must.js';
 let app: ReturnType<typeof createAdminServer>;
 
 /** Стартованный турнир 2 игроков с одним матчем и id обоих участников. */
-async function freshMatch() {
+async function freshMatch(visibility: 'public' | 'private' = 'public') {
   const { tournament, participantIds } = await createTournamentWithParticipants(
     2,
     'single_elimination',
+    { visibility },
   );
   const matches = await createMatchesForTournament(
     tournament.id,
@@ -198,6 +199,62 @@ describe('app matches router', () => {
       );
       expect(status).toBe(200);
       expect(body.data.id).toBe(matchId);
+    });
+
+    it('зритель (не участник) видит матч публичного турнира → 200', async () => {
+      const { matchId } = await freshMatch();
+      const stranger = await createUser();
+      const { status } = await apiRequest(
+        app,
+        'GET',
+        `/api/app/matches/${matchId}`,
+        { cookie: appCookie(stranger.id) },
+      );
+      expect(status).toBe(200);
+    });
+
+    it('гость без входа видит матч и фреймы публичного турнира → 200', async () => {
+      const { matchId } = await freshMatch();
+      const match = await apiRequest(app, 'GET', `/api/app/matches/${matchId}`);
+      expect(match.status).toBe(200);
+      const frames = await apiRequest(
+        app,
+        'GET',
+        `/api/app/matches/${matchId}/frames`,
+      );
+      expect(frames.status).toBe(200);
+    });
+
+    it('матч приватного турнира: гостю и постороннему → 404, игроку → 200', async () => {
+      const { matchId, p1 } = await freshMatch('private');
+      const stranger = await createUser();
+      const guest = await apiRequest(app, 'GET', `/api/app/matches/${matchId}`);
+      expect(guest.status).toBe(404);
+      const other = await apiRequest(
+        app,
+        'GET',
+        `/api/app/matches/${matchId}`,
+        { cookie: appCookie(stranger.id) },
+      );
+      expect(other.status).toBe(404);
+      const player = await apiRequest(
+        app,
+        'GET',
+        `/api/app/matches/${matchId}`,
+        { cookie: appCookie(p1) },
+      );
+      expect(player.status).toBe(200);
+    });
+
+    it('действие с матчем без входа → 401', async () => {
+      const { matchId } = await freshMatch();
+      const { status } = await apiRequest(
+        app,
+        'POST',
+        `/api/app/matches/${matchId}/report`,
+        { body: { player1Score: 3, player2Score: 0 } },
+      );
+      expect(status).toBe(401);
     });
 
     it('невалидный UUID → 400', async () => {

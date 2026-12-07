@@ -350,8 +350,10 @@ export default function TournamentPage() {
   const shown = others.slice(0, MAX_SHOWN);
   const overflow = others.length - shown.length;
   const bracketLinkLabel = isEliminationFormat(t.format)
-    ? 'Смотреть сетку турнира'
-    : 'Смотреть таблицу турнира';
+    ? 'Смотреть сетку и матчи'
+    : t.format === 'groups_playoff'
+      ? 'Смотреть группы, плей-офф и матчи'
+      : 'Смотреть таблицу и матчи';
 
   return (
     <div
