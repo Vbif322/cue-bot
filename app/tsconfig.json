@@ -13,7 +13,8 @@
     "jsx": "react-jsx",
     "strict": true,
     "paths": {
-      "@server/*": ["../src/app/server/*"]
+      "@server/*": ["../src/app/server/*"],
+      "@shared/*": ["../src/shared/*"]
     }
   },
   "include": ["src"]

@@ -63,7 +63,7 @@ import {
   getStandings,
   getGroupMaxBreaks,
 } from '@/services/groupPhaseService.js';
-import { clinchedUserIds } from '@/services/standingsService.js';
+import { markQualification } from '@/services/standingsService.js';
 import { getTournamentTables } from '@/services/tableService.js';
 import { requireStaff } from '../middleware.js';
 import {
@@ -253,26 +253,20 @@ export function createTournamentsRouter(botApi: Api) {
         nameById.set(u.id, { username: u.username, name: u.name });
     }
 
-    // A player plays (participantsPerGroup − 1) group matches; mark who has
-    // already clinched a qualifying spot. Round-robin has no qualification at all
-    // (both columns are null for it), so qualifiers 0 leaves the set empty.
-    const totalMatches = (tournament.participantsPerGroup ?? 1) - 1;
-    const qualifiers = tournament.qualifiersPerGroup ?? 0;
-
-    const data = standings.map((g) => {
-      const clinched = clinchedUserIds(g.rows, totalMatches, qualifiers);
-      return {
-        groupIndex: g.groupIndex,
-        pointsComplete: g.pointsComplete,
-        rows: g.rows.map((r) => ({
-          ...r,
-          username: nameById.get(r.userId)?.username ?? null,
-          name: nameById.get(r.userId)?.name ?? null,
-          clinched: clinched.has(r.userId),
-          maxBreak: maxBreakById.get(r.userId) ?? null,
-        })),
-      };
-    });
+    // Who has clinched a qualifying spot / is already out. Round robin has no
+    // qualification, so nobody is marked there.
+    const data = markQualification(standings, tournament).map((g) => ({
+      groupIndex: g.groupIndex,
+      pointsComplete: g.pointsComplete,
+      pointsPartial: g.pointsPartial,
+      ties: g.ties,
+      rows: g.rows.map((r) => ({
+        ...r,
+        username: nameById.get(r.userId)?.username ?? null,
+        name: nameById.get(r.userId)?.name ?? null,
+        maxBreak: maxBreakById.get(r.userId) ?? null,
+      })),
+    }));
 
     return c.json({ data });
   });

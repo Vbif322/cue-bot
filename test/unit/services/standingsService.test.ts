@@ -7,6 +7,8 @@ import {
   computeGroupStanding,
   selectQualifiers,
   clinchedUserIds,
+  eliminatedUserIds,
+  markQualification,
   type GroupStanding,
   type PlayerStanding,
   type StandingMatch,
@@ -68,7 +70,12 @@ describe('computeGroupStanding', () => {
     // Full 4-player group; a and b both finish 2-1, c and d both 1-2. Every
     // match is 3-0 so frame diff/frames won are identical within each tie — only
     // head-to-head can separate them. a beat b, c beat d.
-    const four = [member('a', 1), member('b', 2), member('c', 3), member('d', 4)];
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
     const g = computeGroupStanding(0, four, [
       game('a', 'b', 3, 0),
       game('a', 'c', 3, 0),
@@ -90,7 +97,12 @@ describe('computeGroupStanding', () => {
   });
 
   it('breaks a tie by frames won when wins and frame diff are equal', () => {
-    const four = [member('a', 1), member('b', 2), member('c', 3), member('d', 4)];
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
     // a beats c 5-3 (diff +2, won 5); b beats d 3-1 (diff +2, won 3). a above b.
     const g = computeGroupStanding(0, four, [
       game('a', 'c', 5, 3),
@@ -142,7 +154,12 @@ describe('computeGroupStanding', () => {
   });
 
   it('breaks a tie by points difference when frame difference is equal', () => {
-    const four = [member('a', 1), member('b', 2), member('c', 3), member('d', 4)];
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
     // a and b both win 3-1 (frame diff +2, frames won 3), no head-to-head.
     // b outscored its opponent by more points → b above a despite the better seed.
     const g = computeGroupStanding(0, four, [
@@ -154,7 +171,12 @@ describe('computeGroupStanding', () => {
   });
 
   it('applies points AFTER frame difference, BEFORE frames won', () => {
-    const four = [member('a', 1), member('b', 2), member('c', 3), member('d', 4)];
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
     // Frame diff equal (+2). framesWon alone would put a (5) above b (3);
     // points put b above a. Points must win → b first.
     const g = computeGroupStanding(0, four, [
@@ -172,7 +194,12 @@ describe('computeGroupStanding', () => {
   });
 
   it('closes the gate when one real match lacks frames, restoring the old order', () => {
-    const four = [member('a', 1), member('b', 2), member('c', 3), member('d', 4)];
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
     // Same shape as the "after frame difference" case, but b's match was reported
     // as an aggregate score → points are not comparable, so framesWon decides and
     // a (5 frames won) goes above b (3).
@@ -193,10 +220,11 @@ describe('computeGroupStanding', () => {
       player2Score: null,
       status: 'completed',
     };
-    const g = computeGroupStanding(0, [member('a', 1), member('b', 2)], [
-      frameGame('a', 'b', 3, 1, 300, 200),
-      walkover,
-    ]);
+    const g = computeGroupStanding(
+      0,
+      [member('a', 1), member('b', 2)],
+      [frameGame('a', 'b', 3, 1, 300, 200), walkover],
+    );
     expect(g.pointsComplete).toBe(true);
     const a = g.rows.find((r) => r.userId === u('a'));
     // The walkover adds nothing on either side.
@@ -239,10 +267,11 @@ describe('computeGroupStanding', () => {
       player2Score: null,
       status: 'completed',
     };
-    const g = computeGroupStanding(0, [member('a', 1), member('b', 2)], [
-      game('a', 'b', 3, 0),
-      walkover,
-    ]);
+    const g = computeGroupStanding(
+      0,
+      [member('a', 1), member('b', 2)],
+      [game('a', 'b', 3, 0), walkover],
+    );
     const a = g.rows[0];
     expect(a?.userId).toBe(u('a'));
     expect(a?.played).toBe(2); // real win vs b + walkover win
@@ -284,6 +313,8 @@ describe('selectQualifiers', () => {
         rank: i + 1,
       })),
       pointsComplete: false,
+      pointsPartial: false,
+      ties: [],
     };
   }
 
@@ -375,5 +406,174 @@ describe('clinchedUserIds', () => {
       ps('d', 4, 1, 3),
     ];
     expect(ids(clinchedUserIds(rows, TOTAL, 2))).toEqual(['a', 'b']);
+  });
+});
+
+describe('computeGroupStanding — tie explanations', () => {
+  // Group B of 6 Dec 2026, race to 1 with the real first-frame points. s beat
+  // everyone, z lost only to s, c lost to s and z. p, k and n each won one match,
+  // in a cycle (k>n, p>k, n>p); frames level too, so points decided 4th place.
+  const six = ['s', 'z', 'c', 'n', 'p', 'k'].map((id, i) =>
+    member(id, [12, 3, 11, 7, 8, 10][i] ?? 0),
+  );
+  const groupB = [
+    frameGame('z', 'c', 1, 0, 39, 24),
+    frameGame('p', 's', 0, 1, 0, 1),
+    frameGame('n', 'k', 0, 1, 18, 49),
+    frameGame('z', 's', 0, 1, 12, 37),
+    frameGame('c', 'k', 1, 0, 51, 26),
+    frameGame('p', 'n', 0, 1, 29, 34),
+    frameGame('z', 'k', 1, 0, 47, 23),
+    frameGame('s', 'n', 1, 0, 55, 32),
+    frameGame('c', 'p', 1, 0, 48, 14),
+    frameGame('z', 'n', 1, 0, 38, 12),
+    frameGame('k', 'p', 0, 1, 1, 40),
+    frameGame('s', 'c', 1, 0, 73, 9),
+    frameGame('z', 'p', 1, 0, 57, 20),
+    frameGame('n', 'c', 0, 1, 34, 36),
+    frameGame('k', 's', 0, 1, 42, 55),
+  ];
+
+  it('explains a head-to-head cycle broken by points (the 6 Dec case)', () => {
+    const g = computeGroupStanding(1, six, groupB);
+    expect(order(g)).toEqual(['s', 'z', 'c', 'p', 'k', 'n']);
+    expect(g.ties).toEqual([
+      {
+        fromRank: 4,
+        toRank: 6,
+        wins: 1,
+        decidedBy: ['pointsDiff', 'pointsDiff'],
+        settled: true,
+      },
+    ]);
+    expect(g.pointsPartial).toBe(false);
+  });
+
+  it('marks the cut: top 4 clinched, the rest eliminated', () => {
+    const [g] = markQualification([computeGroupStanding(1, six, groupB)], {
+      format: 'groups_playoff',
+      participantsPerGroup: 6,
+      qualifiersPerGroup: 4,
+    });
+    expect(g?.rows.map((r) => [r.userId, r.clinched, r.eliminated])).toEqual([
+      ['s', true, false],
+      ['z', true, false],
+      ['c', true, false],
+      ['p', true, false],
+      ['k', false, true],
+      ['n', false, true],
+    ]);
+  });
+
+  it('records head-to-head and seed decisions per adjacent pair', () => {
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
+    // b beat a; c and d never meet and are identical → seed.
+    const g = computeGroupStanding(0, four, [
+      game('b', 'a', 1, 0),
+      game('a', 'c', 1, 0),
+      game('b', 'd', 1, 0),
+    ]);
+    expect(g.ties).toEqual([
+      { fromRank: 3, toRank: 4, wins: 0, decidedBy: ['seed'], settled: false },
+    ]);
+    const g2 = computeGroupStanding(
+      0,
+      [member('a', 1), member('b', 2)],
+      [game('b', 'a', 2, 1)],
+    );
+    expect(g2.ties).toEqual([]);
+  });
+
+  it('flags partial points and skips the rule', () => {
+    const four = [
+      member('a', 1),
+      member('b', 2),
+      member('c', 3),
+      member('d', 4),
+    ];
+    const g = computeGroupStanding(0, four, [
+      frameGame('a', 'c', 3, 1, 300, 250),
+      game('b', 'd', 3, 1),
+    ]);
+    expect(g.pointsComplete).toBe(false);
+    expect(g.pointsPartial).toBe(true);
+    expect(g.ties[0]?.decidedBy).toEqual(['seed']);
+    expect(g.ties[1]?.decidedBy).toEqual(['seed']);
+  });
+});
+
+describe('eliminatedUserIds', () => {
+  const TOTAL = 3;
+  function ps(
+    id: string,
+    rank: number,
+    wins: number,
+    played: number,
+  ): PlayerStanding {
+    return {
+      userId: u(id),
+      seed: rank,
+      rank,
+      wins,
+      losses: played - wins,
+      played,
+      framesWon: 0,
+      framesLost: 0,
+      frameDiff: 0,
+      pointsWon: 0,
+      pointsLost: 0,
+      pointsDiff: 0,
+    };
+  }
+  const ids = (s: Set<string>): string[] => [...s].sort();
+
+  it('marks nobody at the start', () => {
+    const rows = [
+      ps('a', 1, 0, 0),
+      ps('b', 2, 0, 0),
+      ps('c', 3, 0, 0),
+      ps('d', 4, 0, 0),
+    ];
+    expect(eliminatedUserIds(rows, TOTAL, 2).size).toBe(0);
+  });
+
+  it('marks a player who cannot catch up before the group ends', () => {
+    const rows = [
+      ps('a', 1, 3, 3),
+      ps('b', 2, 3, 3),
+      ps('c', 3, 1, 2), // 1 left → at most 2 < 3
+      ps('d', 4, 0, 2),
+    ];
+    expect(ids(eliminatedUserIds(rows, TOTAL, 2))).toEqual(['c', 'd']);
+  });
+
+  it('keeps hope while a win tie at the cut is still possible', () => {
+    const rows = [
+      ps('a', 1, 3, 3),
+      ps('b', 2, 2, 3),
+      ps('c', 3, 1, 2), // can still reach 2 = b
+      ps('d', 4, 0, 2),
+    ];
+    expect(ids(eliminatedUserIds(rows, TOTAL, 2))).toEqual(['d']);
+  });
+
+  it('reduces to rank > qualifiers once complete', () => {
+    const rows = [
+      ps('a', 1, 2, 3),
+      ps('b', 2, 2, 3),
+      ps('c', 3, 2, 3),
+      ps('d', 4, 0, 3),
+    ];
+    expect(ids(eliminatedUserIds(rows, TOTAL, 2))).toEqual(['c', 'd']);
+  });
+
+  it('marks nobody without a qualification (round robin)', () => {
+    const rows = [ps('a', 1, 3, 3), ps('b', 2, 0, 3)];
+    expect(eliminatedUserIds(rows, TOTAL, 0).size).toBe(0);
   });
 });

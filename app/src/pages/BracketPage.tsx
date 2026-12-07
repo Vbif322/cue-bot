@@ -4,59 +4,193 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '../lib/api.ts';
-import type { AppBracket } from '../lib/types.ts';
+import type { AppBracket, GroupStanding } from '../lib/types.ts';
+import {
+  describeTie,
+  POINTS_SKIPPED_TEXT,
+  tiebreakOrderText,
+} from '@shared/tournament/tiebreaks.js';
 import { useMe } from '../lib/useAuth.ts';
 import { displayName, formatLabel, groupLetter, isEliminationFormat } from '../lib/format.ts';
 import Bracket from '../components/Bracket.tsx';
 import MatchModal from '../components/MatchModal.tsx';
 import { Alert, EmptyState, Loader } from '@cue-bot/ui';
 
+const cell = { padding: '10px' } as const;
+const head = { padding: '8px 10px', fontWeight: 600 } as const;
+
+function signed(n: number): string {
+  return n > 0 ? `+${n}` : String(n);
+}
+
 function StandingsTables({ bracket }: { bracket: AppBracket }) {
+  const t = bracket.tournament;
   const multi = bracket.standings.length > 1;
+  // Выход из группы есть только у групп + плей-офф; у кругового — одна таблица.
+  const qualifiers =
+    t.format === 'groups_playoff' ? (t.qualifiersPerGroup ?? 0) : 0;
+  const withPoints = bracket.standings.some(
+    (g) => g.pointsComplete || g.pointsPartial,
+  );
   return (
-    <div style={{ padding: '16px 16px 32px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <div
+      style={{
+        padding: '16px 16px 32px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 20,
+      }}
+    >
       {bracket.standings.map((group) => (
-        <div key={group.groupIndex} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {multi && (
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-ink-2)' }}>
-              Группа {groupLetter(group.groupIndex)}
+        <div
+          key={group.groupIndex}
+          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+        >
+          {(multi || qualifiers > 0) && (
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: 'var(--color-ink-2)',
+              }}
+            >
+              {multi && `Группа ${groupLetter(group.groupIndex)}`}
+              {qualifiers > 0 && (
+                <span
+                  style={{ fontWeight: 500, color: 'var(--color-ink-faint)' }}
+                >
+                  {multi ? ' · ' : ''}выходят {qualifiers}
+                </span>
+              )}
             </div>
           )}
           <div style={{ overflowX: 'auto' }} className="scroll-thin">
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: group.pointsComplete ? 480 : 420 }}>
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                fontSize: 13,
+                minWidth: group.pointsComplete ? 480 : 420,
+              }}
+            >
               <thead>
-                <tr style={{ color: 'var(--color-ink-faint)', textAlign: 'left' }}>
-                  <th style={{ padding: '8px 10px', fontWeight: 600 }}>#</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600 }}>Игрок</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>И</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>В</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>П</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>Фреймы</th>
-                  <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>±</th>
+                <tr
+                  style={{ color: 'var(--color-ink-faint)', textAlign: 'left' }}
+                >
+                  <th style={head}>#</th>
+                  <th style={head}>Игрок</th>
+                  <th style={{ ...head, textAlign: 'center' }}>И</th>
+                  <th style={{ ...head, textAlign: 'center' }}>В</th>
+                  <th style={{ ...head, textAlign: 'center' }}>П</th>
+                  <th style={{ ...head, textAlign: 'center' }}>Фреймы</th>
+                  <th style={{ ...head, textAlign: 'center' }}>±</th>
                   {group.pointsComplete && (
-                    <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'center' }}>Очки</th>
+                    <th style={{ ...head, textAlign: 'center' }}>Очки</th>
                   )}
                 </tr>
               </thead>
               <tbody>
                 {group.rows.map((row) => {
                   const p = bracket.players[row.userId];
+                  // Черта отсечения — пунктир над первым, кто не проходит.
+                  const belowCut =
+                    qualifiers > 0 && row.rank === qualifiers + 1;
                   return (
-                    <tr key={row.userId} style={{ borderTop: '1px solid var(--color-line-subtle)' }}>
-                      <td style={{ padding: '10px', color: 'var(--color-ink-muted)', fontWeight: 700 }}>{row.rank}</td>
-                      <td style={{ padding: '10px', color: 'var(--color-ink)' }}>{p ? displayName(p) : 'Игрок'}</td>
-                      <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-ink-2)' }}>{row.played}</td>
-                      <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-tone-success-fg)' }}>{row.wins}</td>
-                      <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-tone-danger-fg)' }}>{row.losses}</td>
-                      <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-ink-muted)' }}>
+                    <tr
+                      key={row.userId}
+                      title={
+                        row.clinched
+                          ? 'Вышел в плей-офф'
+                          : row.eliminated
+                            ? 'Выбыл'
+                            : undefined
+                      }
+                      style={{
+                        borderTop: belowCut
+                          ? '2px dashed var(--color-line)'
+                          : '1px solid var(--color-line-subtle)',
+                        background: row.clinched
+                          ? 'var(--color-tone-success-bg)'
+                          : undefined,
+                        opacity: row.eliminated ? 0.55 : undefined,
+                      }}
+                    >
+                      <td
+                        style={{
+                          ...cell,
+                          color: 'var(--color-ink-muted)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {row.rank}
+                      </td>
+                      <td style={{ ...cell, color: 'var(--color-ink)' }}>
+                        {p ? displayName(p) : 'Игрок'}
+                        {row.clinched && (
+                          <span
+                            style={{
+                              marginLeft: 6,
+                              color: 'var(--color-tone-success-fg)',
+                            }}
+                          >
+                            ✓
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        style={{
+                          ...cell,
+                          textAlign: 'center',
+                          color: 'var(--color-ink-2)',
+                        }}
+                      >
+                        {row.played}
+                      </td>
+                      <td
+                        style={{
+                          ...cell,
+                          textAlign: 'center',
+                          color: 'var(--color-tone-success-fg)',
+                        }}
+                      >
+                        {row.wins}
+                      </td>
+                      <td
+                        style={{
+                          ...cell,
+                          textAlign: 'center',
+                          color: 'var(--color-tone-danger-fg)',
+                        }}
+                      >
+                        {row.losses}
+                      </td>
+                      <td
+                        style={{
+                          ...cell,
+                          textAlign: 'center',
+                          color: 'var(--color-ink-muted)',
+                        }}
+                      >
                         {row.framesWon}:{row.framesLost}
                       </td>
-                      <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-ink-2)' }}>
-                        {row.frameDiff > 0 ? `+${row.frameDiff}` : row.frameDiff}
+                      <td
+                        style={{
+                          ...cell,
+                          textAlign: 'center',
+                          color: 'var(--color-ink-2)',
+                        }}
+                      >
+                        {signed(row.frameDiff)}
                       </td>
                       {group.pointsComplete && (
-                        <td style={{ padding: '10px', textAlign: 'center', color: 'var(--color-ink-2)' }}>
-                          {row.pointsDiff > 0 ? `+${row.pointsDiff}` : row.pointsDiff}
+                        <td
+                          style={{
+                            ...cell,
+                            textAlign: 'center',
+                            color: 'var(--color-ink-2)',
+                          }}
+                        >
+                          {signed(row.pointsDiff)}
                         </td>
                       )}
                     </tr>
@@ -65,8 +199,49 @@ function StandingsTables({ bracket }: { bracket: AppBracket }) {
               </tbody>
             </table>
           </div>
+          <TieNotes group={group} />
         </div>
       ))}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+          fontSize: 12,
+          color: 'var(--color-ink-faint)',
+        }}
+      >
+        {qualifiers > 0 && (
+          <div>Зелёным — вышли в плей-офф, бледным — выбыли.</div>
+        )}
+        <div>{tiebreakOrderText(withPoints)}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Почему игроки с равным числом побед стоят именно так; пропущены ли очки. */
+function TieNotes({ group }: { group: GroupStanding }) {
+  const settled = group.ties.filter((tie) => tie.settled);
+  if (settled.length === 0 && !group.pointsPartial) return null;
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        fontSize: 12,
+        color: 'var(--color-ink-muted)',
+      }}
+    >
+      {settled.map((tie) => (
+        <div key={tie.fromRank}>{describeTie(tie, group.pointsComplete)}</div>
+      ))}
+      {group.pointsPartial && (
+        <div style={{ color: 'var(--color-tone-warning-fg)' }}>
+          {POINTS_SKIPPED_TEXT}
+        </div>
+      )}
     </div>
   );
 }

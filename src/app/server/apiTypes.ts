@@ -18,6 +18,7 @@ export type {
   ApiTournamentParticipant,
   ApiPlayerStanding,
   ApiGroupStanding,
+  ApiStandingTie,
 } from '../../bot/@types/tournament.js';
 export type {
   MatchStatus,

@@ -1,5 +1,10 @@
 import type { UUID } from 'crypto';
 
+import type {
+  StandingTieInfo,
+  TiebreakCriterion,
+} from '../shared/tournament/tiebreaks.js';
+
 // Pure group-standings + qualification logic for the groups_playoff format.
 // NO database imports — this module operates on plain match/member lists so it is
 // fully unit-testable. The DB-facing wrapper lives in groupPhaseService.ts.
@@ -45,9 +50,25 @@ export interface PlayerStanding {
   rank: number;
 }
 
+/** Players level on wins and how the tiebreak separated them. */
+export interface StandingTie extends StandingTieInfo {
+  /**
+   * Every tied player has played all their group matches, so this order is final
+   * (until then it is provisional and not worth explaining to players).
+   */
+  settled: boolean;
+}
+
 export interface GroupStanding {
   groupIndex: number;
   rows: PlayerStanding[]; // sorted best-first
+  /** Runs of 2+ players level on wins, top to bottom. */
+  ties: StandingTie[];
+  /**
+   * Some, but not all, real matches carry frame points: the points rule exists
+   * for this group but was skipped. Worth telling players about.
+   */
+  pointsPartial: boolean;
   /**
    * True when every completed non-walkover match of the group carries a frame
    * breakdown, i.e. `pointsDiff` is comparable across the whole group. Only then
@@ -176,9 +197,10 @@ export function computeGroupStanding(
   const scorable = completed.filter(
     (m) => m.player1Id != null && m.player2Id != null,
   );
-  const pointsComplete =
-    scorable.length > 0 &&
-    scorable.every((m) => m.player1Points != null && m.player2Points != null);
+  const hasPoints = (m: StandingMatch): boolean =>
+    m.player1Points != null && m.player2Points != null;
+  const pointsComplete = scorable.length > 0 && scorable.every(hasPoints);
+  const pointsPartial = !pointsComplete && scorable.some(hasPoints);
 
   // Head-to-head wins of `player` against the given tied subset (completed only).
   const h2hWins = (playerId: UUID, subset: Set<UUID>): number =>
@@ -197,6 +219,7 @@ export function computeGroupStanding(
   ordered.sort((a, b) => b.wins - a.wins);
 
   const sorted: Mutable[] = [];
+  const ties: StandingTie[] = [];
   let i = 0;
   while (i < ordered.length) {
     let j = i + 1;
@@ -209,16 +232,48 @@ export function computeGroupStanding(
       const h2h = new Map<UUID, number>(
         tier.map((t) => [t.userId, h2hWins(t.userId, tierIds)]),
       );
+      // Tiebreak levels in order; each comparator puts the better player first.
+      // `|| 0` turns the NaN of two missing seeds (∞ − ∞) into a tie.
+      const levels: {
+        criterion: TiebreakCriterion;
+        cmp: (a: Mutable, b: Mutable) => number;
+      }[] = [
+        {
+          criterion: 'headToHead',
+          cmp: (a, b) => (h2h.get(b.userId) ?? 0) - (h2h.get(a.userId) ?? 0),
+        },
+        { criterion: 'frameDiff', cmp: (a, b) => b.frameDiff - a.frameDiff },
+        {
+          criterion: 'pointsDiff',
+          cmp: (a, b) => (pointsComplete ? b.pointsDiff - a.pointsDiff : 0),
+        },
+        { criterion: 'framesWon', cmp: (a, b) => b.framesWon - a.framesWon },
+        {
+          criterion: 'seed',
+          cmp: (a, b) => seedRank(a.seed) - seedRank(b.seed) || 0,
+        },
+      ];
       tier.sort((a, b) => {
-        const ha = h2h.get(a.userId) ?? 0;
-        const hb = h2h.get(b.userId) ?? 0;
-        if (hb !== ha) return hb - ha;
-        if (b.frameDiff !== a.frameDiff) return b.frameDiff - a.frameDiff;
-        if (pointsComplete && b.pointsDiff !== a.pointsDiff) {
-          return b.pointsDiff - a.pointsDiff;
+        for (const level of levels) {
+          const c = level.cmp(a, b);
+          if (c !== 0) return c;
         }
-        if (b.framesWon !== a.framesWon) return b.framesWon - a.framesWon;
-        return seedRank(a.seed) - seedRank(b.seed);
+        return 0;
+      });
+
+      // Record which level separated each adjacent pair, for the UI to explain.
+      const decidedBy = tier.slice(1).map((below, k) => {
+        const above = tier[k];
+        const level = above && levels.find((l) => l.cmp(above, below) !== 0);
+        return level ? level.criterion : 'seed';
+      });
+      const fromRank = sorted.length + 1;
+      ties.push({
+        fromRank,
+        toRank: fromRank + tier.length - 1,
+        wins: tier[0]?.wins ?? 0,
+        decidedBy,
+        settled: tier.every((p) => p.played >= members.length - 1),
       });
       sorted.push(...tier);
     }
@@ -229,6 +284,8 @@ export function computeGroupStanding(
     groupIndex,
     rows: sorted.map((s, idx) => ({ ...s, rank: idx + 1 })),
     pointsComplete,
+    pointsPartial,
+    ties,
   };
 }
 
@@ -278,6 +335,91 @@ export function clinchedUserIds(
   }
 
   return result;
+}
+
+/**
+ * The mirror of `clinchedUserIds`: players who can no longer finish in the top
+ * `qualifiers`, however the remaining matches go — at least `qualifiers` others
+ * are already guaranteed to finish above them. Conservative like its twin: a
+ * possible win tie still counts as hope until both players are done. Once the
+ * group is fully played this reduces to "rank > qualifiers". `qualifiers` 0 (no
+ * qualification, e.g. round robin) marks nobody.
+ */
+export function eliminatedUserIds(
+  rows: PlayerStanding[],
+  totalMatches: number,
+  qualifiers: number,
+): Set<UUID> {
+  const result = new Set<UUID>();
+  if (qualifiers <= 0) return result;
+
+  for (const x of rows) {
+    const xRemaining = Math.max(0, totalMatches - x.played);
+    const xCeiling = x.wins + xRemaining; // best case: x wins everything
+
+    let surelyAbove = 0;
+    for (const y of rows) {
+      if (y.userId === x.userId) continue;
+      const yRemaining = Math.max(0, totalMatches - y.played);
+      const yFloor = y.wins; // worst case: y loses everything remaining
+
+      if (yFloor > xCeiling) {
+        surelyAbove += 1;
+      } else if (
+        yFloor === xCeiling &&
+        xRemaining === 0 &&
+        yRemaining === 0 &&
+        y.rank < x.rank
+      ) {
+        surelyAbove += 1;
+      }
+    }
+
+    if (surelyAbove >= qualifiers) result.add(x.userId);
+  }
+
+  return result;
+}
+
+export interface MarkedPlayerStanding extends PlayerStanding {
+  /** Guaranteed a qualifying spot (see `clinchedUserIds`). */
+  clinched: boolean;
+  /** Can no longer qualify (see `eliminatedUserIds`). */
+  eliminated: boolean;
+}
+
+export interface MarkedGroupStanding extends Omit<GroupStanding, 'rows'> {
+  rows: MarkedPlayerStanding[];
+}
+
+/**
+ * Attach the qualification marks to every row. Only `groups_playoff` has a
+ * qualification; a round robin's single table gets no marks.
+ */
+export function markQualification(
+  standings: GroupStanding[],
+  tournament: {
+    format: string;
+    participantsPerGroup: number | null;
+    qualifiersPerGroup: number | null;
+  },
+): MarkedGroupStanding[] {
+  const isGroups = tournament.format === 'groups_playoff';
+  const totalMatches = (tournament.participantsPerGroup ?? 1) - 1;
+  const qualifiers = isGroups ? (tournament.qualifiersPerGroup ?? 0) : 0;
+
+  return standings.map((group) => {
+    const clinched = clinchedUserIds(group.rows, totalMatches, qualifiers);
+    const eliminated = eliminatedUserIds(group.rows, totalMatches, qualifiers);
+    return {
+      ...group,
+      rows: group.rows.map((r) => ({
+        ...r,
+        clinched: clinched.has(r.userId),
+        eliminated: eliminated.has(r.userId),
+      })),
+    };
+  });
 }
 
 /**

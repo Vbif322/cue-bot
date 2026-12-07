@@ -192,12 +192,33 @@ export interface PlayerStanding {
   pointsLost: number;
   pointsDiff: number;
   rank: number;
+  /** Гарантированно вышел из группы. */
+  clinched: boolean;
+  /** Уже не может выйти из группы. */
+  eliminated: boolean;
+}
+
+/** Правило тай-брейка; порядок применения — в src/shared/tournament/tiebreaks.ts. */
+export type TiebreakCriterion =
+  'headToHead' | 'frameDiff' | 'pointsDiff' | 'framesWon' | 'seed';
+
+/** Игроки с равным числом побед и правило, которое их развело. */
+export interface StandingTie {
+  fromRank: number;
+  toRank: number;
+  wins: number;
+  decidedBy: TiebreakCriterion[];
+  /** Все сыграли свои матчи — порядок окончательный. */
+  settled: boolean;
 }
 
 export interface GroupStanding {
   groupIndex: number;
   rows: PlayerStanding[];
   pointsComplete: boolean;
+  /** Очки есть не во всех матчах — правило очков пропущено. */
+  pointsPartial: boolean;
+  ties: StandingTie[];
 }
 
 export interface BracketPlayer {

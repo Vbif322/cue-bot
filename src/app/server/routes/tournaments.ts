@@ -18,6 +18,7 @@ import {
 import type { TournamentReadModel } from '@/bot/@types/tournament.js';
 import { getBracketReadModel } from '@/services/bracketReadService.js';
 import { getStandings } from '@/services/groupPhaseService.js';
+import { markQualification } from '@/services/standingsService.js';
 import { isTournamentRefereeUser } from '@/services/refereeService.js';
 import { getMembership } from '@/services/federationService.js';
 import {
@@ -220,7 +221,8 @@ export function createAppTournamentsRouter() {
     const loaded = await loadVisible(c, id);
     if (loaded.error) return loaded.error;
 
-    return c.json({ data: await getStandings(id, loaded.tournament.format) });
+    const standings = await getStandings(id, loaded.tournament.format);
+    return c.json({ data: markQualification(standings, loaded.tournament) });
   });
 
   router.post(

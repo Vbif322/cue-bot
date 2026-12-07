@@ -5,7 +5,7 @@ import type {
   BracketPlayer,
   BracketReadModel,
 } from '@/services/bracketReadService.js';
-import type { GroupStanding } from '@/services/standingsService.js';
+import type { MarkedGroupStanding } from '@/services/standingsService.js';
 
 const playerMap = new Map<string, BracketPlayer>([
   ['u1', { username: null, name: 'Иван', surname: null, telegramId: null }],
@@ -35,6 +35,8 @@ const match = {
 const standing = {
   groupIndex: 0,
   pointsComplete: false,
+  pointsPartial: false,
+  ties: [],
   rows: [
     {
       userId: 'u1',
@@ -49,6 +51,8 @@ const standing = {
       pointsLost: 0,
       pointsDiff: 0,
       rank: 1,
+      clinched: false,
+      eliminated: false,
     },
     {
       userId: 'u2',
@@ -63,16 +67,25 @@ const standing = {
       pointsLost: 0,
       pointsDiff: 0,
       rank: 2,
+      clinched: false,
+      eliminated: false,
     },
   ],
-} as unknown as GroupStanding;
+} as unknown as MarkedGroupStanding;
 
 function makeModel(
   format: string,
-  standings: GroupStanding[],
+  standings: MarkedGroupStanding[],
+  tournamentExtra: Record<string, unknown> = {},
 ): BracketReadModel {
   return {
-    tournament: { id: 't1', name: 'Кубок', format, mergeRound: 2 },
+    tournament: {
+      id: 't1',
+      name: 'Кубок',
+      format,
+      mergeRound: 2,
+      ...tournamentExtra,
+    },
     matches: [match],
     stats: { total: 1, completed: 1 },
     playerMap,
@@ -111,5 +124,85 @@ describe('buildBracketView', () => {
 
     expect(text).not.toContain('ТАБЛИЦА');
     expect(text).toContain('Иван vs Пётр');
+  });
+
+  it('shows the cut line, marks and the tiebreak note for groups_playoff', () => {
+    const row = (
+      id: string,
+      rank: number,
+      wins: number,
+      mark: 'clinched' | 'eliminated',
+    ) => ({
+      userId: id,
+      seed: rank,
+      played: 2,
+      wins,
+      losses: 2 - wins,
+      framesWon: wins,
+      framesLost: 2 - wins,
+      frameDiff: 2 * wins - 2,
+      pointsWon: 0,
+      pointsLost: 0,
+      pointsDiff: 0,
+      rank,
+      clinched: mark === 'clinched',
+      eliminated: mark === 'eliminated',
+    });
+    const group = {
+      groupIndex: 0,
+      pointsComplete: false,
+      pointsPartial: true,
+      ties: [
+        {
+          fromRank: 1,
+          toRank: 2,
+          wins: 1,
+          decidedBy: ['headToHead'],
+          settled: true,
+        },
+      ],
+      rows: [row('u1', 1, 1, 'clinched'), row('u2', 2, 1, 'eliminated')],
+    } as unknown as MarkedGroupStanding;
+
+    const { text } = buildBracketView(
+      makeModel('groups_playoff', [group], {
+        qualifiersPerGroup: 1,
+        participantsPerGroup: 3,
+        groupsCount: 1,
+      }),
+    );
+
+    expect(text).toContain('✅ 1. Иван');
+    expect(text).toContain('┄┄┄');
+    expect(text.indexOf('┄┄┄')).toBeLessThan(text.indexOf('❌ 2. Пётр'));
+    expect(text).toContain('ℹ️ Места 1–2, по 1 победе: решили личные встречи.');
+    expect(text).toContain('⚠️ Очки введены не во всех матчах группы');
+    expect(text).toContain('✅ — вышел в плей-офф, ❌ — выбыл');
+    // Points were partial, so the rules line still names the points rule.
+    expect(text).toContain(
+      'При равенстве побед: личные встречи → разница фреймов → разница очков',
+    );
+  });
+
+  it('hides the note for a tie that is still being played out', () => {
+    const group = {
+      ...standing,
+      ties: [
+        {
+          fromRank: 1,
+          toRank: 2,
+          wins: 0,
+          decidedBy: ['seed'],
+          settled: false,
+        },
+      ],
+    } as unknown as MarkedGroupStanding;
+    const { text } = buildBracketView(makeModel('round_robin', [group]));
+
+    expect(text).not.toContain('ℹ️');
+    expect(text).not.toContain('┄┄┄');
+    expect(text).toContain(
+      'При равенстве побед: личные встречи → разница фреймов → выигранные фреймы',
+    );
   });
 });

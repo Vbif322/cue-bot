@@ -5,8 +5,12 @@ import {
   calculateRounds,
   getNextPowerOfTwo,
 } from '@/services/bracketGenerator.js';
-import { clinchedUserIds } from '@/services/standingsService.js';
-import type { GroupStanding } from '@/services/standingsService.js';
+import type { MarkedGroupStanding } from '@/services/standingsService.js';
+import {
+  describeTie,
+  POINTS_SKIPPED_TEXT,
+  tiebreakOrderText,
+} from '@/shared/tournament/tiebreaks.js';
 import type {
   BracketReadModel,
   BracketPlayer,
@@ -23,35 +27,44 @@ function signed(n: number): string {
 
 /**
  * Format a standings table under `heading` — one group of the group phase, or the
- * single table of a round-robin tournament. Players who have already CLINCHED a
- * qualifying spot (guaranteed top-`qualifiersPerGroup` regardless of remaining
- * matches) are marked with ✅; pass `qualifiersPerGroup: 0` where there is no
- * qualification (round robin) and nobody is marked. Shows wins and frame difference
- * per player, plus the points difference when the frame data is complete (snooker).
+ * single table of a round-robin tournament. With a qualification
+ * (`qualifiersPerGroup` > 0) players who have clinched a spot get ✅, those who can
+ * no longer make it get ❌, and a dashed line marks the cut. Shows wins and frame
+ * difference per player, plus the points difference when the frame data is
+ * complete (snooker). Below the table: why players level on wins are in this
+ * order (once their matches are all played) and whether the points rule was
+ * skipped.
  */
 function formatStandingsTable(
-  group: GroupStanding,
+  group: MarkedGroupStanding,
   heading: string,
   qualifiersPerGroup: number,
-  totalMatches: number,
   playerMap: Map<string, BracketPlayer>,
 ): string {
-  const clinched = clinchedUserIds(
-    group.rows,
-    totalMatches,
-    qualifiersPerGroup,
-  );
   let text = `${heading}\n`;
   for (const row of group.rows) {
     const parts = playerMap.get(row.userId);
     const name = parts ? formatPlayerName(parts) : 'TBD';
-    const mark = clinched.has(row.userId) ? '✅' : '▫️';
+    const mark = row.clinched ? '✅' : row.eliminated ? '❌' : '▫️';
     const diff = group.pointsComplete
       ? `${signed(row.frameDiff)} фр., ${signed(row.pointsDiff)} оч.`
       : signed(row.frameDiff);
     text += `${mark} ${String(row.rank)}. ${name} — ${String(row.wins)} поб., ${diff}\n`;
+    if (row.rank === qualifiersPerGroup && row.rank < group.rows.length) {
+      text += `┄┄┄┄┄┄┄┄┄┄\n`;
+    }
   }
+  for (const tie of group.ties) {
+    if (tie.settled) text += `ℹ️ ${describeTie(tie, group.pointsComplete)}\n`;
+  }
+  if (group.pointsPartial) text += `⚠️ ${POINTS_SKIPPED_TEXT}\n`;
   return text + '\n';
+}
+
+/** One line on how ties are broken, under the last table. */
+function formatTiebreakRules(standings: MarkedGroupStanding[]): string {
+  const withPoints = standings.some((g) => g.pointsComplete || g.pointsPartial);
+  return `${tiebreakOrderText(withPoints)}\n\n`;
 }
 
 /**
@@ -186,13 +199,11 @@ export function buildBracketView(model: BracketReadModel): {
     const playoffMatches = allMatches.filter((m) => m.phase === 'playoff');
     const qpg = tournament.qualifiersPerGroup ?? 0;
 
-    const totalMatches = (tournament.participantsPerGroup ?? 1) - 1;
     for (const group of model.standings) {
       text += formatStandingsTable(
         group,
         `*Группа ${groupLetter(group.groupIndex)}* (выходят ${String(qpg)})`,
         qpg,
-        totalMatches,
         playerMap,
       );
       const groupSection = groupMatches.filter(
@@ -205,6 +216,11 @@ export function buildBracketView(model: BracketReadModel): {
         0,
         keyboard,
       );
+    }
+
+    if (model.standings.length > 0) {
+      text += `✅ — вышел в плей-офф, ❌ — выбыл\n`;
+      text += formatTiebreakRules(model.standings);
     }
 
     if (playoffMatches.length > 0) {
@@ -228,10 +244,10 @@ export function buildBracketView(model: BracketReadModel): {
       text += formatStandingsTable(
         table,
         '*═══ ТАБЛИЦА ═══*',
-        0, // no qualification in a round robin — nobody gets a ✅
-        table.rows.length - 1,
+        0, // no qualification in a round robin — no marks, no cut line
         playerMap,
       );
+      text += formatTiebreakRules([table]);
     }
 
     const rounds = Array.from(matchesByRound.keys()).sort((a, b) => a - b);

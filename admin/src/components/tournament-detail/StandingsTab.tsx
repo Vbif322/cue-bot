@@ -1,7 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { tournamentsApi } from '../../lib/api.ts';
-import type { ApiTournament, ApiPlayerStanding } from '../../lib/api.ts';
-import { sportOfDiscipline } from '@server/apiTypes';
+import type {
+  ApiTournament,
+  ApiPlayerStanding,
+  ApiGroupStanding,
+} from '../../lib/api.ts';
+import {
+  describeTie,
+  POINTS_SKIPPED_TEXT,
+  sportOfDiscipline,
+  tiebreakOrderText,
+} from '@server/apiTypes';
 import { groupLetter } from '../../lib/tournamentLabels.ts';
 
 function playerName(row: ApiPlayerStanding): string {
@@ -97,14 +106,29 @@ export default function StandingsTab({
             <tbody>
               {group.rows.map((row) => {
                 // Highlight only players who have mathematically clinched a spot,
-                // not just whoever currently sits in a qualifying rank.
+                // not just whoever currently sits in a qualifying rank; fade those
+                // who can no longer make it. A dashed line marks the cut.
+                const firstBelowCut =
+                  !isRoundRobin &&
+                  qualifiers > 0 &&
+                  row.rank === qualifiers + 1;
+                const classes = [
+                  firstBelowCut
+                    ? 'border-t-2 border-dashed border-line'
+                    : 'border-t border-line-subtle',
+                  row.clinched ? 'bg-tone-success-bg' : '',
+                  row.eliminated ? 'opacity-60' : '',
+                ];
                 return (
                   <tr
                     key={row.userId}
-                    className={
+                    className={classes.filter(Boolean).join(' ')}
+                    title={
                       row.clinched
-                        ? 'bg-tone-success-bg'
-                        : 'border-t border-line-subtle'
+                        ? 'Вышел в плей-офф'
+                        : row.eliminated
+                          ? 'Выбыл'
+                          : undefined
                     }
                   >
                     <td className="px-3 py-1.5 text-ink-muted">{row.rank}</td>
@@ -139,8 +163,31 @@ export default function StandingsTab({
               })}
             </tbody>
           </table>
+          <TieNotes group={group} />
         </div>
       ))}
+      <p className="text-xs text-ink-muted sm:col-span-2">
+        {!isRoundRobin && 'Зелёным — вышли в плей-офф, бледным — выбыли. '}
+        {tiebreakOrderText(
+          standings.some((g) => g.pointsComplete || g.pointsPartial),
+        )}
+      </p>
+    </div>
+  );
+}
+
+/** Why players level on wins are in this order; whether points were skipped. */
+function TieNotes({ group }: { group: ApiGroupStanding }) {
+  const settled = group.ties.filter((t) => t.settled);
+  if (settled.length === 0 && !group.pointsPartial) return null;
+  return (
+    <div className="space-y-1 border-t border-line-subtle px-3 py-2 text-xs text-ink-muted">
+      {settled.map((tie) => (
+        <p key={tie.fromRank}>{describeTie(tie, group.pointsComplete)}</p>
+      ))}
+      {group.pointsPartial && (
+        <p className="text-tone-warning-fg">{POINTS_SKIPPED_TEXT}</p>
+      )}
     </div>
   );
 }
