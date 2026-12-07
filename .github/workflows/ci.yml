@@ -7,6 +7,9 @@ on:
 
 jobs:
   build:
+    # A PR from dev/master would duplicate the `push` run on the same commit
+    # (its checks already show on the PR), so only run PRs from other branches.
+    if: github.event_name != 'pull_request' || !contains(fromJSON('["master", "dev"]'), github.head_ref)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +40,9 @@ jobs:
   # lint/typecheck/unit feedback in `build`. Runs unit + integration with
   # coverage and enforces the thresholds in vitest.config.ts.
   coverage:
+    # A PR from dev/master would duplicate the `push` run on the same commit
+    # (its checks already show on the PR), so only run PRs from other branches.
+    if: github.event_name != 'pull_request' || !contains(fromJSON('["master", "dev"]'), github.head_ref)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

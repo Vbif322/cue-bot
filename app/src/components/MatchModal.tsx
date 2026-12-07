@@ -116,7 +116,11 @@ export default function MatchModal({
   const { data: me } = useMe();
   const myId = me?.user?.id ?? null;
 
-  const { data: match, isLoading } = useQuery({
+  const {
+    data: match,
+    isLoading,
+    error: loadError,
+  } = useQuery({
     queryKey: ['match', matchId],
     queryFn: () => matchesApi.get(matchId),
     // Пока идёт вызов к столу, подтягиваем явку соперника и старт матча.
@@ -199,6 +203,14 @@ export default function MatchModal({
     disputeMut.reset();
     setShowDispute(false);
   };
+
+  if (!match && loadError) {
+    return (
+      <Modal maxWidth={560} onClose={onClose} title="Матч">
+        <Alert>{loadError.message}</Alert>
+      </Modal>
+    );
+  }
 
   if (isLoading || !match) {
     return (
