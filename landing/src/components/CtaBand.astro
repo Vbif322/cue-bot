@@ -1,26 +1,42 @@
 ---
+/**
+ * Призыв в конце инструкций: плоская полоса сукна с кнопкой «мелом». Кнопка
+ * ведёт туда, где читатель работает: во вкладке Telegram — в бота, иначе на
+ * сайт; `action` переопределяет (contact — заявка организатора).
+ */
 import Button from './ui/Button.astro';
-import { APP_URL, botUrl } from '../config';
+import { APP_URL, CONTACT_URL, botUrl } from '../config';
+import type { ChannelId } from '../data/channels';
+
+type Action = 'app' | 'bot' | 'contact';
 
 interface Props {
   title?: string;
   text?: string;
+  channel?: ChannelId;
+  action?: Action | undefined;
 }
 const {
   title = 'Сыграйте свой первый турнир',
-  text = 'Откройте бота, выберите турнир в своём городе и нажмите «Участвовать».',
+  text = 'Найдите турнир в своём городе и зарегистрируйтесь на сайте.',
+  channel = 'web',
 } = Astro.props;
+const ACTIONS: Record<Action, { href: string; label: string }> = {
+  app: { href: APP_URL, label: 'Найти турнир' },
+  bot: { href: botUrl(), label: 'Открыть бота' },
+  contact: { href: CONTACT_URL, label: 'Оставить заявку' },
+};
+const action = ACTIONS[Astro.props.action ?? (channel === 'telegram' ? 'bot' : 'app')];
 ---
 
 <section class="container-page py-16">
-  <div class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-line bg-surface-2 p-8 sm:p-10 md:flex-row md:items-center">
+  <div class="felt-texture flex flex-col items-start justify-between gap-6 p-8 text-on-felt sm:p-10 md:flex-row md:items-center">
     <div>
-      <h2 class="text-2xl font-bold sm:text-3xl">{title}</h2>
-      <p class="mt-2 text-ink-2">{text}</p>
+      <h2 class="text-2xl font-bold text-on-felt sm:text-3xl">{title}</h2>
+      <p class="mt-2 text-on-felt-muted">{text}</p>
     </div>
     <div class="flex shrink-0 flex-wrap gap-3">
-      <Button href={botUrl()} rel="noopener">Открыть бота</Button>
-      <Button href={APP_URL} variant="secondary">Турниры на сайте</Button>
+      <Button href={action.href} rel="noopener" class="bg-on-felt text-felt hover:bg-on-felt-muted">{action.label}</Button>
     </div>
   </div>
 </section>

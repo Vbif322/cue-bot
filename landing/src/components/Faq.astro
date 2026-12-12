@@ -2,27 +2,27 @@
 import { FAQ } from '../data/faq';
 ---
 
-<section id="faq" class="container-page scroll-mt-20 py-20" aria-labelledby="faq-title">
-  <div class="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+<section id="faq" class="container-page scroll-mt-20 pt-20" aria-labelledby="faq-title">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
     <div>
-      <p class="eyebrow">Вопросы</p>
-      <h2 id="faq-title" class="mt-3 text-3xl font-bold sm:text-4xl">Частые вопросы</h2>
-      <p class="mt-4">
-        Не нашли ответ? Загляните в инструкции <a class="text-primary-fg underline underline-offset-2" href="/igrokam/">для игроков</a> и
+      <h2 id="faq-title" class="text-3xl leading-tight font-bold tracking-[-0.02em] sm:text-4xl">Вопросы</h2>
+      <p class="mt-4 max-w-sm">
+        Подробнее — в инструкциях{' '}
+        <a class="text-primary-fg underline underline-offset-2" href="/igrokam/">для игроков</a> и{' '}
         <a class="text-primary-fg underline underline-offset-2" href="/organizatoram/">для организаторов</a>.
       </p>
     </div>
-    <div class="divide-y divide-line rounded-2xl border border-line bg-surface-2">
+    <div class="border-t-2 border-ink">
       {
         FAQ.map((item) => (
-          <details class="group px-6 py-5">
-            <summary class="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
-              <h3 class="text-base">{item.q}</h3>
-              <span class="mt-0.5 text-xl leading-none text-primary-fg transition-transform group-open:rotate-45" aria-hidden="true">
+          <details class="group border-b border-line">
+            <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+              <h3 class="text-base font-semibold">{item.q}</h3>
+              <span class="font-mono text-lg leading-none text-ink-muted transition-transform group-open:rotate-45" aria-hidden="true">
                 +
               </span>
             </summary>
-            <p class="mt-3 text-[0.95rem]">{item.a}</p>
+            <p class="-mt-1 max-w-2xl pb-5 text-[0.95rem]">{item.a}</p>
           </details>
         ))
       }

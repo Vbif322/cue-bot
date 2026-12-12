@@ -88,7 +88,7 @@ echo "==> [3/6] Reading build-time settings from $DEPLOY_HOST:$DEPLOY_PATH/share
 # build never picks up local dev values. Only these keys leave the server.
 remote "test -f '$DEPLOY_PATH/shared/.env'" ||
   { echo "ERROR: $DEPLOY_PATH/shared/.env not found on the server (see README, «Деплой»)" >&2; exit 1; }
-build_keys=(PUBLIC_BASE_URL LANDING_BASE_URL BOT_USERNAME LANDING_CONTACT_URL)
+build_keys=(PUBLIC_BASE_URL ADMIN_BASE_URL LANDING_BASE_URL BOT_USERNAME LANDING_CONTACT_URL)
 unset "${build_keys[@]}"
 while IFS= read -r line; do
   key=${line%%=*}

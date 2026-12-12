@@ -1,11 +1,19 @@
 @import 'tailwindcss';
 /*
- * Cue DS: токены, база и классы компонентов (btn, card, eyebrow, kbd…) — общие
- * с сайтом игрока и панелью организатора, поэтому переход «лендинг → сайт» не
- * меняет вид. Лендинг всегда в тёмной теме: <html data-theme="dark">.
- * Ниже — только раскладка и типографика, специфичные для лендинга.
+ * Cue DS: токены, база и классы компонентов (btn, card, kbd…) — общие с сайтом
+ * игрока и панелью организатора. Лендинг всегда в теме «бумага»:
+ * <html data-theme="paper"> (светлая тема на тёплой бумаге, см. tokens.css).
+ * Ниже — только шрифты, раскладка и типографика, специфичные для лендинга.
  */
 @import '@cue-bot/ui/styles.css';
+/* Шрифты раздаём сами (без Google Fonts): кириллица грузится по unicode-range. */
+@import '@fontsource-variable/golos-text';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --font-sans: 'Golos Text Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
 
 @layer base {
   html {
@@ -28,6 +36,12 @@
       scroll-behavior: auto;
     }
   }
+}
+
+/* Сукно с едва заметным ворсом (шум в data-URI, без цветовых литералов). */
+@utility felt-texture {
+  background-color: var(--color-felt);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
 }
 
 @utility container-page {

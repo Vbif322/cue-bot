@@ -1,54 +1,127 @@
 ---
+/**
+ * Первый экран: слева заголовок и три шага цикла матча (они же переключатель
+ * демо), справа сукно с демо (MatchCycleDemo). Без JS демо стоит на шаге 1.
+ *
+ * На lg — 4 колонки: поле | текст | демо | поле. Две средние = ширина
+ * container-page (68rem контента), поэтому текст и сукно с демо стоят ровно
+ * по краям контейнера, как шапка и остальные секции.
+ */
 import Button from './ui/Button.astro';
-import BotChatMock from './BotChatMock.astro';
-import { APP_URL, botUrl } from '../config';
-import { DISCIPLINE_COUNT, FORMATS, SPORTS } from '../data/catalog';
-import { plural } from '../lib/plural';
+import MatchCycleDemo from './MatchCycleDemo.astro';
+import { APP_URL } from '../config';
 
-const stats = [
-  { value: FORMATS.length, label: plural(FORMATS.length, ['формат сетки', 'формата сетки', 'форматов сетки']) },
-  { value: SPORTS.length, label: plural(SPORTS.length, ['вид бильярда', 'вида бильярда', 'видов бильярда']) },
-  { value: DISCIPLINE_COUNT, label: plural(DISCIPLINE_COUNT, ['дисциплина', 'дисциплины', 'дисциплин']) },
+const steps = [
+  { n: 1, title: 'Вызов к столу', text: 'Игрок видит вызов и получает 10 минут на явку.' },
+  { n: 2, title: 'Сверка счёта', text: 'Один вносит счёт, соперник подтверждает.' },
+  { n: 3, title: 'Сетка двигается', text: 'Победитель проходит дальше, стол получает следующая пара.' },
 ];
 ---
 
-<section class="relative overflow-hidden">
-  <div
-    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_75%_30%,var(--color-primary-subtle),transparent),radial-gradient(ellipse_40%_40%_at_10%_10%,var(--color-brand-subtle),transparent)]"
-    aria-hidden="true"
-  >
-  </div>
-  <div class="container-page relative grid items-center gap-14 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr]">
-    <div>
-      <p class="eyebrow">Бот для бильярдных турниров</p>
-      <h1 class="mt-4 text-4xl leading-[1.1] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-        Турниры по бильярду <span class="text-primary-fg">в&nbsp;Telegram</span>
-      </h1>
-      <p class="mt-6 max-w-xl text-lg text-ink-2 sm:text-xl">
-        Регистрация, сетка, вызов к столу и подтверждение результатов — без таблиц, бумажных сеток и
-        переписки в чатах. Игроки получают уведомления, организатор — порядок за каждым столом.
-      </p>
-      <div class="mt-9 flex flex-wrap gap-3">
-        <Button href={botUrl()} rel="noopener">
-          <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-            ><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.6 14l8.6-5.4c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.1L9.6 14Z"
-            ></path></svg
-          >
-          Открыть бота
-        </Button>
-        <Button href={APP_URL} variant="secondary">Смотреть турниры</Button>
-      </div>
-      <dl class="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
-        {
-          stats.map((stat) => (
-            <div class="flex flex-col">
-              <dt class="text-sm text-ink-muted">{stat.label}</dt>
-              <dd class="order-first text-3xl font-bold text-ink">{stat.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
+<section
+  class="grid grid-cols-1 lg:grid-cols-[minmax(2rem,1fr)_minmax(0,29rem)_minmax(0,39rem)_minmax(2rem,1fr)] lg:py-12"
+  data-stage
+>
+  <div class="flex flex-col justify-center px-5 py-12 sm:px-8 lg:col-start-2 lg:px-0 lg:py-0 lg:pr-10">
+    <h1>
+      <span class="block text-sm font-medium text-ink-muted">Сервис для турниров по бильярду</span>
+      <span class="mt-5 block text-[clamp(2.25rem,3.3vw,3rem)] leading-[1.06] font-bold tracking-[-0.025em]">
+        Стол 3 освободился. Следующая пара уже идёт к&nbsp;нему.
+      </span>
+    </h1>
+    <p class="mt-5 max-w-lg text-lg leading-relaxed">
+      Cue Bot принимает заявки, строит сетку, вызывает игроков к свободным столам и сверяет счёт с
+      обоими соперниками. Работает в браузере на телефоне и компьютере, устанавливать ничего не
+      нужно.
+    </p>
+
+    <ol class="mt-7 max-w-lg border-t border-line" aria-label="Как проходит матч">
+      {
+        steps.map((s) => (
+          <li class="border-b border-line">
+            <button
+              type="button"
+              data-set-step={s.n}
+              aria-pressed={s.n === 1 ? 'true' : 'false'}
+              class="group grid w-full cursor-pointer grid-cols-[2rem_1fr] gap-x-3 py-2.5 text-left text-ink-muted transition-colors hover:text-ink aria-pressed:text-ink"
+            >
+              <span class="font-mono text-sm leading-6 tabular-nums group-aria-pressed:font-bold">0{s.n}</span>
+              <span>
+                <span class="font-semibold">{s.title}</span>
+                <span class="block text-sm text-ink-muted group-aria-pressed:text-ink-2">{s.text}</span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href={APP_URL}>Найти турнир</Button>
+      <Button href="#organizatoram" variant="secondary">Провести турнир</Button>
     </div>
-    <BotChatMock />
   </div>
+
+  <MatchCycleDemo />
 </section>
+
+<script>
+  // Цикл матча: 1 — вызов к столу, 2 — сверка счёта, 3 — сетка обновилась.
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) {
+    const $ = (sel: string) => stage.querySelector(sel);
+    const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    let step = 1;
+    let left = 581;
+
+    const text = (sel: string, value: string) => {
+      const el = $(sel);
+      if (el) el.textContent = value;
+    };
+    const timer = $('[data-timer]') as HTMLElement | null;
+    setInterval(() => {
+      if (step === 2) return;
+      left = left > 0 ? left - 1 : 600;
+      if (timer) timer.textContent = fmt(left);
+      if (step === 1) text('[data-left-min]', String(Math.ceil(left / 60)));
+    }, 1000);
+
+    const attr = (sel: string, name: string, value: string) => $(sel)?.setAttribute(name, value);
+
+    const setStep = (next: number) => {
+      step = next;
+      const won = next > 1;
+      stage.querySelectorAll<HTMLButtonElement>('ol [data-set-step]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.setStep) === next));
+      });
+      stage.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => {
+        p.hidden = Number(p.dataset.panel) !== next;
+      });
+
+      text('[data-r3-pair]', next === 3 ? 'Карпов — Яшин' : 'Ляхов — Мирзоев');
+      text('[data-r3-score]', next === 2 ? '3 : 1' : '0 : 0');
+      text('[data-card-score]', won ? '3 : 1' : '0 : 0');
+      text('[data-r3-status]', next === 2 ? 'сверка счёта' : 'вызваны');
+      text('[data-queue]', next === 3 ? 'Зуев — Носов · ещё 2' : 'Карпов — Яшин · ещё 3');
+      text('[data-qa]', won ? '3' : '0');
+      text('[data-qb]', won ? '1' : '0');
+      attr('[data-qb-name]', 'opacity', won ? '0.6' : '1');
+      attr('[data-qb]', 'opacity', won ? '0.6' : '1');
+      attr('[data-wire]', 'opacity', next === 3 ? '0.9' : '0.3');
+      attr('[data-sf-box]', 'opacity', next === 3 ? '0.9' : '0.45');
+      text('[data-sf-slot]', next === 3 ? 'Ляхов' : next === 2 ? 'Ляхов?' : 'победитель 03');
+      attr('[data-sf-slot]', 'opacity', next === 3 ? '1' : '0.6');
+
+      if (next !== 2) left = next === 3 ? 600 : 581;
+      text('[data-left-min]', String(Math.ceil(left / 60)));
+      if (timer) {
+        timer.hidden = next === 2;
+        timer.textContent = fmt(left);
+      }
+    };
+
+    stage.querySelectorAll<HTMLButtonElement>('[data-set-step]').forEach((b) => {
+      b.addEventListener('click', () => setStep(Number(b.dataset.setStep)));
+    });
+  }
+</script>

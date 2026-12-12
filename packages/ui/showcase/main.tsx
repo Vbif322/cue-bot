@@ -70,6 +70,9 @@ const VARIANTS: ButtonVariant[] = [
   'brand',
 ];
 const RADII = ['field', 'btn', 'card', 'panel'];
+const FELT = ['felt', 'on-felt', 'on-felt-muted', 'on-felt-faint', 'felt-accent'];
+/** «Бумага» — тема только лендинга, поэтому её нет в Theme из theme.ts. */
+type ShowcaseTheme = Theme | 'paper';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -103,8 +106,8 @@ function Swatches({ names }: { names: string[] }) {
 }
 
 function App() {
-  const [theme, setTheme] = useState<Theme>(
-    () => (document.documentElement.dataset.theme as Theme | undefined) ?? 'light',
+  const [theme, setTheme] = useState<ShowcaseTheme>(
+    () => (document.documentElement.dataset.theme as ShowcaseTheme | undefined) ?? 'light',
   );
   const [chip, setChip] = useState('all');
   const [tab, setTab] = useState('info');
@@ -119,11 +122,13 @@ function App() {
           options={[
             { value: 'light', label: 'Светлая' },
             { value: 'dark', label: 'Тёмная' },
+            { value: 'paper', label: 'Бумага (лендинг)' },
           ]}
           value={theme}
           onChange={(t) => {
             setTheme(t);
-            applyTheme(t);
+            if (t === 'paper') document.documentElement.dataset.theme = 'paper';
+            else applyTheme(t);
           }}
         />
       </header>
@@ -142,6 +147,14 @@ function App() {
       </Section>
       <Section title="Линии и акценты">
         <Swatches names={[...LINES, ...ACCENTS]} />
+      </Section>
+      <Section title="Сукно (одинаково во всех темах)">
+        <Swatches names={FELT} />
+        <div className="flex flex-col gap-1 bg-felt p-5 font-mono text-sm text-on-felt">
+          <span>03 · Ляхов — Мирзоев · 0 : 0</span>
+          <span className="text-on-felt-muted">text-on-felt-muted — подписи на сукне</span>
+          <span className="text-felt-accent">text-felt-accent — вызваны · 09:41</span>
+        </div>
       </Section>
       <Section title="Радиусы">
         <div className="flex flex-wrap gap-4">

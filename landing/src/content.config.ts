@@ -3,8 +3,10 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Инструкции (страницы /<slug>/). Новая инструкция = новый .mdx в
- * src/content/guides — страница, оглавление, sitemap и JSON-LD появятся сами.
+ * Инструкции: src/content/guides/<гайд>/<канал>.mdx. Гайд — папка, канал —
+ * вкладка (data/channels.ts): web живёт на /<гайд>/, остальные — на
+ * /<гайд>/<канал>/. Страница, вкладки, оглавление, sitemap и JSON-LD появятся
+ * сами. h1, navLabel и order берутся из web.mdx гайда.
  */
 const guides = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/guides' }),
@@ -25,7 +27,17 @@ const guides = defineCollection({
       name: z.string(),
       steps: z.array(z.object({ name: z.string(), text: z.string() })).min(2),
     }),
-    cta: z.object({ title: z.string(), text: z.string() }).optional(),
+    /**
+     * Полоса в конце. `action` — куда ведёт кнопка: app — сайт, bot — бот,
+     * contact — заявка организатора. По умолчанию — по каналу вкладки.
+     */
+    cta: z
+      .object({
+        title: z.string(),
+        text: z.string(),
+        action: z.enum(['app', 'bot', 'contact']).optional(),
+      })
+      .optional(),
   }),
 });
 

@@ -1,0 +1,74 @@
+---
+/**
+ * Единственный блок про Telegram: бот — дополнение к сайту (уведомления, анонсы
+ * в чате клуба, управление из чата). Текст сообщения — из notificationService
+ * (вызов к столу).
+ */
+import Button from './ui/Button.astro';
+import { botUrl } from '../config';
+
+const items = [
+  {
+    title: 'Уведомления',
+    text: 'Подтверждение заявки, сетка, вызов к столу, результат соперника и итоги турнира приходят сообщением, даже когда сайт закрыт.',
+  },
+  {
+    title: 'Бот в чате клуба',
+    text: 'Публикует открытие регистрации в групповом чате с кнопкой «Участвовать».',
+  },
+  {
+    title: 'Управление из чата',
+    text: '«Я у стола», счёт и подтверждение — кнопками под сообщением. Организатор может создать турнир и вести его командами бота.',
+  },
+];
+---
+
+<section id="telegram" class="container-page scroll-mt-20 pb-20" aria-labelledby="telegram-title">
+  <div class="grid gap-10 border-t-2 border-ink pt-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
+    <div>
+      <h2 id="telegram-title" class="text-3xl leading-tight font-bold tracking-[-0.02em] sm:text-4xl">
+        Telegram-бот
+      </h2>
+      <p class="mt-4 max-w-xl text-lg">
+        Сайт работает и без него. Бот пригодится, чтобы узнать о вызове к столу, не держа сайт
+        открытым, и чтобы вести турнир прямо из чата.
+      </p>
+      <dl class="mt-8 max-w-xl border-t border-line">
+        {
+          items.map((it) => (
+            <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
+              <dt class="font-semibold text-ink">{it.title}</dt>
+              <dd class="text-[0.95rem]">{it.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button href={botUrl()} variant="secondary" rel="noopener">
+          <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+            ><path d="M21.5 3.6 2.9 10.8c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.6 14l8.6-5.4c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.1L9.6 14Z"
+            ></path></svg
+          >
+          Открыть бота
+        </Button>
+        <a href="/igrokam/telegram/" class="font-medium text-primary underline-offset-4 hover:underline">Как пользоваться ботом</a>
+      </div>
+    </div>
+
+    <!-- Пример сообщения бота о вызове к столу -->
+    <figure class="self-start bg-surface-3 p-5 sm:p-6" aria-label="Пример уведомления бота о вызове к столу">
+      <div class="max-w-sm rounded-2xl rounded-bl-sm bg-surface-2 p-4 text-sm text-ink-2 shadow-card">
+        <p class="text-xs font-semibold text-primary-fg">Cue Bot</p>
+        <p class="mt-1 font-semibold text-ink">🎱 Вас вызывают к столу</p>
+        <p class="mt-1.5">Турнир: Кубок клуба<br />Стол: <b class="text-ink">Стол 3</b><br />Ваш соперник: Мирзоев</p>
+        <p class="mt-1.5 text-ink-muted">
+          Подойдите к столу и нажмите «Я у стола» в течение 10 мин. Матч начнётся, когда подтвердят оба
+          игрока.
+        </p>
+      </div>
+      <p class="mt-1.5 max-w-sm rounded-lg bg-surface-2 py-2 text-center text-sm font-medium text-primary-fg shadow-card">
+        🙋 Я у стола
+      </p>
+    </figure>
+  </div>
+</section>

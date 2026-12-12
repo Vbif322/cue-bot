@@ -1,0 +1,95 @@
+---
+/**
+ * Страницы инструкций: src/content/guides/<гайд>/<канал>.mdx → /<гайд>/ (канал
+ * по умолчанию) и /<гайд>/<канал>/. Каналы и порядок вкладок — data/channels.ts.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import GuideLayout from '../layouts/GuideLayout.astro';
+import { breadcrumbNode, howToNode } from '../lib/schema';
+import { CHANNELS, DEFAULT_CHANNEL, guidePath, isChannel, type ChannelId } from '../data/channels';
+
+type Page = { entry: CollectionEntry<'guides'>; guide: string; channel: ChannelId };
+
+export const getStaticPaths = (async () => {
+  const pages: Page[] = (await getCollection('guides')).map((entry) => {
+    const [guide, channel, ...rest] = entry.id.split('/');
+    if (!guide || !channel || rest.length > 0 || !isChannel(channel)) {
+      throw new Error(
+        `guides/${entry.id}.mdx: ожидается guides/<гайд>/<канал>.mdx, канал из data/channels.ts`,
+      );
+    }
+    return { entry, guide, channel };
+  });
+
+  // Гайд = папка; его основная страница — файл канала по умолчанию.
+  const guides = [...new Set(pages.map((p) => p.guide))].map((guide) => {
+    const own = pages.filter((p) => p.guide === guide);
+    const main = own.find((p) => p.channel === DEFAULT_CHANNEL);
+    if (!main) throw new Error(`guides/${guide}/: нет ${DEFAULT_CHANNEL}.mdx — вкладки по умолчанию`);
+    return { guide, main, channels: new Set(own.map((p) => p.channel)) };
+  });
+  guides.sort((a, b) => a.main.entry.data.order - b.main.entry.data.order);
+
+  return pages.map((page) => {
+    const self = guides.find((g) => g.guide === page.guide)!;
+    return {
+      params: { slug: guidePath(page.guide, page.channel).slice(1, -1) },
+      props: {
+        ...page,
+        tabs: CHANNELS.filter((c) => self.channels.has(c.id)).map((c) => ({
+          label: c.label,
+          href: guidePath(page.guide, c.id),
+          current: c.id === page.channel,
+        })),
+        // «Читайте также» — другой гайд в том же канале, если он там есть.
+        related: guides
+          .filter((g) => g.guide !== page.guide)
+          .map((g) => {
+            const channel = g.channels.has(page.channel) ? page.channel : DEFAULT_CHANNEL;
+            return { href: guidePath(g.guide, channel), label: g.main.entry.data.h1, text: g.main.entry.data.lead };
+          }),
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { entry, guide, channel, tabs, related } = Astro.props;
+const { Content, headings } = await render(entry);
+const site = Astro.site!;
+const path = guidePath(guide, channel);
+const channelLabel = CHANNELS.find((c) => c.id === channel)!.label;
+
+// Шаг HowTo ссылается на раздел статьи: якорь берём у H2 с тем же текстом.
+// Нет такого заголовка — значит, frontmatter разошёлся со статьёй: роняем сборку.
+const steps = entry.data.howTo.steps.map((step) => {
+  const heading = headings.find((h) => h.depth === 2 && h.text === step.name);
+  if (!heading) {
+    throw new Error(`${entry.id}.mdx: шаг howTo «${step.name}» не совпадает ни с одним заголовком H2`);
+  }
+  return { ...step, anchor: heading.slug };
+});
+
+const crumbs = [
+  { name: 'Главная', path: '/' },
+  { name: entry.data.navLabel, path: guidePath(guide, DEFAULT_CHANNEL) },
+  ...(channel === DEFAULT_CHANNEL ? [] : [{ name: channelLabel, path }]),
+];
+const jsonLd = [breadcrumbNode(site, crumbs), howToNode(site, path, { name: entry.data.howTo.name, steps })];
+---
+
+<GuideLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  jsonLd={jsonLd}
+  h1={entry.data.h1}
+  lead={entry.data.lead}
+  crumbs={crumbs}
+  tabs={tabs}
+  channel={channel}
+  headings={headings}
+  related={related}
+  cta={entry.data.cta}
+>
+  <Content />
+</GuideLayout>

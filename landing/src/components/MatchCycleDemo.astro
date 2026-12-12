@@ -1,0 +1,153 @@
+---
+/**
+ * Демо цикла матча на сукне для первого экрана: табло столов, фрагмент сетки
+ * «мелом» и карточка матча с сайта игрока (тексты — из MatchModal.tsx).
+ * Данные — пример, не реальный турнир. Состояния переключает скрипт в
+ * Hero.astro по data-атрибутам.
+ */
+const board = [
+  { t: '01', pair: 'Гайнутдинов — Белов', score: '2 : 1' },
+  { t: '02', pair: 'Сафонова — Ткач', score: '1 : 1' },
+];
+const boardTail = [{ t: '04', pair: 'Демидов — Кравцов', score: '0 : 2' }];
+---
+
+<figure
+  class="felt-texture min-w-0 px-5 py-10 text-on-felt sm:px-8 lg:col-start-3 lg:py-10"
+  aria-label="Пример: как Cue Bot ведёт матч"
+>
+  <div class="flex h-full min-w-0 flex-col justify-center gap-6">
+    <!-- Табло столов -->
+    <div class="font-mono">
+      <div class="flex items-center justify-between gap-4 text-xs tracking-[0.16em] text-on-felt-muted uppercase">
+        <span>Пример · Кубок клуба · 16 игроков</span><span>пт 21:47</span>
+      </div>
+      <ol class="mt-3 border-t border-on-felt-faint text-sm">
+        {
+          board.map((r) => (
+            <li class="grid grid-cols-[2.25rem_1fr_auto] gap-x-3 border-b border-on-felt-faint py-2.5 text-on-felt-muted">
+              <span>{r.t}</span>
+              <span class="truncate font-sans text-[0.95rem]">{r.pair}</span>
+              <span class="tabular-nums">{r.score}</span>
+            </li>
+          ))
+        }
+        <li class="-mx-2 my-1 grid grid-cols-[2.25rem_1fr_auto] gap-x-3 rounded-sm px-2 py-2.5 outline-[1.5px] outline-on-felt outline-solid">
+          <span class="text-felt-accent">03</span>
+          <span class="truncate font-sans text-[0.95rem]" data-r3-pair>Ляхов — Мирзоев</span>
+          <span class="text-right tabular-nums">
+            <span data-r3-score>0 : 0</span>
+            <span class="block text-xs text-felt-accent sm:ml-3 sm:inline">
+              <span data-r3-status>вызваны</span>{' '}
+              <b class="font-medium" data-timer>09:41</b>
+            </span>
+          </span>
+        </li>
+        {
+          boardTail.map((r) => (
+            <li class="grid grid-cols-[2.25rem_1fr_auto] gap-x-3 border-b border-on-felt-faint py-2.5 text-on-felt-muted">
+              <span>{r.t}</span>
+              <span class="truncate font-sans text-[0.95rem]">{r.pair}</span>
+              <span class="tabular-nums">{r.score}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-2.5 text-xs text-on-felt-muted">
+        Очередь: <span data-queue>Карпов — Яшин · ещё 3</span>
+      </p>
+    </div>
+
+    <!-- Сетка и сообщение рядом; на lg до xl колонка узкая — встают лесенкой, иначе сетку не прочесть. -->
+    <div class="grid items-end gap-5 sm:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_16rem]">
+      <!-- Фрагмент сетки мелом: победитель стола 3 уходит в полуфинал -->
+      <svg viewBox="0 0 300 160" class="w-full max-w-[22rem]" role="img" aria-label="Фрагмент сетки: четвертьфиналы и полуфинал">
+        <defs>
+          <filter id="chalk" x="-2%" y="-2%" width="104%" height="104%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"></feTurbulence>
+            <feDisplacementMap in="SourceGraphic" scale="1.4"></feDisplacementMap>
+          </filter>
+        </defs>
+        <g class="font-mono" font-size="9" letter-spacing="1.2" fill="currentColor" opacity="0.75">
+          <text x="4" y="10">1/4</text><text x="170" y="48">1/2</text>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-linecap="round" filter="url(#chalk)">
+          <g stroke-width="1.3" opacity="0.7">
+            <rect x="4" y="20" width="118" height="52" rx="3"></rect><path d="M4 46H122" opacity="0.5"></path>
+            <rect x="4" y="96" width="118" height="52" rx="3"></rect><path d="M4 122H122" opacity="0.5"></path>
+          </g>
+          <path d="M122 122H146V84" stroke-width="1.3" opacity="0.7"></path>
+          <path d="M122 46H146V84H170" stroke-width="1.3" opacity="0.3" data-wire></path>
+          <g data-sf-box opacity="0.45" stroke-width="1.5">
+            <rect x="170" y="58" width="126" height="52" rx="3"></rect><path d="M170 84H296" opacity="0.5"></path>
+          </g>
+        </g>
+        <g fill="currentColor" font-size="13">
+          <text x="14" y="38" class="font-sans">Ляхов</text>
+          <text x="112" y="38" text-anchor="end" class="font-mono" data-qa>0</text>
+          <text x="14" y="64" class="font-sans" data-qb-name>Мирзоев</text>
+          <text x="112" y="64" text-anchor="end" class="font-mono" data-qb>0</text>
+          <text x="14" y="114" class="font-sans">Орлов</text>
+          <text x="112" y="114" text-anchor="end" class="font-mono">3</text>
+          <text x="14" y="140" class="font-sans" opacity="0.6">Зимин</text>
+          <text x="112" y="140" text-anchor="end" class="font-mono" opacity="0.6">2</text>
+          <text x="180" y="76" class="font-sans" opacity="0.6" data-sf-slot>победитель 03</text>
+          <text x="180" y="102" class="font-sans">Орлов</text>
+        </g>
+      </svg>
+
+      <!-- Карточка матча на сайте игрока (тексты — из app/src/components/MatchModal.tsx); её кнопки двигают цикл -->
+      <div
+        class="rounded-xl border border-line bg-surface-2 p-4 text-sm text-ink-2 shadow-pop lg:max-xl:ml-auto lg:max-xl:w-64"
+        aria-live="polite"
+      >
+        <p class="flex justify-between gap-3 text-xs text-ink-muted">
+          <span class="font-semibold text-ink">Мои матчи</span><span>Кубок клуба · 1/4</span>
+        </p>
+        <p class="mt-2 flex justify-between font-medium text-ink">
+          <span>Ляхов — Мирзоев</span><span class="font-mono" data-card-score>0 : 0</span>
+        </p>
+        <div data-panel="1" class="mt-2 border-t border-line pt-2">
+          <p class="font-semibold text-ink">Вас вызывают к столу «Стол 3»</p>
+          <p class="mt-1 text-xs text-ink-muted">Подтвердите явку: осталось <span data-left-min>10</span> мин</p>
+          <button
+            type="button"
+            data-set-step="2"
+            class="mt-3 w-full cursor-pointer rounded-lg bg-primary py-2 font-medium text-on-primary transition-colors hover:bg-primary-hover"
+          >
+            Я у стола
+          </button>
+        </div>
+        <div data-panel="2" class="mt-2 border-t border-line pt-2" hidden>
+          <p class="text-ink">Соперник внёс результат <b class="font-mono">3 : 1</b>.</p>
+          <p class="mt-1 text-xs text-ink-muted">Подтвердите его или оспорьте, если не согласны.</p>
+          <div class="mt-3 grid grid-cols-2 gap-1.5 text-center font-medium">
+            <button
+              type="button"
+              data-set-step="3"
+              class="cursor-pointer rounded-lg bg-primary py-2 text-on-primary transition-colors hover:bg-primary-hover"
+            >
+              Подтвердить
+            </button>
+            <button type="button" data-set-step="1" class="cursor-pointer rounded-lg bg-inset py-2 transition-colors hover:bg-surface-3">
+              Оспорить
+            </button>
+          </div>
+        </div>
+        <div data-panel="3" class="mt-2 border-t border-line pt-2" hidden>
+          <p class="font-semibold text-ink">Результат подтверждён</p>
+          <p class="mt-1 text-xs text-ink-muted">
+            Следующий матч — полуфинал против Орлова. Вызов придёт, когда освободится стол.
+          </p>
+          <button
+            type="button"
+            data-set-step="1"
+            class="mt-3 w-full cursor-pointer rounded-lg bg-inset py-2 font-medium transition-colors hover:bg-surface-3"
+          >
+            ↻ Сначала
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
