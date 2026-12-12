@@ -38,7 +38,7 @@ export function softwareNode(
     name: SITE_NAME,
     description,
     applicationCategory: 'SportsApplication',
-    operatingSystem: 'Telegram, Web',
+    operatingSystem: 'Web, Telegram',
     url: abs(site, '/'),
     installUrl: botUrl(),
     inLanguage: 'ru-RU',

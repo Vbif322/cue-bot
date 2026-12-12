@@ -2,7 +2,7 @@
 import Button from './ui/Button.astro';
 import Logo from './Logo.astro';
 import { NAV_LINKS } from '../data/nav';
-import { botUrl } from '../config';
+import { APP_URL } from '../config';
 
 const path = Astro.url.pathname;
 ---
@@ -19,7 +19,7 @@ const path = Astro.url.pathname;
               <a
                 href={link.href}
                 class="rounded-lg px-3 py-2 text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink aria-[current=page]:text-ink"
-                aria-current={path === link.href ? 'page' : undefined}
+                aria-current={path === link.href || (!link.href.includes('#') && path.startsWith(link.href)) ? 'page' : undefined}
               >
                 {link.label}
               </a>
@@ -30,8 +30,8 @@ const path = Astro.url.pathname;
     </nav>
 
     <div class="flex items-center gap-2">
-      <Button href={botUrl()} size="md" class="hidden sm:inline-flex" rel="noopener">
-        Открыть бота
+      <Button href={APP_URL} size="md" class="hidden sm:inline-flex">
+        Найти турнир
       </Button>
 
       <!-- Мобильное меню без JS: <details> раскрывается нативно. -->
@@ -62,7 +62,7 @@ const path = Astro.url.pathname;
               ))
             }
           </ul>
-          <Button href={botUrl()} block class="mt-2" rel="noopener">Открыть бота</Button>
+          <Button href={APP_URL} block class="mt-2">Найти турнир</Button>
         </nav>
       </details>
     </div>

@@ -3,38 +3,70 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
 import type { Props as SeoProps } from '../components/Seo.astro';
+import type { ChannelId } from '../data/channels';
 
 interface Props extends SeoProps {
   h1: string;
   lead: string;
-  navLabel: string;
+  /** Хлебные крошки от главной до текущей страницы. */
+  crumbs: { name: string; path: string }[];
+  /** Вкладки каналов (Сайт, Telegram…): ссылки на версии этой инструкции. */
+  tabs: { label: string; href: string; current: boolean }[];
+  channel: ChannelId;
   headings: MarkdownHeading[];
   related: { href: string; label: string; text: string }[];
-  cta?: { title: string; text: string } | undefined;
+  cta?: { title: string; text: string; action?: 'app' | 'bot' | 'contact' | undefined } | undefined;
 }
 
-const { h1, lead, navLabel, headings, related, cta, ...seo } = Astro.props;
+const { h1, lead, crumbs, tabs, channel, headings, related, cta, ...seo } = Astro.props;
 const toc = headings.filter((h) => h.depth === 2);
+// Вкладки каналов стоят на нижней границе шапки: их линия — это она (-mb-px).
 ---
 
 <BaseLayout {...seo} ogType="article">
   <div class="border-b border-line bg-surface-1">
-    <div class="container-page py-12 sm:py-16">
+    <div class:list={['container-page pt-12 sm:pt-16', tabs.length > 1 ? 'pb-0' : 'pb-12 sm:pb-16']}>
       <nav aria-label="Хлебные крошки" class="text-sm text-ink-muted">
         <ol class="flex flex-wrap items-center gap-2">
-          <li><a href="/" class="hover:text-ink">Главная</a></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="text-ink-2">{navLabel}</li>
+          {
+            crumbs.map((c, i) =>
+              i < crumbs.length - 1 ? (
+                <>
+                  <li>
+                    <a href={c.path} class="hover:text-ink">
+                      {c.name}
+                    </a>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                </>
+              ) : (
+                <li aria-current="page" class="text-ink-2">
+                  {c.name}
+                </li>
+              ),
+            )
+          }
         </ol>
       </nav>
-      <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl">{h1}</h1>
+      <h1 class="mt-5 text-4xl font-bold tracking-[-0.025em] sm:text-5xl">{h1}</h1>
       <p class="mt-4 max-w-2xl text-lg text-ink-2">{lead}</p>
+      {
+        tabs.length > 1 && (
+          <nav aria-label="Версия инструкции" class="tabs -mb-px mt-10 shadow-none">
+            {tabs.map((t) => (
+              <a href={t.href} class:list={['tab', t.current && 'tab-active']} aria-current={t.current ? 'page' : undefined}>
+                {t.label}
+              </a>
+            ))}
+          </nav>
+        )
+      }
     </div>
   </div>
 
   <div class="container-page grid gap-12 py-12 lg:grid-cols-[16rem_minmax(0,1fr)]">
     <aside class="lg:sticky lg:top-24 lg:self-start">
-      <nav aria-labelledby="toc-title" class="rounded-2xl border border-line bg-surface-2 p-5">
+      <nav aria-labelledby="toc-title" class="border-t-2 border-ink pt-4">
         <p id="toc-title" class="mb-3 text-sm font-semibold text-ink">Содержание</p>
         <ol class="space-y-1.5 text-[0.95rem]">
           {
@@ -58,9 +90,9 @@ const toc = headings.filter((h) => h.depth === 2);
   {
     related.length > 0 && (
       <section class="container-page" aria-label="Другие инструкции">
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid border-t-2 border-ink sm:grid-cols-2">
           {related.map((r) => (
-            <a href={r.href} class="card group block p-6 transition-colors hover:border-primary-border">
+            <a href={r.href} class="group block border-b border-line py-6 sm:pr-8">
               <p class="text-sm text-ink-muted">Читайте также</p>
               <p class="mt-1 text-lg font-semibold text-ink group-hover:text-primary-fg">{r.label} →</p>
               <p class="mt-1 text-[0.95rem]">{r.text}</p>
@@ -71,5 +103,5 @@ const toc = headings.filter((h) => h.depth === 2);
     )
   }
 
-  <CtaBand {...cta} />
+  <CtaBand {...cta} channel={channel} />
 </BaseLayout>

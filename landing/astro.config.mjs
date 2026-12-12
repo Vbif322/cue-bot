@@ -38,6 +38,10 @@ const publicEnv = {
     '',
   ),
   CONTACT_URL: env.LANDING_CONTACT_URL?.trim() || '',
+  ADMIN_URL: (env.ADMIN_BASE_URL?.trim() || 'http://localhost:5173').replace(
+    /\/+$/,
+    '',
+  ),
 };
 
 export default defineConfig({

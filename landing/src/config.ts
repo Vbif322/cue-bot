@@ -17,6 +17,9 @@ export const BOT_HANDLE = `@${botUsername}`;
 /** Сайт игрока: лента турниров, сетки, личный кабинет. */
 export const APP_URL = import.meta.env.LANDING_APP_URL;
 
+/** Панель организатора: организации, площадки, турниры. */
+export const ADMIN_URL = import.meta.env.LANDING_ADMIN_URL;
+
 /**
  * Заявка на право организатора. Если контакт не задан — ведём в бота: там
  * `/new_federation` объяснит, что это платная опция, и к кому обратиться.

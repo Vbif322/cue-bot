@@ -86,7 +86,7 @@ Request flow (bot): `bot/middleware` → handler `Composer`s → `services/*` �
 - **bot/middleware** (`src/bot/middleware/`): `authMiddleware` looks up/creates the user by
   Telegram id and sets `ctx.dbUser` (relied on everywhere; see custom `BotContext` in
   `src/bot/types.ts`). `sessionGuardMiddleware` (`src/bot/sessions/`) blocks unrelated actions while
-  a wizard is active (see *Text sessions* below).
+  a wizard is active (see _Text sessions_ below).
 - **handlers** (`src/bot/handlers/*.ts`): each file exports a grammY `Composer<BotContext>`; all are
   registered in order via `bot.use(...)` in `src/index.ts`. Callback queries are matched by regex.
   Keep handlers thin — delegate to services.
@@ -99,6 +99,7 @@ Request flow (bot): `bot/middleware` → handler `Composer`s → `services/*` �
 - **ui** (`src/bot/ui/*.ts`): pure functions building message text + grammY keyboards from data.
 
 ### Federations and authorization (M8)
+
 A federation (`federations` + `federation_members`, roles `owner` | `organizer`) is an
 organizer entity; players never join one. `users.role` stays `user` | `admin` where `admin`
 is the platform super-admin. "Organizer" is derived (≥1 membership). Creating a federation
@@ -122,6 +123,7 @@ Admin API routers use `requireStaff` (admin or any member) and scope per request
 feeds via `getTournaments({ visibilityIn })`).
 
 ### Wizards and text sessions
+
 Multi-step bot flows live in `src/bot/wizards/`. The tournament-creation wizard is the template:
 `tournamentCreation/` splits into `.module` (bootstrap + session registration), `.stateStore`,
 `.flow` (step state machine), `.renderer`, `.keyboards`, `.const`, `.d.ts`.
@@ -139,6 +141,7 @@ guard lets through. Soft sessions (`blocking: false`) block nothing and end on a
 button.
 
 ### Admin web API + auth bridge
+
 `src/admin/server/` is the Hono app (`index.ts` = `createAdminServer()`), routes under
 `routes/`, all protected by `requireAdmin` (`middleware.ts`) which validates the JWT cookie **and
 re-checks the user's role in the DB on every request**. Login mirrors the player site:
@@ -154,7 +157,10 @@ in `src/bot/@types/*.d.ts`, re-exported by `src/admin/server/apiTypes.ts` and sh
 via the `@server/*` alias.
 
 ### Landing
-`landing/` is a static **Astro** site (Tailwind v4, MDX guides in `src/content/guides/`, SEO
+
+`landing/` is a static **Astro** site (Tailwind v4, MDX guides in `src/content/guides/<guide>/<channel>.mdx` —
+channel tabs «Сайт»/«Telegram» from `src/data/channels.ts`, `web` at `/<guide>/`, others at
+`/<guide>/<channel>/`; SEO
 tags + JSON-LD in `components/Seo.astro`) served by Node on the `LANDING_BASE_URL` host
 (`pickSiteByHost` in `src/utils/siteByHost.ts`; real 404s, slash redirects — no SPA fallback).
 Build-time env from the root `.env`: `LANDING_BASE_URL` + `BOT_USERNAME` required.
@@ -163,6 +169,7 @@ so those modules must stay side-effect free. Not linted by oxlint; don't use `as
 (needs the TS JS API, absent in TS 7).
 
 ### Design system (Cue DS, `packages/ui` = `@cue-bot/ui`)
+
 One visual language for all three sites (`landing/`, `app/`, `admin/`); guide in
 `packages/ui/README.md`, living showcase via `npm run dev:ui`. Layers: `src/styles/tokens.css`
 (Tailwind v4 `@theme`; light values + `:root[data-theme='dark']` overrides), `components.css`
@@ -170,8 +177,12 @@ One visual language for all three sites (`landing/`, `app/`, `admin/`); guide in
 `tabs`, `nav-item`, …), `classes.ts` (`buttonClass()` etc. — no React, used by Astro and `<a>`),
 React components (`Button`, `Modal`, `Tabs`, `Avatar`, `Logo`, `AuthCard`, …), `theme.ts`
 (`useThemeSync()` sets `data-theme` on `<html>`: Telegram scheme inside a Mini App, system scheme
-in a browser; each `index.html` carries a matching pre-paint script; the landing is fixed dark).
+in a browser; each `index.html` carries a matching pre-paint script). The landing is fixed to a
+third theme, `data-theme="paper"` (warm light, landing-only), self-hosts Golos Text + JetBrains
+Mono via `@fontsource-variable`, and uses the theme-independent `felt` / `on-felt*` tokens for
+flat «сукно» surfaces.
 Rules:
+
 - **Colours come only from tokens.** The default Tailwind palette is disabled (`bg-gray-100`,
   `text-blue-600` do not exist); no hex/`rgb()` in site code. A token has one name as a class and
   as a variable: `bg-surface-2` ↔ `var(--color-surface-2)`. New colour → new semantic token in
@@ -187,6 +198,7 @@ Rules:
   source — there is no build step for it.
 
 ### Database
+
 Drizzle ORM over Postgres. Per-entity table definitions in `src/db/schema/*.ts`, re-exported by
 `src/db/schema.ts`. Non-obvious bits: all tables live in a **`prod` Postgres schema**
 (`prodSchema` in `src/db/schemaHelpers.ts`); `src/db/db.ts` throws at import if `DATABASE_URL`
@@ -195,6 +207,7 @@ walkover/technical flags) that drives advancement; the `tournament*` junctions u
 Change schema → `npm run db:generate` → `npm run db:migrate`.
 
 ## Conventions
+
 - ESM + `@/*` path alias → `src/*` (resolved by `tsc-alias` at build, by `vitest.config.ts` in
   tests). NodeNext imports use `.js` specifiers pointing at `.ts` sources.
 - Two tsconfigs: `tsconfig.json` is editor/typecheck only (`noEmit`, includes `test/`);
@@ -219,5 +232,6 @@ Change schema → `npm run db:generate` → `npm run db:migrate`.
   Postgres, requires docker).
 
 ## Reference docs
+
 `README.md` (setup/run, in Russian), `TECHNICAL_DOCUMENTATION.md` (architecture/schema/API),
 `TODO.md`, `CHANGELOG.md`.
